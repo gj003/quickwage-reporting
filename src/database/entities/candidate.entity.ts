@@ -368,6 +368,8 @@ export class CandidateEntity extends SharedEntity {
   @Column({ type: 'timestamptz', nullable: true })
   portal_completed_at: Date | null;
   @Column({ type: 'timestamptz', nullable: true })
+  portal_invalidated_at: Date | null;
+  @Column({ type: 'timestamptz', nullable: true })
   portal_profile_submitted_at: Date | null;
   @Column({ type: 'int', default: 0, select: false })
   portal_auth_version: number;

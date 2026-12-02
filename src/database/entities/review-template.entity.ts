@@ -14,7 +14,7 @@ import { PerformanceReviewType } from 'src/common/enum';
 import { ReviewCycleEntity } from './review-cycle.entity';
 import { ReviewTemplateReviewerBlockEntity } from './review-template-reviewer-block.entity';
 import { generatePrefixedCode } from 'src/common/utility';
-import { ReviewerBlockSnapshot } from 'src/modules/performance/review-templates/dto/reviewer-block.dto';
+import { ReviewerBlockSnapshot } from 'src/common/interface';
 
 @Entity('performance_review_templates')
 @Index('idx_review_template_company_category', ['company_id', 'category'])

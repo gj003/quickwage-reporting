@@ -1,4 +1,4 @@
-import type { CandidatePortalStoredDocumentDTO } from 'src/modules/recruitment-and-onboarding/candidate-portal/candidate-portal-document.dto';
+import type { CandidatePortalStoredDocument } from 'src/common/interface';
 import {
   Column,
   Entity,
@@ -30,7 +30,7 @@ import { PreboardingOfferType, PreboardingStatus } from 'src/common/enum';
 @Entity({ name: 'preboardings' })
 export class PreboardingEntity extends SharedEntity {
   @Column({ type: 'jsonb', nullable: true })
-  portal_documents: CandidatePortalStoredDocumentDTO[] | null;
+  portal_documents: CandidatePortalStoredDocument[] | null;
   @PrimaryGeneratedColumn('uuid', { name: 'preboarding_id' })
   preboarding_id: string;
 
@@ -65,6 +65,8 @@ export class PreboardingEntity extends SharedEntity {
   portal_credentials_expires_at: Date | null;
   @Column({ type: 'timestamptz', nullable: true })
   portal_completed_at: Date | null;
+  @Column({ type: 'timestamptz', nullable: true })
+  portal_invalidated_at: Date | null;
   @Column({ type: 'timestamptz', nullable: true })
   portal_profile_submitted_at: Date | null;
   @Column({ type: 'int', default: 0, select: false })

@@ -17,6 +17,7 @@ import { HiringStageEntity } from './hiring-stage.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
 import { InterviewScoreEntity } from './interview-score.entity';
+import { InterviewInvitationSnapshotDTO } from 'src/common/classes';
 
 export type InterviewStatus =
   'scheduled' | 'live' | 'completed' | 'cancelled' | 'no_show';
@@ -30,6 +31,19 @@ export type InterviewLocationType = 'room' | 'meet' | 'teams' | 'zoom';
 ])
 @Entity({ name: 'interviews' })
 export class InterviewEntity extends BaseEntityColumns {
+  @Column({ name: 'calendar_invite_url', type: 'text', nullable: true })
+  calendarInviteUrl: string | null;
+  @Column({ name: 'invitation_email', type: 'jsonb', nullable: true })
+  invitationEmail: InterviewInvitationSnapshotDTO | null;
+  @Column({
+    name: 'invitation_email_status',
+    type: 'varchar',
+    length: 24,
+    default: 'disabled',
+  })
+  invitationEmailStatus: string;
+  @Column({ name: 'invitation_email_error', type: 'text', nullable: true })
+  invitationEmailError: string | null;
   @PrimaryGeneratedColumn('increment', { name: 'interview_id' })
   interviewId: number;
 

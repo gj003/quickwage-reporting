@@ -1,4 +1,3 @@
-import type { OrganizationProviderConfigDTO } from 'src/common/calendar/dto/organization-provider.dto';
 import {
   Column,
   Entity,
@@ -9,6 +8,7 @@ import {
 } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { CompanyEntity } from './company.entity';
+import { OrganizationProviderConfigDTO } from 'src/common/classes';
 
 /**
  * Per-company calendar credentials.

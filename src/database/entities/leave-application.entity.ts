@@ -58,6 +58,10 @@ export class LeaveApplicationEntity extends SharedEntity {
   })
   leave_cycle_id?: string;
 
+  // Exact payroll-admin duration; ordinary employee leave keeps date/day-type calculation.
+  @Column({ type: 'numeric', precision: 8, scale: 2, nullable: true })
+  requested_days?: string | null;
+
   // Relations
   @ManyToOne(() => UserEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id', referencedColumnName: 'user_id' })

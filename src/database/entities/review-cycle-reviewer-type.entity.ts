@@ -43,6 +43,20 @@ export class ReviewCycleReviewerTypeEntity extends SharedEntity {
   @Column({ type: 'boolean', default: false })
   parallel_with_previous: boolean;
 
+  // Automatic reminders are chosen per stage. The interval (days + hours) may
+  // not be longer than the stage's own timeline, see `stage-reminders.ts`.
+  @Column({ type: 'boolean', default: false })
+  auto_reminder: boolean;
+
+  @Column({ type: 'int', nullable: true })
+  reminder_frequency_days?: number | null;
+
+  @Column({ type: 'int', default: 0 })
+  reminder_frequency_hours: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  last_reminded_at?: Date | null;
+
   @ManyToOne(() => ReviewCycleEntity, (cycle) => cycle.reviewer_types, {
     onDelete: 'CASCADE',
   })

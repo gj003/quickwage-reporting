@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { generatePrefixedCode } from 'src/common/utility';
-import { PayGroupFrequency } from 'src/modules/payroll-settings/dto/payroll.enums';
+import { PayGroupFrequency } from 'src/common/enum';
 
 @Entity({ name: 'payroll_pay_group' })
 export class PayrollPayGroupEntity {

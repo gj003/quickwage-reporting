@@ -88,13 +88,27 @@ export class ReviewCycleEntity extends SharedEntity {
   bell_curve_enforcement: boolean;
 
   /**
-   * How long after release an employee may appeal their rating.
-   *
-   * Null or zero closes appeals for the cycle entirely — an explicit choice
-   * rather than an unset field, which is why there is no default window.
+   * Deprecated: the old "days after release an employee may appeal" window.
+   * No longer read; appeals_enabled and the open-after delay replace it.
+   * Kept until no deployed version reads it.
    */
   @Column({ type: 'int', nullable: true })
   appeal_window_days?: number | null;
+
+  /** Whether employees may appeal released ratings in this cycle at all. */
+  @Column({ type: 'boolean', default: false })
+  appeals_enabled: boolean;
+
+  /**
+   * How long after a rating is released before its employee may appeal it
+   * (days + hours). 0 days 0 hours opens appeals the moment the rating is
+   * released. Once open, appeals stay open; there is no closing deadline.
+   */
+  @Column({ type: 'int', default: 0 })
+  appeal_open_after_days: number;
+
+  @Column({ type: 'int', default: 0 })
+  appeal_open_after_hours: number;
 
   /**
    * Released ratings at or below this level go on HR's PIP list. Null means

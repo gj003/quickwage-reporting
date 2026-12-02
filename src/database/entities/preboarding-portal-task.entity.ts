@@ -1,4 +1,4 @@
-import type { PortalTaskStoredSubmissionDTO } from 'src/modules/recruitment-and-onboarding/preboarding/dto/portal-task-submission.dto';
+import type { PortalTaskStoredSubmission } from 'src/common/interface';
 import {
   BeforeInsert,
   Column,
@@ -44,7 +44,7 @@ export class PreboardingPortalTaskEntity extends SharedEntity {
   @Column({ type: 'varchar', default: 'PENDING' }) status: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  submission: PortalTaskStoredSubmissionDTO | null;
+  submission: PortalTaskStoredSubmission | null;
   @Column({ type: 'timestamptz', nullable: true }) submitted_at: Date | null;
 
   @BeforeInsert() assignCode(): void {

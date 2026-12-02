@@ -1,4 +1,3 @@
-import type { CombinedPayslipSnapshotDTO } from '../../modules/payroll-settings/dto/combined-payslip.dto';
 import {
   Column,
   Entity,
@@ -11,6 +10,7 @@ import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
 import { PayrollRunEntity } from './payroll-run.entity';
+import { CombinedPayslipSnapshotDTO } from 'src/common/classes';
 
 @Entity({ name: 'employee_payslip' })
 @Index('idx_employee_payslip_run', ['payroll_run_id'], {

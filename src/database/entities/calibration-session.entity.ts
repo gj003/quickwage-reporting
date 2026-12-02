@@ -11,7 +11,7 @@ import {
 import { SharedEntity } from './shared.entity';
 import { CalibrationState } from 'src/common/enum';
 import { ReviewCycleEntity } from './review-cycle.entity';
-import { CalibrationBucketSummary } from 'src/modules/performance/review-cycles/dto/calibration.dto';
+import { CalibrationBucketSummary } from 'src/common/interface';
 
 @Entity('performance_calibration_sessions')
 @Index('idx_calibration_cycle', ['cycle_id'])

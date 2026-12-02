@@ -11,8 +11,8 @@ import {
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { DepartmentEntity } from './department.entity';
 import { PraiseAttachmentEntity } from './praise-attachment.entity';
-import { PraiseTypeEnum } from 'src/modules/Praise/praise.enums';
 import { generatePrefixedCode } from 'src/common/utility';
+import { PraiseTypeEnum } from 'src/common/enum';
 
 @Entity({ name: 'praises' })
 @Index('idx_praise_company_to_employee', ['companyId', 'toEmployeeId'])

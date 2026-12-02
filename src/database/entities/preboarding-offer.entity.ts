@@ -47,6 +47,9 @@ export class PreboardingOfferEntity extends SharedEntity {
   preboarding: PreboardingEntity;
 
   @Column({ type: 'varchar', default: 'DRAFT' }) status: string;
+  @Column({ type: 'timestamptz', nullable: true }) accepted_at: Date | null;
+  @Column({ type: 'timestamptz', nullable: true })
+  portal_access_expires_at: Date | null;
   @Column({ type: 'varchar', default: 'PENDING' }) approval_status: string;
   @Column({ type: 'varchar', default: 'NOT_REQUIRED' })
   signature_status: string;
