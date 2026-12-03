@@ -1,3 +1,4 @@
+import { EmployeePayrollCalculation, SettlementAllocation, SettlementAudit, SettlementDeductionRecovery, SettlementLine, SettlementRecoveryRecord, SettlementRemovedEntry, SettlementSectionState } from '../classes';
 import { ReviewerAssociationType } from '../enum';
 
 export interface ShifTime {
@@ -58,6 +59,22 @@ export interface PortalTaskStoredSubmission {
   document?: PortalTaskStoredDocument;
   form_data?: Record<string, unknown>;
 }
+
+export interface SettlementSnapshot {
+  deduction_recoveries?: SettlementDeductionRecovery[];
+  finalized_on?: string;
+  recoveries?: SettlementRecoveryRecord[];
+  removed_one_time_entries?: SettlementRemovedEntry[];
+  additional_settlement?: boolean;
+  sections?: Record<string, SettlementSectionState>;
+  base_calculation: EmployeePayrollCalculation;
+  lines: SettlementLine[];
+  allocations: SettlementAllocation[];
+  mode: string;
+  audit: SettlementAudit[];
+}
+
+export { JobVersionDefinition } from '../classes';
 
 export interface ReviewerBlockSnapshot {
   type: ReviewerAssociationType;

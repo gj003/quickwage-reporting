@@ -10,7 +10,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import type { JobLocationPositionsDTO } from 'src/modules/recruitment-and-onboarding/requisitions/dto/job-location-positions.dto';
+import type { JobLocationPositions } from 'src/common/classes';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { DepartmentEntity } from './department.entity';
@@ -59,7 +59,7 @@ export class JobListingEntity extends SharedEntity {
   version_number: number;
 
   @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
-  location_positions: JobLocationPositionsDTO[];
+  location_positions: JobLocationPositions[];
 
   // ---- Basic Info ----
 

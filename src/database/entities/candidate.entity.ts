@@ -1,4 +1,4 @@
-import type { CandidatePortalStoredDocumentDTO } from 'src/modules/recruitment-and-onboarding/candidate-portal/candidate-portal-document.dto';
+import type { CandidatePortalStoredDocument } from 'src/common/interface';
 import { CandidateSalaryFrequency } from 'src/common/enum';
 // src/database/entities/candidate.entity.ts
 
@@ -60,7 +60,7 @@ import { generatePrefixedCode } from 'src/common/utility';
 @Entity({ name: 'candidates' })
 export class CandidateEntity extends SharedEntity {
   @Column({ type: 'jsonb', nullable: true })
-  portal_documents: CandidatePortalStoredDocumentDTO[] | null;
+  portal_documents: CandidatePortalStoredDocument[] | null;
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_id' })
   candidate_id: string;
 

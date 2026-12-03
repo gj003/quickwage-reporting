@@ -10,7 +10,7 @@ import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { JobListingEntity } from './job-listing.entity';
 import { UserEntity } from './user.entity';
-import type { JobVersionDefinitionDTO } from 'src/modules/recruitment-and-onboarding/requisitions/dto/requisition-job-lifecycle.dto';
+import type { JobVersionDefinition } from 'src/common/interface';
 
 @Entity('job_listing_versions')
 @Index('idx_job_versions_company_job', ['company_id', 'job_listing_id'])
@@ -32,7 +32,7 @@ export class JobListingVersionEntity extends SharedEntity {
   @ManyToOne(() => UserEntity, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'reopened_by', referencedColumnName: 'user_id' })
   reopenedBy: UserEntity;
-  @Column({ type: 'jsonb' }) definition: JobVersionDefinitionDTO;
+  @Column({ type: 'jsonb' }) definition: JobVersionDefinition;
   @Column({ type: 'uuid', array: true, default: () => "'{}'::uuid[]" })
   linked_requisition_ids: string[];
 }

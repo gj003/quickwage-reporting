@@ -1045,6 +1045,39 @@ export enum PenalizationDeductionType {
   PAID_LEAVE = 'PAID_LEAVE',
 }
 
+export enum LateArrivalPenaltyBasis {
+  INCIDENTS = 'INCIDENTS',
+  TOTAL_LATE_HOURS = 'TOTAL_LATE_HOURS',
+}
+
+export enum ExemptPeriodType {
+  WEEK = 'WEEK',
+  MONTH = 'MONTH',
+}
+
+export enum NoShowThresholdType {
+  EFFECTIVE_HOURS = 'EFFECTIVE_HOURS',
+  GROSS_HOURS = 'GROSS_HOURS',
+}
+
+export enum SandwichCondition {
+  SANDWICHED = 'SANDWICHED',
+  FOLLOWED_BY = 'FOLLOWED_BY',
+  PRECEDED_BY = 'PRECEDED_BY',
+}
+
+export enum TrackingPeriodType {
+  DAY = 'DAY',
+  WEEK = 'WEEK',
+  MONTH = 'MONTH',
+  YEAR = 'YEAR',
+}
+
+export enum MissingLogsDeductionType {
+  PER_DAY = 'PER_DAY',
+  IRRESPECTIVE = 'IRRESPECTIVE',
+}
+
 export enum PenalizationRuleSection {
   NO_ATTENDANCE = 'NO_ATTENDANCE',
   LATE_ARRIVAL = 'LATE_ARRIVAL',
@@ -1806,4 +1839,39 @@ export enum PayGroupFrequency {
   BI_WEEKLY = 'BI_WEEKLY',
   SEMI_MONTHLY = 'SEMI_MONTHLY',
   MONTHLY = 'MONTHLY',
+}
+
+export enum OTPaymentBasisType {
+  HOURLY_MULTIPLIER = 'hourly_multiplier',
+  FIXED_PER_HOUR = 'fixed_per_hour',
+  LUMP_SUM = 'lump_sum',
+}
+
+export enum OvertimeAttendanceHoursType {
+  EFFECTIVE_HOURS = 'effective_hours',
+  GROSS_HOURS = 'gross_hours',
+}
+
+export enum OvertimeApprovalFlowType {
+  INFORM_MANAGER_IN_ADVANCE = 'inform_manager_in_advance',
+  AUTO_CALCULATE_AND_REQUEST_APPROVAL = 'auto_calculate_and_request_approval',
+  AUTO_CALCULATE_AND_PAY = 'auto_calculate_and_pay',
+}
+
+export enum OvertimeConsideredOnType {
+  DAILY = 'daily',
+  WEEKLY = 'weekly',
+  MONTHLY = 'monthly',
+}
+
+export enum OvertimeRequestForType {
+  OVERTIME_PAY = 'overtime_pay',
+  COMP_OFF_CREDIT = 'comp_off_credit',
+}
+
+export enum OvertimeRequestStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+  CANCELLED = 'cancelled',
 }

@@ -18,10 +18,7 @@ import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { PreboardingEntity } from './preboarding.entity';
 import { generatePrefixedCode } from 'src/common/utility';
-import {
-  OfferDetailsDTO,
-  OfferDecisionDTO,
-} from 'src/modules/recruitment-and-onboarding/preboarding/dto/preboarding-workflow.dto';
+import { OfferDetails, OfferDecision } from 'src/common/classes';
 
 @Entity({ name: 'preboarding_offers' })
 @Index('idx_preboarding_offers_tenant', ['company_id', 'preboarding_id'])
@@ -54,11 +51,11 @@ export class PreboardingOfferEntity extends SharedEntity {
   @Column({ type: 'varchar', default: 'NOT_REQUIRED' })
   signature_status: string;
   @Column({ type: 'jsonb', default: () => "'{}'::jsonb" })
-  details: OfferDetailsDTO;
+  details: OfferDetails;
   @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
-  approvals: OfferDecisionDTO[];
+  approvals: OfferDecision[];
   @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
-  signatures: OfferDecisionDTO[];
+  signatures: OfferDecision[];
   @Column({ type: 'varchar', default: 'NOT_SENT' }) email_status: string;
 
   @Column({ type: 'uuid', nullable: true }) legal_entity_id: string | null;

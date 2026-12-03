@@ -3,11 +3,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import { SharedEntity } from './shared.entity';
 import { PenalizationDeductionType } from 'src/common/enum';
 import {
-  NoAttendanceRulesDto,
-  LateArrivalRulesDto,
-  WorkHoursRulesDto,
-  MissingLogsRulesDto,
-} from 'src/modules/Leave-and-attandance/Attendance-Settings/penalization-policy.dto';
+  NoAttendanceRules,
+  LateArrivalRules,
+  WorkHoursRules,
+  MissingLogsRules,
+} from 'src/common/classes';
 
 @Entity('penalization_policies')
 export class PenalizationPolicyEntity extends SharedEntity {
@@ -47,36 +47,36 @@ export class PenalizationPolicyEntity extends SharedEntity {
   buffer_period: number;
 
   @ApiProperty({
-    type: NoAttendanceRulesDto,
+    type: NoAttendanceRules,
     description: 'Rules for no attendance',
     required: false,
   })
   @Column({ type: 'simple-json', nullable: true })
-  no_attendance_rules: any;
+  no_attendance_rules: NoAttendanceRules | null;
 
   @ApiProperty({
-    type: LateArrivalRulesDto,
+    type: LateArrivalRules,
     description: 'Rules for late arrival',
     required: false,
   })
   @Column({ type: 'simple-json', nullable: true })
-  late_arrival_rules: any;
+  late_arrival_rules: LateArrivalRules | null;
 
   @ApiProperty({
-    type: WorkHoursRulesDto,
+    type: WorkHoursRules,
     description: 'Rules for work hours shortage',
     required: false,
   })
   @Column({ type: 'simple-json', nullable: true })
-  work_hours_rules: any;
+  work_hours_rules: WorkHoursRules | null;
 
   @ApiProperty({
-    type: MissingLogsRulesDto,
+    type: MissingLogsRules,
     description: 'Rules for missing logs',
     required: false,
   })
   @Column({ type: 'simple-json', nullable: true })
-  missing_logs_rules: any;
+  missing_logs_rules: MissingLogsRules | null;
 
   @ApiProperty({ description: 'Company identifier' })
   @Column({ type: 'uuid' })
