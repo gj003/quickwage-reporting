@@ -1,4 +1,4 @@
-name: Release reporting to EKS
+name: Build and publish reporting
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: reporting-production
+  group: reporting-image-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -58,71 +58,21 @@ jobs:
       - run: npm test
       - run: npm run test:e2e
 
-  deploy:
+  publish:
     needs: verify
     runs-on: ubuntu-latest
-    environment: production
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      IMAGE_REPOSITORY: ${{ vars.REPORTING_IMAGE_REPOSITORY }}
-      REPORTING_HOST: ${{ vars.REPORTING_HOST }}
-      EKS_CLUSTER: ${{ vars.EKS_CLUSTER || 'eks' }}
-      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
-      NAMESPACE: quickwage-reporting
     steps:
       - uses: actions/checkout@v4
-      - name: Check out the deployment chart
-        uses: actions/checkout@v4
-        with:
-          repository: gj003/quickwage-devops
-          ref: ${{ vars.DEVOPS_CHART_REF || 'main' }}
-          token: ${{ secrets.DEVOPS_READ_TOKEN }}
-          path: devops
-          persist-credentials: false
-      - uses: azure/setup-helm@v4
-        with:
-          version: v3.19.0
-      - name: Configure AWS credentials through OIDC
-        uses: aws-actions/configure-aws-credentials@v5
-        with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-      - name: Check deployment prerequisites
-        shell: bash
-        run: |
-          if [[ ! "$IMAGE_REPOSITORY" =~ ^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9._-]*$ ]]; then
-            echo "::error::Set REPORTING_IMAGE_REPOSITORY to the Docker Hub namespace/repository."
-            exit 1
-          fi
-          aws eks update-kubeconfig --name "$EKS_CLUSTER"
-          kubectl -n "$NAMESPACE" get secret quickwage-reporting-db docker-secret-reporting -o name
-          helm lint devops/helm-charts/quickwage-reporting \
-            --set-string "image.repository=$IMAGE_REPOSITORY" \
-            --set-string "image.digest=sha256:$(printf '%064d' 0)"
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          password: ${{ secrets.DOCKER_ACCESS_TOKEN }}
       - uses: docker/setup-buildx-action@v3
       - name: Build and publish the image
-        id: image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: Dockerfile.production
           platforms: linux/amd64
           push: true
-          tags: ${{ env.IMAGE_REPOSITORY }}:${{ needs.verify.outputs.version }}
-      - name: Upgrade reporting and verify the rollout
-        env:
-          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
-        shell: bash
-        run: |
-          helm upgrade --install quickwage-reporting devops/helm-charts/quickwage-reporting \
-            --namespace "$NAMESPACE" --atomic --timeout 5m \
-            --set-string "image.repository=$IMAGE_REPOSITORY" \
-            --set-string "image.digest=$IMAGE_DIGEST" \
-            --set-string "ingress.host=$REPORTING_HOST"
-          kubectl -n "$NAMESPACE" rollout status deployment/quickwage-reporting --timeout=2m
+          tags: ${{ secrets.DOCKER_USERNAME }}/quickwage-reporting:${{ needs.verify.outputs.version }}
