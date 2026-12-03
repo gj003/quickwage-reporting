@@ -16,9 +16,9 @@ import { ReportsModule } from './reports/reports.module.js';
             : undefined,
       },
     }),
-    TypeOrmModule.forRootAsync({
-      useFactory: databaseConfig,
-    }),
+    ...(process.env.DB_ENABLED === 'false'
+      ? []
+      : [TypeOrmModule.forRootAsync({ useFactory: databaseConfig })]),
     ReportsModule,
   ],
   controllers: [AppController],
