@@ -39,4 +39,4 @@ jobs:
           file: Dockerfile.production
           platforms: linux/amd64
           push: true
-          tags: anshulquickwage/quickwage-reporting:${{ steps.version.outputs.version }}
+          tags: ruchikaquickwage/quickwage-reporting:${{ steps.version.outputs.version }}
