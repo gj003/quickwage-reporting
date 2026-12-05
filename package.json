@@ -1,6 +1,6 @@
 {
   "name": "code",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "",
   "author": "",
   "private": true,
@@ -13,7 +13,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "node --env-file-if-exists=.env.production dist/main.js",
     "lint": "oxlint --type-aware src/ test/",
     "lint:fix": "oxlint --type-aware --fix src/ test/",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
