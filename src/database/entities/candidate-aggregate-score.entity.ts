@@ -14,15 +14,10 @@ import { JobRequisitionEntity } from './job-requisition.entity';
 export type CandidateAggregateTrend = 'improving' | 'declining' | 'stable';
 
 @Index('idx_candidate_aggregate_score_org_candidate', ['orgId', 'candidateId'])
-@Index('idx_candidate_aggregate_score_org_requisition', [
-  'orgId',
-  'requisitionId',
-])
-@Index(
-  'uniq_candidate_aggregate_score',
-  ['orgId', 'candidateId', 'requisitionId'],
-  { unique: true },
-)
+@Index('idx_candidate_aggregate_score_org_requisition', ['orgId', 'requisitionId'])
+@Index('uniq_candidate_aggregate_score', ['orgId', 'candidateId', 'requisitionId'], {
+  unique: true,
+})
 @Entity({ name: 'candidate_aggregate_scores' })
 export class CandidateAggregateScoreEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('increment', {
@@ -42,13 +37,9 @@ export class CandidateAggregateScoreEntity extends BaseEntityColumns {
   @Column({ name: 'requisition_id', type: 'int' })
   requisitionId: number;
 
-  @ManyToOne(
-    () => JobRequisitionEntity,
-    (requisition) => requisition.aggregates,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => JobRequisitionEntity, (requisition) => requisition.aggregates, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'requisition_id',
     referencedColumnName: 'jobRequisitionId',

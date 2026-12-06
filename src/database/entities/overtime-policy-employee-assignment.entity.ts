@@ -2,18 +2,11 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from 'src/database/entities/shared.entity';
 
 @Entity('overtime_policy_employee_assignments')
-@Index('idx_ot_policy_assignment_company_policy', [
-  'company_id',
-  'overtime_policy_id',
-])
-@Index(
-  'uq_ot_policy_assignment_company_employee',
-  ['company_id', 'employee_id'],
-  {
-    unique: true,
-    where: '"deleted_at" IS NULL',
-  },
-)
+@Index('idx_ot_policy_assignment_company_policy', ['company_id', 'overtime_policy_id'])
+@Index('uq_ot_policy_assignment_company_employee', ['company_id', 'employee_id'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 export class OvertimePolicyEmployeeAssignmentEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   overtime_policy_employee_assignment_id: string;

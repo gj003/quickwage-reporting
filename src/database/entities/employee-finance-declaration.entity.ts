@@ -2,11 +2,7 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 
 @Entity({ name: 'employee_finance_declarations' })
-@Index('idx_employee_finance_decl_employee_fy', [
-  'organizationId',
-  'employeeId',
-  'financialYear',
-])
+@Index('idx_employee_finance_decl_employee_fy', ['organizationId', 'employeeId', 'financialYear'])
 @Index('idx_employee_finance_decl_section', ['sectionKey'])
 export class EmployeeFinanceDeclarationEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'employee_finance_declaration_id' })

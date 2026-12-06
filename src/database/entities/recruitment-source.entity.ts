@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { CompanyEntity } from './company.entity';
 import { RecruitmentSourceCategoryEntity } from './recruitment-source-category.entity';
@@ -35,11 +28,9 @@ export class RecruitmentSourceEntity extends BaseEntityColumns {
   company: CompanyEntity;
   @Column({ name: 'recruitment_source_category_id', type: 'uuid' })
   recruitment_source_category_id: string;
-  @ManyToOne(
-    () => RecruitmentSourceCategoryEntity,
-    (category) => category.sources,
-    { onDelete: 'RESTRICT' },
-  )
+  @ManyToOne(() => RecruitmentSourceCategoryEntity, (category) => category.sources, {
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({
     name: 'recruitment_source_category_id',
     referencedColumnName: 'recruitment_source_category_id',

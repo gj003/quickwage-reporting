@@ -1,20 +1,9 @@
 // src/database/entities/performance-final-rating.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewCycleEntity } from './review-cycle.entity';
-import {
-  FinalRatingReleaseMode,
-  FinalRatingStatus,
-  PerformanceRatingCode,
-} from 'src/common/enum';
+import { FinalRatingReleaseMode, FinalRatingStatus, PerformanceRatingCode } from 'src/common/enum';
 
 /**
  * The rating as it was communicated to the employee.

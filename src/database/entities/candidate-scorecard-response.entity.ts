@@ -14,10 +14,7 @@ import { ScorecardQuestionEntity } from './scorecard-question.entity';
 import { ScorecardRatingOptionEntity } from './scorecard-rating-option.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
-@Index('idx_candidate_scorecard_responses_company_deleted', [
-  'companyId',
-  'deleted_at',
-])
+@Index('idx_candidate_scorecard_responses_company_deleted', ['companyId', 'deleted_at'])
 @Index('idx_candidate_scorecard_responses_company_active_deleted', [
   'companyId',
   'isActive',
@@ -54,11 +51,9 @@ export class CandidateScorecardResponseEntity extends BaseEntityColumns {
   @Column({ name: 'candidate_scorecard_submission_id', type: 'uuid' })
   candidateScorecardSubmissionId: string;
 
-  @ManyToOne(
-    () => CandidateScorecardSubmissionEntity,
-    (submission) => submission.responses,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => CandidateScorecardSubmissionEntity, (submission) => submission.responses, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'candidate_scorecard_submission_id',
     referencedColumnName: 'candidateScorecardSubmissionId',
@@ -114,9 +109,7 @@ export class CandidateScorecardResponseEntity extends BaseEntityColumns {
   @BeforeInsert()
   assignCode(): void {
     if (!this.candidateScorecardResponseCode) {
-      this.candidateScorecardResponseCode = generatePrefixedCode(
-        'CAND_SCORECARD_RESP',
-      );
+      this.candidateScorecardResponseCode = generatePrefixedCode('CAND_SCORECARD_RESP');
     }
   }
 }

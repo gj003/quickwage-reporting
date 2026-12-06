@@ -12,11 +12,7 @@ import {
 } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
-import {
-  MODULE_NAME,
-  RoleAccessScope,
-  RolePermissionType,
-} from 'src/common/enum';
+import { MODULE_NAME, RoleAccessScope, RolePermissionType } from 'src/common/enum';
 import { UserEntity } from './user.entity';
 import { UserRoleEntity } from './user-role.entity';
 
@@ -76,9 +72,7 @@ export class RoleEntity extends SharedEntity {
   inherits_from?: RoleEntity;
 
   @Column({ type: 'jsonb', nullable: true })
-  permissions: Partial<
-    Record<MODULE_NAME, Partial<Record<RolePermissionType, boolean>>>
-  >;
+  permissions: Partial<Record<MODULE_NAME, Partial<Record<RolePermissionType, boolean>>>>;
 
   @OneToMany(() => UserRoleEntity, (userRole) => userRole.role)
   userRoles: UserRoleEntity[];

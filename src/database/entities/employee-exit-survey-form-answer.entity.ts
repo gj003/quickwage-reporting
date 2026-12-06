@@ -1,20 +1,11 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ExitSurveyCategory, ExitSurveyScaleType } from 'src/common/enum';
 import { UserEntity } from './user.entity';
 import { EmployeeExitRequestEntity } from './employee-exit-request.entity';
 
 @Entity('employee_exit_survey_form_answer')
-@Index('idx_employee_exit_survey_form_answer_request', [
-  'employeeExitRequestId',
-])
+@Index('idx_employee_exit_survey_form_answer_request', ['employeeExitRequestId'])
 export class EmployeeExitSurveyFormAnswerEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   exit_survey_form_answer_id: string;

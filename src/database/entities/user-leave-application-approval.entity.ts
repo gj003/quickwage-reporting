@@ -1,14 +1,8 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { LeaveApplicationEntity } from './leave-application.entity';
 import { UserEntity } from './user.entity';
-import { LeaveStatus, PlanApplicabilityCriteriaType } from 'src/common/enum';
+import { LeaveStatus } from 'src/common/enum';
 
 @Entity('user_leave_application_approvals')
 export class UserLeaveApplicationApprovalEntity extends SharedEntity {
@@ -38,13 +32,9 @@ export class UserLeaveApplicationApprovalEntity extends SharedEntity {
 
   // relations
 
-  @ManyToOne(
-    () => LeaveApplicationEntity,
-    (application) => application.approvals,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => LeaveApplicationEntity, (application) => application.approvals, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'leave_application_id',
     referencedColumnName: 'leave_application_id',

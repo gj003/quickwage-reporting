@@ -12,10 +12,7 @@ import { CompanyEntity } from './company.entity';
 import { RecruitmentCandidateFieldEntity } from './recruitment-candidate-field.entity';
 @Index('idx_recruitment_candidate_field_context_company_only', ['companyId'])
 @Entity({ name: 'recruitment_candidate_field_contexts' })
-@Unique('uq_recruitment_candidate_field_context', [
-  'candidateFieldId',
-  'context',
-])
+@Unique('uq_recruitment_candidate_field_context', ['candidateFieldId', 'context'])
 @Index('idx_recruitment_candidate_field_context_context', ['context'])
 export class RecruitmentCandidateFieldContextEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_field_context_id' })

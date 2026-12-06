@@ -22,35 +22,17 @@ import { generatePrefixedCode } from 'src/common/utility';
 import { RecruitmentRequisitionNewHireRowEntity } from './recruitment-requisition-new-hire-row.entity';
 import { RecruitmentRequisitionBackfillRowEntity } from './recruitment-requisition-backfill-row.entity';
 
-@Index('idx_recruitment_requisitions_company_deleted', [
-  'company_id',
-  'deleted_at',
-])
+@Index('idx_recruitment_requisitions_company_deleted', ['company_id', 'deleted_at'])
 @Index('idx_recruitment_requisitions_company_status_deleted', [
   'company_id',
   'status',
   'deleted_at',
 ])
-@Index('idx_recruitment_requisitions_company_department', [
-  'company_id',
-  'department_id',
-])
-@Index('idx_recruitment_requisitions_company_business_unit', [
-  'company_id',
-  'business_unit_id',
-])
-@Index('idx_recruitment_requisitions_company_created_at', [
-  'company_id',
-  'created_at',
-])
-@Index('idx_recruitment_requisitions_company_created_by', [
-  'company_id',
-  'created_by',
-])
-@Index('idx_recruitment_requisitions_company_job', [
-  'company_id',
-  'job_listing_id',
-])
+@Index('idx_recruitment_requisitions_company_department', ['company_id', 'department_id'])
+@Index('idx_recruitment_requisitions_company_business_unit', ['company_id', 'business_unit_id'])
+@Index('idx_recruitment_requisitions_company_created_at', ['company_id', 'created_at'])
+@Index('idx_recruitment_requisitions_company_created_by', ['company_id', 'created_by'])
+@Index('idx_recruitment_requisitions_company_job', ['company_id', 'job_listing_id'])
 @Entity({ name: 'recruitment_requisitions' })
 export class RecruitmentRequisitionEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'recruitment_requisition_id' })
@@ -120,16 +102,10 @@ export class RecruitmentRequisitionEntity extends SharedEntity {
   @Column({ name: 'total_positions', type: 'int', default: 0 })
   total_positions: number;
 
-  @OneToMany(
-    () => RecruitmentRequisitionNewHireRowEntity,
-    (row) => row.requisition,
-  )
+  @OneToMany(() => RecruitmentRequisitionNewHireRowEntity, (row) => row.requisition)
   new_hire_rows: RecruitmentRequisitionNewHireRowEntity[];
 
-  @OneToMany(
-    () => RecruitmentRequisitionBackfillRowEntity,
-    (row) => row.requisition,
-  )
+  @OneToMany(() => RecruitmentRequisitionBackfillRowEntity, (row) => row.requisition)
   backfill_rows: RecruitmentRequisitionBackfillRowEntity[];
 
   // ---- Hiring Team (optional) ----
@@ -192,10 +168,7 @@ export class RecruitmentRequisitionEntity extends SharedEntity {
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updated_by?: string | null;
 
-  @OneToMany(
-    () => RecruitmentRequisitionApprovalHistoryEntity,
-    (history) => history.requisition,
-  )
+  @OneToMany(() => RecruitmentRequisitionApprovalHistoryEntity, (history) => history.requisition)
   approval_history: RecruitmentRequisitionApprovalHistoryEntity[];
 
   @BeforeInsert()

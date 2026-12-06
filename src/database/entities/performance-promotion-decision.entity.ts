@@ -1,13 +1,6 @@
 // src/database/entities/performance-promotion-decision.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewCycleEntity } from './review-cycle.entity';
 import { ManagerReviewEntity } from './manager-review.entity';

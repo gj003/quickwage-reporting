@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { ExitResignationTerminationApprovalCriteriaType } from 'src/common/enum';
 import { SharedEntity } from './shared.entity';
 import { ExitResignationTerminationApprovalLevelEntity } from './exit-resignation-termination-approval-level.entity';
@@ -24,11 +18,9 @@ export class ExitResignationTerminationApprovalCriteriaEntity extends SharedEnti
   @Column({ type: 'varchar' })
   criteria_value: string;
 
-  @ManyToOne(
-    () => ExitResignationTerminationApprovalLevelEntity,
-    (level) => level.criteria,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => ExitResignationTerminationApprovalLevelEntity, (level) => level.criteria, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'exit_resignation_termination_approval_level_id' })
   approval_level: ExitResignationTerminationApprovalLevelEntity;
 }

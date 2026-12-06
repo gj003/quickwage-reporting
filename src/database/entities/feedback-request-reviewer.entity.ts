@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { FeedbackRequestEntity } from './feedback-request.entity';
 import { FeedbackEntity } from './feedback.entity';
@@ -19,11 +12,10 @@ export class FeedbackRequestReviewerEntity extends BaseEntityColumns {
   @Column({ type: 'uuid', name: 'feedback_request_id' })
   feedbackRequestId: string;
 
-  @ManyToOne(
-    () => FeedbackRequestEntity,
-    (feedbackRequest) => feedbackRequest.reviewers,
-    { nullable: false, onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => FeedbackRequestEntity, (feedbackRequest) => feedbackRequest.reviewers, {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'feedback_request_id',
     referencedColumnName: 'feedbackRequestId',

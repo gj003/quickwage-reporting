@@ -32,7 +32,6 @@ export class SocialWallCommentEntity extends SharedEntity {
   @JoinColumn({ name: 'author_id' })
   author: UserEntity;
   @BeforeInsert() assignCode() {
-    if (!this.comment_code)
-      this.comment_code = generatePrefixedCode('WCOM', 10);
+    if (!this.comment_code) this.comment_code = generatePrefixedCode('WCOM', 10);
   }
 }

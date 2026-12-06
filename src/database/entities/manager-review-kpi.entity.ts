@@ -1,12 +1,5 @@
 // src/database/entities/manager-review-kpi.entity.ts
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ManagerReviewKraEntity } from './manager-review-kra.entity';
 import { GoalKpiEntity } from './goal-kpi.entity';

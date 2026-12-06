@@ -1,13 +1,6 @@
 // src/database/entities/goal-template-kra.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { GoalTemplateEntity } from './goal-template.entity';
 import { GoalTemplateKpiEntity } from './goal-template-kpi.entity';

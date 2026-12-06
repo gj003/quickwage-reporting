@@ -15,11 +15,7 @@ import { PoolMemberEntity } from './pool-member.entity';
 import { UserEntity } from './user.entity';
 
 @Entity({ name: 'talent_pool' })
-@Index('idx_talent_pool_company_owner_status', [
-  'companyId',
-  'ownerUserId',
-  'status',
-])
+@Index('idx_talent_pool_company_owner_status', ['companyId', 'ownerUserId', 'status'])
 export class TalentPoolEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'talent_pool_id' })
   talentPoolId: string;

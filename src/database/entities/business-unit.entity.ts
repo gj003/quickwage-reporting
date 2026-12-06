@@ -1,13 +1,6 @@
 // src/database/entities/business-unit.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  OneToMany,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';

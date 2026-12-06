@@ -1,12 +1,6 @@
 // src/database/entities/company-leave-type.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { LeaveTypeCategory } from 'src/common/enum';

@@ -2,11 +2,7 @@
 
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
-import {
-  PulseAudienceType,
-  PulseQuestionType,
-  PulseSurveyStatus,
-} from 'src/common/enum';
+import { PulseAudienceType, PulseQuestionType, PulseSurveyStatus } from 'src/common/enum';
 
 /** A question as stored: numbered q1…qn, frozen once the pulse launches. */
 export interface PulseQuestion {

@@ -36,10 +36,8 @@ export class PayrollRunLockEntity extends SharedEntity {
   @Column({ type: 'timestamptz', nullable: true }) rolled_back_at?: Date | null;
   @Column({ type: 'uuid', nullable: true }) rolled_back_by?: string | null;
   @Column({ type: 'text', nullable: true }) rollback_reason?: string | null;
-  @Column({ type: 'varchar', length: 20, nullable: true }) rollback_scope?:
-    string | null;
-  @Column({ type: 'jsonb', nullable: true }) rollback_employee_ids?:
-    string[] | null;
+  @Column({ type: 'varchar', length: 20, nullable: true }) rollback_scope?: string | null;
+  @Column({ type: 'jsonb', nullable: true }) rollback_employee_ids?: string[] | null;
 
   @Column({ type: 'uuid', nullable: true }) created_by?: string | null;
   @Column({ type: 'uuid', nullable: true }) updated_by?: string | null;

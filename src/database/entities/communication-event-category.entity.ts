@@ -39,7 +39,6 @@ export class CommunicationEventCategoryEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.category_code)
-      this.category_code = generatePrefixedCode('EVENT_CATEGORY');
+    if (!this.category_code) this.category_code = generatePrefixedCode('EVENT_CATEGORY');
   }
 }

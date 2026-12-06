@@ -1,13 +1,6 @@
 // src/database/entities/leave-application.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  OneToMany,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { UserEntity } from './user.entity';
 import { LeaveStatus, LeaveDayType } from 'src/common/enum';
@@ -74,10 +67,7 @@ export class LeaveApplicationEntity extends SharedEntity {
   })
   leave_type: LeavePlanLeaveTypeEntity;
 
-  @OneToMany(
-    () => UserLeaveApplicationApprovalEntity,
-    (approval) => approval.leaveApplication,
-  )
+  @OneToMany(() => UserLeaveApplicationApprovalEntity, (approval) => approval.leaveApplication)
   approvals: UserLeaveApplicationApprovalEntity[];
 
   @ManyToOne(() => LeaveCycleEntity, { nullable: false })

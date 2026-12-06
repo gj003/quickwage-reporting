@@ -46,11 +46,9 @@ export class RecruitmentRequisitionApprovalHistoryEntity extends SharedEntity {
   @Column({ name: 'recruitment_requisition_id', type: 'uuid' })
   recruitment_requisition_id: string;
 
-  @ManyToOne(
-    () => RecruitmentRequisitionEntity,
-    (requisition) => requisition.approval_history,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => RecruitmentRequisitionEntity, (requisition) => requisition.approval_history, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'recruitment_requisition_id',
     referencedColumnName: 'recruitment_requisition_id',
@@ -79,8 +77,7 @@ export class RecruitmentRequisitionApprovalHistoryEntity extends SharedEntity {
   @BeforeInsert()
   assignCode(): void {
     if (!this.recruitment_requisition_approval_history_code) {
-      this.recruitment_requisition_approval_history_code =
-        generatePrefixedCode('REQ_HIST');
+      this.recruitment_requisition_approval_history_code = generatePrefixedCode('REQ_HIST');
     }
   }
 }

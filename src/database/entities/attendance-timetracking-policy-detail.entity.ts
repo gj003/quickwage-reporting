@@ -1,12 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import {
   AttendanceTimeTrackingPolicyDetailDaysType,
@@ -67,13 +59,9 @@ export class AttendanceTimeTrackingPolicyDetailEntity extends SharedEntity {
   @Column({ type: 'jsonb', nullable: true })
   reasons?: string[];
 
-  @ManyToOne(
-    () => AttendanceTimeTrackingPolicyEntity,
-    (policy) => policy.timeTrackingDetail,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => AttendanceTimeTrackingPolicyEntity, (policy) => policy.timeTrackingDetail, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'attendance_timetracking_policy_id' })
   policy: AttendanceTimeTrackingPolicyEntity;
 

@@ -21,7 +21,7 @@ export abstract class SharedEntity {
   readonly deleted_at: Date;
 
   toJSON() {
-    const { deleted_at, ...rest } = this;
+    const { deleted_at: _deleted_at, ...rest } = this;
     return rest;
   }
 }

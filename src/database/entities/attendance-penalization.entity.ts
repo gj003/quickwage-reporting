@@ -1,11 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Unique,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Unique } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { UserEntity } from './user.entity';
 import { AttendanceEntity } from './attendance.entity';
@@ -17,10 +10,7 @@ import {
 } from 'src/common/enum';
 
 @Entity('attendance_penalizations')
-@Unique('UQ_attendance_penalization_attendance_rule', [
-  'attendance_id',
-  'rule_section',
-])
+@Unique('UQ_attendance_penalization_attendance_rule', ['attendance_id', 'rule_section'])
 export class AttendancePenalizationEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

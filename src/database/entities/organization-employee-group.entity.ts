@@ -1,13 +1,6 @@
 // src/database/entities/organization-employee-group.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  ManyToMany,
-  JoinTable,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, ManyToMany, JoinTable } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';

@@ -1,13 +1,6 @@
 // src/database/entities/transactions.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  JoinColumn,
-  Unique,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, JoinColumn, Unique, OneToMany } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { SharedEntity } from './shared.entity';
 

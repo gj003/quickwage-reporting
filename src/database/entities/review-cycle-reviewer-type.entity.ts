@@ -1,13 +1,6 @@
 // src/database/entities/review-cycle-reviewer-type.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewerAssociationType } from 'src/common/enum';
 import { ReviewCycleEntity } from './review-cycle.entity';

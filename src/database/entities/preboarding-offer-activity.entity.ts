@@ -14,10 +14,7 @@ import { generatePrefixedCode } from 'src/common/utility';
 import { UserEntity } from './user.entity';
 
 @Entity({ name: 'preboarding_offer_activities' })
-@Index('idx_preboarding_offer_activities_tenant', [
-  'company_id',
-  'preboarding_id',
-])
+@Index('idx_preboarding_offer_activities_tenant', ['company_id', 'preboarding_id'])
 export class PreboardingOfferActivityEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'preboarding_offer_activity_id' })
   preboarding_offer_activity_id: string;
@@ -44,9 +41,6 @@ export class PreboardingOfferActivityEntity extends SharedEntity {
 
   @BeforeInsert() assignCode(): void {
     if (!this.preboarding_offer_activity_code)
-      this.preboarding_offer_activity_code = generatePrefixedCode(
-        'PREBOARDING_OFFER_ACTIVITY',
-        12,
-      );
+      this.preboarding_offer_activity_code = generatePrefixedCode('PREBOARDING_OFFER_ACTIVITY', 12);
   }
 }

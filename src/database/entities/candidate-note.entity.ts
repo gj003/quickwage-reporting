@@ -35,7 +35,6 @@ export class CandidateNoteEntity extends SharedEntity {
   mentioned_employee_ids: string[];
   @Column({ type: 'uuid', nullable: true }) interview_id?: string | null;
   @BeforeInsert() assignCode(): void {
-    if (!this.candidate_note_code)
-      this.candidate_note_code = generatePrefixedCode('CANDNOTE');
+    if (!this.candidate_note_code) this.candidate_note_code = generatePrefixedCode('CANDNOTE');
   }
 }

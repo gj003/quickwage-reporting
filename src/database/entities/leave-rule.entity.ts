@@ -1,12 +1,6 @@
 // src/database/entities/leave-rule.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  OneToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyLeaveTypeEntity } from './company-leave-type.entity';
 

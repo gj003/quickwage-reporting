@@ -15,10 +15,7 @@ import { CompanyEntity } from './company.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
 @Entity({ name: 'candidate_survey_invitations' })
-@Unique('uq_candidate_survey_invitation_recipient', [
-  'candidateSurveyId',
-  'candidateId',
-])
+@Unique('uq_candidate_survey_invitation_recipient', ['candidateSurveyId', 'candidateId'])
 @Index('idx_survey_invitation_company_status', ['companyId', 'status'])
 export class CandidateSurveyInvitationEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_survey_invitation_id' })
@@ -52,7 +49,6 @@ export class CandidateSurveyInvitationEntity extends BaseEntityColumns {
   @Column({ name: 'scheduled_at', type: 'timestamptz' }) scheduledAt: Date;
   @Column({ name: 'survey_link', type: 'text' }) surveyLink: string;
   @BeforeInsert() assignCode(): void {
-    if (!this.invitationCode)
-      this.invitationCode = generatePrefixedCode('SURVEY_INVITE');
+    if (!this.invitationCode) this.invitationCode = generatePrefixedCode('SURVEY_INVITE');
   }
 }

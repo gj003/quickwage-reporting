@@ -12,14 +12,8 @@ import { CompanyEntity } from './company.entity';
 import { RecruitmentCandidateFieldEntity } from './recruitment-candidate-field.entity';
 @Index('idx_recruitment_candidate_field_option_company_only', ['companyId'])
 @Entity({ name: 'recruitment_candidate_field_options' })
-@Unique('uq_recruitment_candidate_field_option_value', [
-  'candidateFieldId',
-  'value',
-])
-@Index('idx_recruitment_candidate_field_option_order', [
-  'candidateFieldId',
-  'displayOrder',
-])
+@Unique('uq_recruitment_candidate_field_option_value', ['candidateFieldId', 'value'])
+@Index('idx_recruitment_candidate_field_option_order', ['candidateFieldId', 'displayOrder'])
 export class RecruitmentCandidateFieldOptionEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_field_option_id' })
   candidateFieldOptionId: string;

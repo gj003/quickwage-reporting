@@ -1,13 +1,6 @@
 // src/database/entities/calibration-adjustment.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewCycleEntity } from './review-cycle.entity';
 import { CalibrationSessionEntity } from './calibration-session.entity';

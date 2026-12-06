@@ -1,11 +1,4 @@
-import {
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryColumn,
-  Unique,
-} from 'typeorm';
+import { Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Unique } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { UserEntity } from './user.entity';
 import { RoleEntity } from './roles.entity';

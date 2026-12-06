@@ -12,11 +12,10 @@ import { CompanyEntity } from './company.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
 @Index('idx_candidate_saved_filter_tenant', ['company_id', 'owner_user_id'])
-@Index(
-  'uq_candidate_saved_filter_name',
-  ['company_id', 'owner_user_id', 'normalized_name'],
-  { unique: true, where: 'deleted_at IS NULL' },
-)
+@Index('uq_candidate_saved_filter_name', ['company_id', 'owner_user_id', 'normalized_name'], {
+  unique: true,
+  where: 'deleted_at IS NULL',
+})
 @Entity({ name: 'candidate_saved_filters' })
 export class CandidateSavedFilterEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_filter_id' })
@@ -39,7 +38,6 @@ export class CandidateSavedFilterEntity extends SharedEntity {
   @Column({ type: 'varchar', length: 20, default: 'PRIVATE' })
   visibility: string;
   @BeforeInsert() assignCode(): void {
-    if (!this.candidate_filter_code)
-      this.candidate_filter_code = generatePrefixedCode('CANDFLTR');
+    if (!this.candidate_filter_code) this.candidate_filter_code = generatePrefixedCode('CANDFLTR');
   }
 }

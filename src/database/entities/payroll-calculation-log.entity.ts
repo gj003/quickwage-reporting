@@ -11,9 +11,6 @@ export class PayrollCalculationLogEntity extends SharedEntity {
   @Column({ type: 'uuid' }) employee_id: string;
   @Column({ type: 'varchar', length: 100 }) calculation_run_id: string;
   @Column({ type: 'varchar', length: 100 }) step: string;
-  @Column({ type: 'jsonb', nullable: true }) payload?: Record<
-    string,
-    any
-  > | null;
+  @Column({ type: 'jsonb', nullable: true }) payload?: Record<string, any> | null;
   @Column({ type: 'uuid', nullable: true }) created_by?: string | null;
 }

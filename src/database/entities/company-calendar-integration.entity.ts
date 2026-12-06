@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { CompanyEntity } from './company.entity';
 import { OrganizationProviderConfigDTO } from 'src/common/classes';
@@ -22,11 +15,7 @@ import { OrganizationProviderConfigDTO } from 'src/common/classes';
  * credential: whoever holds it can read and write every calendar in the
  * customer's Workspace, so it must never be logged or returned by an endpoint.
  */
-@Index('idx_company_calendar_integration_company_enabled', [
-  'companyId',
-  'enabled',
-  'deleted_at',
-])
+@Index('idx_company_calendar_integration_company_enabled', ['companyId', 'enabled', 'deleted_at'])
 @Entity({ name: 'company_calendar_integration' })
 export class CompanyCalendarIntegrationEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'company_calendar_integration_id' })

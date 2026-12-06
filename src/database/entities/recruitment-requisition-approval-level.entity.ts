@@ -18,10 +18,7 @@ import { RequisitionApproverType } from 'src/common/enum';
 import { generatePrefixedCode } from 'src/common/utility';
 
 /** Ordered approval chain configured under Requisition Settings. */
-@Index('idx_recruitment_requisition_approval_levels_company_deleted', [
-  'company_id',
-  'deleted_at',
-])
+@Index('idx_recruitment_requisition_approval_levels_company_deleted', ['company_id', 'deleted_at'])
 @Index(
   'uq_recruitment_requisition_approval_levels_setting_sequence',
   ['recruitment_requisition_setting_id', 'sequence'],
@@ -52,11 +49,9 @@ export class RecruitmentRequisitionApprovalLevelEntity extends SharedEntity {
   @Column({ name: 'recruitment_requisition_setting_id', type: 'uuid' })
   recruitment_requisition_setting_id: string;
 
-  @ManyToOne(
-    () => RecruitmentRequisitionSettingEntity,
-    (setting) => setting.approval_levels,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => RecruitmentRequisitionSettingEntity, (setting) => setting.approval_levels, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'recruitment_requisition_setting_id',
     referencedColumnName: 'recruitment_requisition_setting_id',
@@ -101,8 +96,7 @@ export class RecruitmentRequisitionApprovalLevelEntity extends SharedEntity {
   @BeforeInsert()
   assignCode(): void {
     if (!this.recruitment_requisition_approval_level_code) {
-      this.recruitment_requisition_approval_level_code =
-        generatePrefixedCode('REQ_LEVEL');
+      this.recruitment_requisition_approval_level_code = generatePrefixedCode('REQ_LEVEL');
     }
   }
 }

@@ -22,9 +22,6 @@ export class ExitTaskListEntity extends SharedEntity {
   @Column({ type: 'boolean', default: true })
   is_active: boolean;
 
-  @OneToMany(
-    () => ExitTaskTemplateEntity,
-    (template) => template.exit_task_list,
-  )
+  @OneToMany(() => ExitTaskTemplateEntity, (template) => template.exit_task_list)
   templates: ExitTaskTemplateEntity[];
 }

@@ -22,16 +22,11 @@ import { generatePrefixedCode } from 'src/common/utility';
  * the free-form, renameable/reorderable per-job kanban stage list the
  * screenshots show, referenced from CandidateEntity.pipeline_stage_id.
  */
-@Index('idx_job_pipeline_stages_job_deleted', [
-  'company_id',
-  'job_listing_id',
-  'deleted_at',
-])
-@Index(
-  'uq_job_pipeline_stages_job_order',
-  ['job_listing_id', 'display_order'],
-  { unique: true, where: '"deleted_at" IS NULL' },
-)
+@Index('idx_job_pipeline_stages_job_deleted', ['company_id', 'job_listing_id', 'deleted_at'])
+@Index('uq_job_pipeline_stages_job_order', ['job_listing_id', 'display_order'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 @Entity({ name: 'job_pipeline_stages' })
 export class JobPipelineStageEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'job_pipeline_stage_id' })

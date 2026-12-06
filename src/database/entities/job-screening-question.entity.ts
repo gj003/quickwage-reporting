@@ -14,10 +14,7 @@ import { CompanyEntity } from './company.entity';
 import { JobListingEntity } from './job-listing.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
-@Index('idx_job_screening_questions_job_deleted', [
-  'job_listing_id',
-  'deleted_at',
-])
+@Index('idx_job_screening_questions_job_deleted', ['job_listing_id', 'deleted_at'])
 @Entity({ name: 'job_screening_questions' })
 export class JobScreeningQuestionEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'job_screening_question_id' })

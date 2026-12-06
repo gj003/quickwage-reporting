@@ -12,8 +12,7 @@ import { UserEntity } from './user.entity';
 import { ScorecardEntity } from './scorecard.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
-export type InterviewRecommendation =
-  'strong_no_hire' | 'no_hire' | 'hire' | 'strong_hire';
+export type InterviewRecommendation = 'strong_no_hire' | 'no_hire' | 'hire' | 'strong_hire';
 
 @Entity({ name: 'interview_scores' })
 export class InterviewScoreEntity extends BaseEntityColumns {

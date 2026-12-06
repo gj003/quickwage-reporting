@@ -1,28 +1,14 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { SharedEntity } from './shared.entity';
 import { UserEntity } from './user.entity';
 import { LeavePlanLeaveTypeEntity } from './leave-plan-leave-types.entity';
 import { LeaveCycleEntity } from './leave-cycles.entity';
 
-import {
-  LeaveAllocationSource,
-  LeaveLedgerTransactionType,
-} from 'src/common/enum';
+import { LeaveAllocationSource, LeaveLedgerTransactionType } from 'src/common/enum';
 
 @Entity('employee_leave_ledger')
-@Index('IDX_EMPLOYEE_LEAVE_LEDGER_USER', [
-  'user_id',
-  'leave_plan_leave_type_id',
-  'leave_cycle_id',
-])
+@Index('IDX_EMPLOYEE_LEAVE_LEDGER_USER', ['user_id', 'leave_plan_leave_type_id', 'leave_cycle_id'])
 export class EmployeeLeaveLedgerEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   employee_leave_ledger_id: string;

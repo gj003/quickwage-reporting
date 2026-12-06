@@ -1,13 +1,7 @@
 // src/database/entities/external-api-logs.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
-import { UserEntity as UserEntity } from './user.entity';
+import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { UserEntity } from './user.entity';
 import { SharedEntity } from './shared.entity';
 
 @Entity('flow-stage')

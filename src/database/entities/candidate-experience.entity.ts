@@ -1,20 +1,10 @@
 // src/database/entities/candidate-experience.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CandidateEntity } from './candidate.entity';
 
-@Index('idx_candidate_experience_candidate_deleted', [
-  'candidate_id',
-  'deleted_at',
-])
+@Index('idx_candidate_experience_candidate_deleted', ['candidate_id', 'deleted_at'])
 @Entity({ name: 'candidate_experience' })
 export class CandidateExperienceEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_experience_id' })

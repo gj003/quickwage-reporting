@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ExpenseCategoryEntity } from './expense-category.entity';
 
@@ -34,13 +28,9 @@ export class ExpenseCategoryCustomFieldEntity extends SharedEntity {
   @Column({ type: 'jsonb', nullable: true })
   field_options_json?: Record<string, any> | null;
 
-  @ManyToOne(
-    () => ExpenseCategoryEntity,
-    (category) => category.custom_fields,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => ExpenseCategoryEntity, (category) => category.custom_fields, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'expense_category_id' })
   expense_category: ExpenseCategoryEntity;
 }

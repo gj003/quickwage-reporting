@@ -1,13 +1,6 @@
 // src/database/entities/performance-calibration-dispute.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewCycleEntity } from './review-cycle.entity';
 import { CalibrationAdjustmentEntity } from './calibration-adjustment.entity';

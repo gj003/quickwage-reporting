@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
@@ -13,16 +6,12 @@ import { PayrollRunEntity } from './payroll-run.entity';
 import { PayrollPayGroupEntity } from './payroll-pay-group.entity';
 
 @Entity({ name: 'employee_bonus' })
-@Index(
-  'idx_employee_bonus_company_employee_payment',
-  ['company_id', 'user_id', 'payment_status'],
-  { where: '"deleted_at" IS NULL' },
-)
-@Index(
-  'idx_employee_bonus_company_filters',
-  ['company_id', 'payment_status', 'payout_due_on'],
-  { where: '"deleted_at" IS NULL' },
-)
+@Index('idx_employee_bonus_company_employee_payment', ['company_id', 'user_id', 'payment_status'], {
+  where: '"deleted_at" IS NULL',
+})
+@Index('idx_employee_bonus_company_filters', ['company_id', 'payment_status', 'payout_due_on'], {
+  where: '"deleted_at" IS NULL',
+})
 @Index('idx_employee_bonus_payroll_run', ['company_id', 'payroll_run_id'], {
   where: '"deleted_at" IS NULL',
 })

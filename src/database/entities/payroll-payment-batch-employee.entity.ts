@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { UserEntity } from './user.entity';
 import { CompanyEntity } from './company.entity';
@@ -23,12 +16,9 @@ export class PayrollPaymentBatchEmployeeEntity extends SharedEntity {
   @Column({ type: 'uuid' }) employee_id: string;
 
   @Column({ type: 'numeric', default: 0 }) amount: number;
-  @Column({ type: 'varchar', length: 60, nullable: true }) account_number?:
-    string | null;
-  @Column({ type: 'varchar', length: 150, nullable: true }) bank_name?:
-    string | null;
-  @Column({ type: 'varchar', length: 30, nullable: true }) ifsc_code?:
-    string | null;
+  @Column({ type: 'varchar', length: 60, nullable: true }) account_number?: string | null;
+  @Column({ type: 'varchar', length: 150, nullable: true }) bank_name?: string | null;
+  @Column({ type: 'varchar', length: 30, nullable: true }) ifsc_code?: string | null;
   @Column({ type: 'varchar', length: 30, default: 'BANK_TRANSFER' })
   payment_mode: string;
 

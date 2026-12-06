@@ -1,24 +1,13 @@
 // src/database/entities/user-onboarding.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { UserEntity } from './user.entity';
 import { CompanyLeavePlanEntity } from './company-leave-plans.entity';
 import { ShiftEntity } from './shift_template.entity';
 import { ExpensePolicyEntity } from './expense-policy.entity';
 import { HolidayCalendarEntity } from './holiday-calendar.entity';
-import {
-  AttendanceCaptureScheme,
-  OvertimePolicy,
-  PayrollTimeSource,
-} from 'src/common/enum';
+import { AttendanceCaptureScheme, OvertimePolicy, PayrollTimeSource } from 'src/common/enum';
 import { WeeklyOffEntity } from './weekly-off.entity';
 import { OnboardingProbationPolicyEntity } from './onboarding-probation-policy.entity';
 import { NoticePeriodPolicyEntity } from './notice-period-policy.entity';

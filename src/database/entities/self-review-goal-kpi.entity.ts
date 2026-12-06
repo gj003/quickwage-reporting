@@ -1,13 +1,6 @@
 // src/database/entities/self-review-goal-kpi.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { SelfReviewGoalEntity } from './self-review-goal.entity';
 import { GoalKpiEntity } from './goal-kpi.entity';

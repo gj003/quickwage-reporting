@@ -45,10 +45,8 @@ export class RecruitmentJobFieldEntity extends BaseEntityColumns {
   requiredInRequisition: boolean;
   @Column({ name: 'validation_config', type: 'jsonb', nullable: true })
   validationConfig?: Record<string, unknown> | null;
-  @Column({ name: 'created_by', type: 'uuid', nullable: true }) createdBy?:
-    string | null;
-  @Column({ name: 'updated_by', type: 'uuid', nullable: true }) updatedBy?:
-    string | null;
+  @Column({ name: 'created_by', type: 'uuid', nullable: true }) createdBy?: string | null;
+  @Column({ name: 'updated_by', type: 'uuid', nullable: true }) updatedBy?: string | null;
   @OneToMany(() => RecruitmentJobFieldOptionEntity, (option) => option.field)
   options: RecruitmentJobFieldOptionEntity[];
   @OneToMany(() => RecruitmentJobFieldRoleEntity, (role) => role.field)

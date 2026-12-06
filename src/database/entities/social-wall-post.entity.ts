@@ -23,8 +23,7 @@ export class SocialWallPostEntity extends SharedEntity {
   @Column({ type: 'text' }) text: string;
   @Column({ type: 'int', array: true, default: () => "'{}'" })
   document_ids: number[];
-  @Column({ type: 'jsonb', nullable: true }) poll_options:
-    WallPollOption[] | null;
+  @Column({ type: 'jsonb', nullable: true }) poll_options: WallPollOption[] | null;
   @Column({ type: 'timestamptz', nullable: true }) poll_ends_at: Date | null;
   @Column({ type: 'boolean', default: false }) poll_anonymous: boolean;
   @Column({ type: 'boolean', default: false }) pinned: boolean;

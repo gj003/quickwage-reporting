@@ -1,11 +1,5 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  JoinColumn,
-  OneToOne,
-} from 'typeorm';
-import { UserEntity as UserEntity } from './user.entity';
+import { Entity, PrimaryGeneratedColumn, Column, JoinColumn, OneToOne } from 'typeorm';
+import { UserEntity } from './user.entity';
 import { SharedEntity } from './shared.entity';
 
 @Entity('user_vkyc')

@@ -52,9 +52,7 @@ export class PayrollJournalVoucherEntity extends SharedEntity {
   source_payroll_locked_at?: Date | null;
   @Column({ type: 'timestamptz', nullable: true })
   source_payroll_finalized_at?: Date | null;
-  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" }) entries: Array<
-    Record<string, unknown>
-  >;
+  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" }) entries: Array<Record<string, unknown>>;
   @Column({ type: 'uuid', nullable: true }) created_by?: string | null;
   @Column({ type: 'uuid', nullable: true }) updated_by?: string | null;
   @ManyToOne(() => CompanyEntity, { onDelete: 'CASCADE' })

@@ -2,10 +2,7 @@
 import * as bcrypt from 'bcrypt';
 import { ShifTime } from './interface';
 import { FlowStages, PlanApplicabilityCriteriaType } from './enum';
-import {
-  LeavePlanApplicabilityRuleResponse,
-  LeavePlanLeaveTypeApprovalResponse,
-} from './classes';
+import { LeavePlanApplicabilityRuleResponse, LeavePlanLeaveTypeApprovalResponse } from './classes';
 
 const BCRYPT_SALT_ROUNDS = 10;
 
@@ -60,9 +57,7 @@ export const generatePrefixedCode = (prefix: string, digits = 4): string => {
   const sanitizedDigits = Math.max(1, digits);
   const maxExclusive = Math.pow(10, sanitizedDigits);
   const randomNumber = Math.floor(Math.random() * maxExclusive);
-  const formattedNumber = randomNumber
-    .toString()
-    .padStart(sanitizedDigits, '0');
+  const formattedNumber = randomNumber.toString().padStart(sanitizedDigits, '0');
 
   return `${normalizedPrefix}_${formattedNumber}`;
 };
@@ -231,11 +226,7 @@ export function formatLeavePlanApprovalResponse(
 }
 
 export function calculateLeaveDays(startDate: Date, endDate: Date): number {
-  return (
-    Math.round(
-      (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
-    ) + 1
-  );
+  return Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
 }
 
 /**

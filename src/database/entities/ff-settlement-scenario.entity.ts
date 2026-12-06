@@ -1,10 +1,4 @@
-import {
-  BeforeInsert,
-  Column,
-  Entity,
-  Index,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { BeforeInsert, Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 import { generatePrefixedCode } from 'src/common/utility';
 import { BaseEntityColumns } from './base-entity-columns.entity';

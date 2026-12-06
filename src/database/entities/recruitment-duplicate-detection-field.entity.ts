@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { RecruitmentDuplicateSettingEntity } from './recruitment-duplicate-setting.entity';
 
@@ -27,11 +20,9 @@ export class RecruitmentDuplicateDetectionFieldEntity extends BaseEntityColumns 
   @Column({ name: 'recruitment_duplicate_setting_id', type: 'uuid' })
   recruitment_duplicate_setting_id: string;
 
-  @ManyToOne(
-    () => RecruitmentDuplicateSettingEntity,
-    (setting) => setting.fields,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => RecruitmentDuplicateSettingEntity, (setting) => setting.fields, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'recruitment_duplicate_setting_id' })
   setting: RecruitmentDuplicateSettingEntity;
 

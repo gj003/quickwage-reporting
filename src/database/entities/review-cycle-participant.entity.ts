@@ -1,18 +1,8 @@
 // src/database/entities/review-cycle-participant.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
-import {
-  ReviewCycleParticipantSource,
-  ReviewCycleParticipantStatus,
-} from 'src/common/enum';
+import { ReviewCycleParticipantSource, ReviewCycleParticipantStatus } from 'src/common/enum';
 import { ReviewCycleEntity } from './review-cycle.entity';
 
 /**

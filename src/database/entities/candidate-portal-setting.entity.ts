@@ -72,8 +72,6 @@ export class CandidatePortalSettingEntity extends BaseEntityColumns {
   @BeforeInsert()
   assignCode(): void {
     if (!this.candidate_portal_settings_code)
-      this.candidate_portal_settings_code = generatePrefixedCode(
-        'CAND_PORTAL_SETTING',
-      );
+      this.candidate_portal_settings_code = generatePrefixedCode('CAND_PORTAL_SETTING');
   }
 }

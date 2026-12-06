@@ -58,7 +58,12 @@ export class PdfService {
           const x = doc.page.margins.left + i * colWidth;
           doc.rect(x, y, colWidth, rowHeight).stroke('#ddd');
           const value = row[col];
-          const text = value === null || value === undefined ? '' : String(value);
+          const text =
+            value === null || value === undefined
+              ? ''
+              : typeof value === 'object'
+                ? JSON.stringify(value)
+                : String(value);
           doc.fillColor('#000').text(text, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
         });
         y += rowHeight;
@@ -142,7 +147,12 @@ export class PdfService {
         const x = doc.page.margins.left + i * colWidth;
         doc.rect(x, y, colWidth, rowHeight).stroke('#ddd');
         const value = row[col];
-        const text = value === null || value === undefined ? '' : String(value);
+        const text =
+          value === null || value === undefined
+            ? ''
+            : typeof value === 'object'
+              ? JSON.stringify(value)
+              : String(value);
         doc.fillColor('#000').text(text, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
       });
       y += rowHeight;
@@ -154,9 +164,12 @@ export class PdfService {
         .moveDown()
         .fillColor('#b00')
         .fontSize(10)
-        .text(`Truncated to first ${maxRows.toLocaleString()} rows — use XLSX for the full dataset.`, {
-          align: 'center',
-        })
+        .text(
+          `Truncated to first ${maxRows.toLocaleString()} rows — use XLSX for the full dataset.`,
+          {
+            align: 'center',
+          },
+        )
         .fillColor('#000');
     }
 

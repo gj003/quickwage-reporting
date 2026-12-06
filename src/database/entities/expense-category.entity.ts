@@ -1,13 +1,6 @@
 // /src/database/entities/expense-category.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
@@ -53,24 +46,14 @@ export class ExpenseCategoryEntity extends SharedEntity {
   @JoinColumn({ name: 'company_id' })
   company: CompanyEntity;
 
-  @OneToMany(
-    () => ExpenseCategoryCustomFieldEntity,
-    (field) => field.expense_category,
-    {
-      cascade: true,
-    },
-  )
+  @OneToMany(() => ExpenseCategoryCustomFieldEntity, (field) => field.expense_category, {
+    cascade: true,
+  })
   custom_fields?: ExpenseCategoryCustomFieldEntity[];
 
-  @OneToMany(
-    () => ExpenseClaimItemEntity,
-    (claimItem) => claimItem.expense_category,
-  )
+  @OneToMany(() => ExpenseClaimItemEntity, (claimItem) => claimItem.expense_category)
   expense_claim_items?: ExpenseClaimItemEntity[];
 
-  @OneToMany(
-    () => ExpensePolicyCategoryEntity,
-    (policyCategory) => policyCategory.expense_category,
-  )
+  @OneToMany(() => ExpensePolicyCategoryEntity, (policyCategory) => policyCategory.expense_category)
   expense_policy_categories?: ExpensePolicyCategoryEntity[];
 }

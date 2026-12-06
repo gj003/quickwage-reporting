@@ -1,13 +1,6 @@
 // src/database/entities/user-digilocker.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  JoinColumn,
-  Unique,
-  OneToOne,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, JoinColumn, Unique, OneToOne } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { DigilockerTransactionStatus } from 'src/common/enum';
 import { SharedEntity } from './shared.entity';

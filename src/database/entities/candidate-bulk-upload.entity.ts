@@ -13,11 +13,10 @@ import { CandidateBulkUploadRowEntity } from './candidate-bulk-upload-row.entity
 
 @Entity('candidate_bulk_uploads')
 @Index('idx_candidate_bulk_upload_company_status', ['company_id', 'status'])
-@Index(
-  'uq_candidate_bulk_upload_idempotency',
-  ['company_id', 'idempotency_key'],
-  { unique: true, where: 'idempotency_key IS NOT NULL AND deleted_at IS NULL' },
-)
+@Index('uq_candidate_bulk_upload_idempotency', ['company_id', 'idempotency_key'], {
+  unique: true,
+  where: 'idempotency_key IS NOT NULL AND deleted_at IS NULL',
+})
 export class CandidateBulkUploadEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_bulk_upload_id' })
   candidate_bulk_upload_id: string;
@@ -40,14 +39,10 @@ export class CandidateBulkUploadEntity extends SharedEntity {
   @Column({ type: 'int', default: 0 }) possible_duplicates: number;
   @Column({ type: 'int', default: 0 }) ready_for_import: number;
   @Column({ type: 'text', nullable: true }) error_message?: string | null;
-  @Column({ type: 'varchar', length: 200, nullable: true }) idempotency_key?:
-    string | null;
+  @Column({ type: 'varchar', length: 200, nullable: true }) idempotency_key?: string | null;
   @Column({ type: 'varchar', length: 200, nullable: true })
   commit_idempotency_key?: string | null;
-  @Column({ type: 'jsonb', nullable: true }) commit_result?: Record<
-    string,
-    unknown
-  > | null;
+  @Column({ type: 'jsonb', nullable: true }) commit_result?: Record<string, unknown> | null;
   @OneToMany(() => CandidateBulkUploadRowEntity, (row) => row.upload)
   rows: CandidateBulkUploadRowEntity[];
 }

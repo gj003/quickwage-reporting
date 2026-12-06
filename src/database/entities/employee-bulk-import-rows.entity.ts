@@ -1,12 +1,6 @@
 // src/database/entities/employee-bulk-import-rows.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { EmployeeBulkImportEntity } from './employee-bulk-imports.entity';
 

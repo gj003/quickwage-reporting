@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { ExitResignationTerminationApprovalType } from 'src/common/enum';
 import { SharedEntity } from './shared.entity';
 import { ExitResignationTerminationApprovalCriteriaEntity } from './exit-resignation-termination-approval-criteria.entity';
@@ -31,11 +24,9 @@ export class ExitResignationTerminationApprovalLevelEntity extends SharedEntity 
   @Column({ type: 'int', nullable: true })
   auto_approve_days?: number;
 
-  @ManyToOne(
-    () => ExitResignationTerminationSettingEntity,
-    (setting) => setting.approval_levels,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => ExitResignationTerminationSettingEntity, (setting) => setting.approval_levels, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'exit_resignation_termination_setting_id' })
   exit_resignation_termination_setting: ExitResignationTerminationSettingEntity;
 

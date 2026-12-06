@@ -16,10 +16,7 @@ import { RecruitmentWorkflowTriggerEntity } from './recruitment-workflow-trigger
 
 @Entity({ name: 'recruitment_workflows' })
 @Index('idx_recruitment_workflow_company_status', ['company_id', 'status'])
-@Index('idx_recruitment_workflow_company_scope', [
-  'company_id',
-  'workflow_scope',
-])
+@Index('idx_recruitment_workflow_company_scope', ['company_id', 'workflow_scope'])
 export class RecruitmentWorkflowEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'recruitment_workflow_id' })
   recruitment_workflow_id: string;
@@ -81,19 +78,13 @@ export class RecruitmentWorkflowEntity extends BaseEntityColumns {
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updated_by?: string | null;
 
-  @OneToMany(
-    () => RecruitmentWorkflowTriggerEntity,
-    (trigger) => trigger.workflow,
-  )
+  @OneToMany(() => RecruitmentWorkflowTriggerEntity, (trigger) => trigger.workflow)
   triggers: RecruitmentWorkflowTriggerEntity[];
 
   @OneToMany(() => RecruitmentWorkflowActionEntity, (action) => action.workflow)
   actions: RecruitmentWorkflowActionEntity[];
 
-  @OneToMany(
-    () => RecruitmentWorkflowConditionEntity,
-    (condition) => condition.workflow,
-  )
+  @OneToMany(() => RecruitmentWorkflowConditionEntity, (condition) => condition.workflow)
   conditions: RecruitmentWorkflowConditionEntity[];
 
   @OneToMany(() => RecruitmentWorkflowJobEntity, (job) => job.workflow)
@@ -102,8 +93,6 @@ export class RecruitmentWorkflowEntity extends BaseEntityColumns {
   @BeforeInsert()
   assignCode(): void {
     if (!this.recruitment_workflow_code)
-      this.recruitment_workflow_code = generatePrefixedCode(
-        'RECRUITMENT_WORKFLOW',
-      );
+      this.recruitment_workflow_code = generatePrefixedCode('RECRUITMENT_WORKFLOW');
   }
 }

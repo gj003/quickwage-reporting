@@ -15,14 +15,8 @@ import { RecruitmentCandidateFieldOptionEntity } from './recruitment-candidate-f
 import { RecruitmentCandidateFieldRoleEntity } from './recruitment-candidate-field-role.entity';
 @Index('idx_recruitment_candidate_field_company_only', ['companyId'])
 @Entity({ name: 'recruitment_candidate_fields' })
-@Unique('uq_recruitment_candidate_field_company_code', [
-  'companyId',
-  'candidateFieldCode',
-])
-@Index('idx_recruitment_candidate_field_company_order', [
-  'companyId',
-  'displayOrder',
-])
+@Unique('uq_recruitment_candidate_field_company_code', ['companyId', 'candidateFieldCode'])
+@Index('idx_recruitment_candidate_field_company_order', ['companyId', 'displayOrder'])
 @Index('idx_recruitment_candidate_field_type', ['fieldType'])
 export class RecruitmentCandidateFieldEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_field_id' })
@@ -45,19 +39,11 @@ export class RecruitmentCandidateFieldEntity extends BaseEntityColumns {
   displayOrder: number;
   @Column({ name: 'validation_config', type: 'jsonb', nullable: true })
   validationConfig?: Record<string, unknown> | null;
-  @Column({ name: 'created_by', type: 'uuid', nullable: true }) createdBy?:
-    string | null;
-  @Column({ name: 'updated_by', type: 'uuid', nullable: true }) updatedBy?:
-    string | null;
-  @OneToMany(
-    () => RecruitmentCandidateFieldContextEntity,
-    (context) => context.field,
-  )
+  @Column({ name: 'created_by', type: 'uuid', nullable: true }) createdBy?: string | null;
+  @Column({ name: 'updated_by', type: 'uuid', nullable: true }) updatedBy?: string | null;
+  @OneToMany(() => RecruitmentCandidateFieldContextEntity, (context) => context.field)
   contexts: RecruitmentCandidateFieldContextEntity[];
-  @OneToMany(
-    () => RecruitmentCandidateFieldOptionEntity,
-    (option) => option.field,
-  )
+  @OneToMany(() => RecruitmentCandidateFieldOptionEntity, (option) => option.field)
   options: RecruitmentCandidateFieldOptionEntity[];
   @OneToMany(() => RecruitmentCandidateFieldRoleEntity, (role) => role.field)
   roles: RecruitmentCandidateFieldRoleEntity[];

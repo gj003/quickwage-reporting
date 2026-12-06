@@ -49,8 +49,6 @@ export class PreboardingPortalTaskEntity extends SharedEntity {
 
   @BeforeInsert() assignCode(): void {
     if (!this.preboarding_portal_task_code)
-      this.preboarding_portal_task_code = generatePrefixedCode(
-        'PREBOARDING_PORTAL_TASK',
-      );
+      this.preboarding_portal_task_code = generatePrefixedCode('PREBOARDING_PORTAL_TASK');
   }
 }

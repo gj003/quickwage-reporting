@@ -1,13 +1,6 @@
 // src/database/entities/review-template-reviewer-block.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewerAssociationType } from 'src/common/enum';
 import { ReviewTemplateEntity } from './review-template.entity';
@@ -33,13 +26,9 @@ export class ReviewTemplateReviewerBlockEntity extends SharedEntity {
   @Column({ type: 'int', default: 0 })
   display_order: number;
 
-  @ManyToOne(
-    () => ReviewTemplateEntity,
-    (template) => template.reviewer_blocks,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => ReviewTemplateEntity, (template) => template.reviewer_blocks, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'template_id' })
   template: ReviewTemplateEntity;
 }

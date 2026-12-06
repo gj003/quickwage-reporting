@@ -10,10 +10,7 @@ export const databaseConfig = (): TypeOrmModuleOptions => ({
   username: process.env.DB_USER ?? 'postgres',
   password: process.env.DB_PASSWORD ?? 'postgres',
   database: process.env.DB_NAME ?? 'report_and_analysis',
-  ssl:
-    process.env.DB_SSL === 'true'
-      ? { rejectUnauthorized: false }
-      : undefined,
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
   autoLoadEntities: true,
   synchronize: bool(process.env.DB_SYNCHRONIZE, process.env.NODE_ENV !== 'production'),
   logging: bool(process.env.DB_LOGGING, false),

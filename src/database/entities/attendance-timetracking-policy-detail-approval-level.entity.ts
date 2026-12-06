@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { AttendanceTimeTrackingPolicyDetailApprovalCriteriaEntity } from './attendance-timetracking-policy-detail-approval-criteria.entity';
 import { AttendanceTimeTrackingPolicyDetailApprovalEntity } from './attendance-timetracking-policy-detail-approval.entity';

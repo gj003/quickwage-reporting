@@ -1,12 +1,6 @@
 // src/database/entities/auth-refresh-token.entity.ts
 
-import {
-  BeforeInsert,
-  Column,
-  Entity,
-  PrimaryGeneratedColumn,
-  Unique,
-} from 'typeorm';
+import { BeforeInsert, Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 

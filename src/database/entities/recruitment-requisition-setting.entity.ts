@@ -101,17 +101,13 @@ export class RecruitmentRequisitionSettingEntity extends SharedEntity {
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updated_by?: string | null;
 
-  @OneToMany(
-    () => RecruitmentRequisitionApprovalLevelEntity,
-    (level) => level.setting,
-  )
+  @OneToMany(() => RecruitmentRequisitionApprovalLevelEntity, (level) => level.setting)
   approval_levels: RecruitmentRequisitionApprovalLevelEntity[];
 
   @BeforeInsert()
   assignCode(): void {
     if (!this.recruitment_requisition_setting_code) {
-      this.recruitment_requisition_setting_code =
-        generatePrefixedCode('REQ_SETTING');
+      this.recruitment_requisition_setting_code = generatePrefixedCode('REQ_SETTING');
     }
   }
 }

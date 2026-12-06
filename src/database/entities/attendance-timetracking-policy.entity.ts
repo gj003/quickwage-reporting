@@ -1,13 +1,6 @@
 // src/database/entities/attendance-timetracking-policy.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { AttendanceTimeTrackingPolicyDetailEntity } from './attendance-timetracking-policy-detail.entity';
@@ -202,17 +195,11 @@ export class AttendanceTimeTrackingPolicyEntity extends SharedEntity {
   @JoinColumn({ name: 'company_id' })
   company: CompanyEntity;
 
-  @OneToMany(
-    () => AttendanceTimeTrackingPolicyDetailEntity,
-    (detail) => detail.policy,
-    { cascade: true },
-  )
+  @OneToMany(() => AttendanceTimeTrackingPolicyDetailEntity, (detail) => detail.policy, {
+    cascade: true,
+  })
   timeTrackingDetail: AttendanceTimeTrackingPolicyDetailEntity[];
 
-  @OneToMany(
-    () => AttendanceTimeTrackingPolicyRuleEntity,
-    (rule) => rule.policy,
-    { cascade: true },
-  )
+  @OneToMany(() => AttendanceTimeTrackingPolicyRuleEntity, (rule) => rule.policy, { cascade: true })
   rules: AttendanceTimeTrackingPolicyRuleEntity[];
 }

@@ -1,10 +1,4 @@
-import {
-  BeforeInsert,
-  Column,
-  Entity,
-  Index,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { BeforeInsert, Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
@@ -38,10 +32,7 @@ export class HelpdeskBusinessHourEntity extends BaseEntityColumns {
   is24x7: boolean;
 
   @Column({ type: 'jsonb', name: 'weekly_schedule', nullable: true })
-  weeklySchedule?: Record<
-    string,
-    { start: string; end: string; is_off: boolean }
-  > | null;
+  weeklySchedule?: Record<string, { start: string; end: string; is_off: boolean }> | null;
 
   @Column({ type: 'jsonb', name: 'holidays', nullable: true })
   holidays?: Array<{ date: string; label: string }> | null;

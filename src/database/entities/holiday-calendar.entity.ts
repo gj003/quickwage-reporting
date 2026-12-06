@@ -24,8 +24,7 @@ export class HolidayCalendarEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCalendarCode(): void {
-    if (!this.holiday_calendar_code)
-      this.holiday_calendar_code = generatePrefixedCode('HCAL', 6);
+    if (!this.holiday_calendar_code) this.holiday_calendar_code = generatePrefixedCode('HCAL', 6);
   }
 
   @Column({ type: 'varchar', length: 150 })

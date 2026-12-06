@@ -13,8 +13,7 @@ import { JobRequisitionEntity } from './job-requisition.entity';
 import { SourcedCandidateEntity } from './sourced-candidate.entity';
 import { SourcingRunEntity } from './sourcing-run.entity';
 
-export type SourcingCampaignStatus =
-  'ACTIVE' | 'PAUSED' | 'active' | 'paused' | 'stopped';
+export type SourcingCampaignStatus = 'ACTIVE' | 'PAUSED' | 'active' | 'paused' | 'stopped';
 
 @Entity({ name: 'sourcing_campaigns' })
 export class SourcingCampaignEntity extends BaseEntityColumns {
@@ -72,14 +71,10 @@ export class SourcingCampaignEntity extends BaseEntityColumns {
   @Column({ name: 'requisition_id', type: 'int', nullable: true })
   requisitionId?: number | null;
 
-  @ManyToOne(
-    () => JobRequisitionEntity,
-    (requisition) => requisition.sourcingCampaigns,
-    {
-      nullable: true,
-      onDelete: 'SET NULL',
-    },
-  )
+  @ManyToOne(() => JobRequisitionEntity, (requisition) => requisition.sourcingCampaigns, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn({
     name: 'requisition_id',
     referencedColumnName: 'jobRequisitionId',

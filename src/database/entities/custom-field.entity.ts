@@ -10,8 +10,7 @@ import { BaseEntityColumns } from './base-entity-columns.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 import { CustomFieldValueEntity } from './custom-field-value.entity';
 
-export type CustomFieldEntityType =
-  'candidate' | 'job' | 'interview' | 'requisition' | 'pool';
+export type CustomFieldEntityType = 'candidate' | 'job' | 'interview' | 'requisition' | 'pool';
 
 export type CustomFieldDataType =
   'text' | 'number' | 'date' | 'select' | 'multi_select' | 'boolean' | 'json';

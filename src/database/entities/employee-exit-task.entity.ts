@@ -1,22 +1,13 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { EmployeeExitRequestEntity } from './employee-exit-request.entity';
 import { ExitTaskTemplateEntity } from './exit-task-template.entity';
 import { EmployeeExitTaskStatus } from 'src/common/enum';
 
 @Entity({ name: 'employee_exit_task' })
-@Index(
-  'uq_employee_exit_task_request_template',
-  ['employeeExitRequestId', 'exitTaskTemplateId'],
-  { unique: true },
-)
+@Index('uq_employee_exit_task_request_template', ['employeeExitRequestId', 'exitTaskTemplateId'], {
+  unique: true,
+})
 export class EmployeeExitTaskEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'employee_exit_task_id' })
   employeeExitTaskId: string;
@@ -47,10 +38,7 @@ export class EmployeeExitTaskEntity extends SharedEntity {
   })
   employeeExitRequest: EmployeeExitRequestEntity;
 
-  @ManyToOne(
-    () => ExitTaskTemplateEntity,
-    (template) => template.employee_exit_tasks,
-  )
+  @ManyToOne(() => ExitTaskTemplateEntity, (template) => template.employee_exit_tasks)
   @JoinColumn({
     name: 'exit_task_template_id',
     referencedColumnName: 'exit_task_template_id',

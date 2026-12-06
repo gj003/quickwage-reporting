@@ -81,9 +81,7 @@ export class RecruitmentJobIdSettingEntity extends BaseEntityColumns {
   @BeforeInsert()
   assignCode(): void {
     if (!this.recruitment_job_id_setting_code) {
-      this.recruitment_job_id_setting_code = generatePrefixedCode(
-        'RECRUITMENT_JOB_ID_SETTING',
-      );
+      this.recruitment_job_id_setting_code = generatePrefixedCode('RECRUITMENT_JOB_ID_SETTING');
     }
   }
 }

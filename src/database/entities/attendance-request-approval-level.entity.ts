@@ -1,12 +1,6 @@
 // src/database/entities/attendance-request-approval-level.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { AttendanceRequestEntity } from './attendance-request.entity';
 import { UserEntity } from './user.entity';

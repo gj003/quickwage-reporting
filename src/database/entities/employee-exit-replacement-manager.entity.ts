@@ -1,19 +1,10 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { EmployeeExitRequestEntity } from './employee-exit-request.entity';
 import { UserEntity } from './user.entity';
 
 @Entity({ name: 'employee_exit_replacement_manager' })
-@Index('idx_employee_exit_replacement_manager_request', [
-  'employeeExitRequestId',
-])
+@Index('idx_employee_exit_replacement_manager_request', ['employeeExitRequestId'])
 @Index(
   'uq_employee_exit_replacement_manager_subordinate',
   ['employeeExitRequestId', 'subordinateEmployeeId'],
@@ -44,11 +35,9 @@ export class EmployeeExitReplacementManagerEntity extends SharedEntity {
   @Column({ name: 'manager_replaced_at', type: 'timestamptz', nullable: true })
   managerReplacedAt?: Date | null;
 
-  @ManyToOne(
-    () => EmployeeExitRequestEntity,
-    (request) => request.replacementManagers,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => EmployeeExitRequestEntity, (request) => request.replacementManagers, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'employee_exit_request_id',
     referencedColumnName: 'employeeExitRequestId',

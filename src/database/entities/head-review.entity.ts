@@ -1,20 +1,9 @@
 // src/database/entities/head-review.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewCycleEntity } from './review-cycle.entity';
-import {
-  HeadReviewStatus,
-  PerformanceRatingCode,
-  ReviewerAssociationType,
-} from 'src/common/enum';
+import { HeadReviewStatus, PerformanceRatingCode, ReviewerAssociationType } from 'src/common/enum';
 
 /**
  * A department head's or business head's review of one employee in one cycle.

@@ -1,13 +1,6 @@
 // src/database/entities/performance-promotion-application.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { PerformancePromotionDecisionEntity } from './performance-promotion-decision.entity';
 import { PromotionApplicationStatus } from 'src/common/enum';

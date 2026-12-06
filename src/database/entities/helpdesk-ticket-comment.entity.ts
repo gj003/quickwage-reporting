@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from 'src/database/entities/base-entity-columns.entity';
 import { HelpdeskTicketEntity } from './helpdesk-ticket.entity';
 import { UserEntity } from 'src/database/entities/user.entity';

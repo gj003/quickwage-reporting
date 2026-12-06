@@ -20,11 +20,7 @@ import { JobListingEntity } from './job-listing.entity';
 import { CandidateEntity } from './candidate.entity';
 import { PreboardingOfferType, PreboardingStatus } from 'src/common/enum';
 
-@Index('idx_preboardings_company_status_deleted', [
-  'company_id',
-  'status',
-  'deleted_at',
-])
+@Index('idx_preboardings_company_status_deleted', ['company_id', 'status', 'deleted_at'])
 @Index('idx_preboarding_company_job', ['company_id', 'job_listing_id'])
 @Index('idx_preboardings_company_candidate', ['company_id', 'candidate_id'])
 @Entity({ name: 'preboardings' })
@@ -48,8 +44,7 @@ export class PreboardingEntity extends SharedEntity {
     referencedColumnName: 'job_listing_id',
   })
   job_listing: JobListingEntity | null;
-  @Column({ type: 'varchar', length: 200, nullable: true }) job_title:
-    string | null;
+  @Column({ type: 'varchar', length: 200, nullable: true }) job_title: string | null;
 
   @Column({ type: 'date', nullable: true }) joining_date: string | null;
   @Column({ type: 'date', nullable: true }) offer_valid_until: string | null;

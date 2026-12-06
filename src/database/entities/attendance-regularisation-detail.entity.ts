@@ -1,12 +1,6 @@
 // src/database/entities/attendance-regularisation-detail.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  OneToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { AttendanceRequestEntity } from './attendance-request.entity';
 
@@ -23,11 +17,9 @@ export class AttendanceRegularisationDetailEntity extends SharedEntity {
 
   // relations
 
-  @OneToOne(
-    () => AttendanceRequestEntity,
-    (request) => request.regularisationDetail,
-    { onDelete: 'CASCADE' },
-  )
+  @OneToOne(() => AttendanceRequestEntity, (request) => request.regularisationDetail, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'request_id', referencedColumnName: 'request_id' })
   request: AttendanceRequestEntity;
 }

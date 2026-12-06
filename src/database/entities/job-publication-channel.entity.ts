@@ -27,19 +27,12 @@ import { JobPublicationChannel, JobPublicationStatus } from 'src/common/enum';
  * When a real integration lands, only the publish path needs to change - the
  * external_reference / last_error columns are already here to hold its result.
  */
-@Index('idx_job_publication_channels_job_deleted', [
-  'job_listing_id',
-  'deleted_at',
-])
+@Index('idx_job_publication_channels_job_deleted', ['job_listing_id', 'deleted_at'])
 @Index('idx_job_publication_channels_company', ['company_id'])
-@Index(
-  'uq_job_publication_channels_job_channel',
-  ['job_listing_id', 'channel'],
-  {
-    unique: true,
-    where: '"deleted_at" IS NULL',
-  },
-)
+@Index('uq_job_publication_channels_job_channel', ['job_listing_id', 'channel'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 @Entity({ name: 'job_publication_channels' })
 export class JobPublicationChannelEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'job_publication_channel_id' })
@@ -105,9 +98,7 @@ export class JobPublicationChannelEntity extends BaseEntityColumns {
   @BeforeInsert()
   assignCode(): void {
     if (!this.job_publication_channel_code) {
-      this.job_publication_channel_code = generatePrefixedCode(
-        'JOB_PUBLICATION_CHANNEL',
-      );
+      this.job_publication_channel_code = generatePrefixedCode('JOB_PUBLICATION_CHANNEL');
     }
   }
 }

@@ -1,19 +1,9 @@
 // src/database/entities/calibration-adjustment-history.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CalibrationAdjustmentEntity } from './calibration-adjustment.entity';
-import {
-  CalibrationAdjustmentHistoryAction,
-  PerformanceRatingCode,
-} from 'src/common/enum';
+import { CalibrationAdjustmentHistoryAction, PerformanceRatingCode } from 'src/common/enum';
 
 /**
  * Every move of one employee's rating during calibration.
@@ -24,10 +14,7 @@ import {
  * move was made against at that moment.
  */
 @Entity('performance_calibration_adjustment_history')
-@Index('idx_calibration_adjustment_history_adjustment', [
-  'adjustment_id',
-  'created_at',
-])
+@Index('idx_calibration_adjustment_history_adjustment', ['adjustment_id', 'created_at'])
 export class CalibrationAdjustmentHistoryEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   performance_calibration_adjustment_history_id: string;

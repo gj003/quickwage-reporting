@@ -1,13 +1,6 @@
 // src/database/entities/job-detail.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  OneToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { DepartmentEntity } from './department.entity';
 import { DesignationEntity } from './designation.entity';

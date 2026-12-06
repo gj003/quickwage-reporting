@@ -29,11 +29,7 @@ import { PeerNominationSource, PeerNominationStatus } from 'src/common/enum';
 @Entity('peer_review_nominations')
 @Index('idx_peer_nominations_cycle_employee', ['cycleId', 'employeeUserId'])
 @Index('idx_peer_nominations_peer', ['peerUserId', 'status'])
-@Index(
-  'idx_peer_nominations_unique',
-  ['cycleId', 'employeeUserId', 'peerUserId'],
-  { unique: true },
-)
+@Index('idx_peer_nominations_unique', ['cycleId', 'employeeUserId', 'peerUserId'], { unique: true })
 export class PeerReviewNominationEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'peer_review_nomination_id' })
   peerReviewNominationId: string;

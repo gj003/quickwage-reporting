@@ -1,13 +1,6 @@
 // src/database/entities/loan-entry.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  JoinColumn,
-  Unique,
-  ManyToOne,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, JoinColumn, Unique, ManyToOne } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { CompanyEntity } from './company.entity';
 import { LoanStatus } from 'src/common/enum';

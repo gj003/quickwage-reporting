@@ -13,10 +13,7 @@ import { SharedEntity } from './shared.entity';
 import { UserEntity } from './user.entity';
 import { AttendanceEntity } from './attendance.entity';
 import { AttendanceTimeTrackingPolicyEntity } from './attendance-timetracking-policy.entity';
-import {
-  AttendanceRequestType,
-  AttendanceRequestStatus,
-} from 'src/common/enum';
+import { AttendanceRequestType, AttendanceRequestStatus } from 'src/common/enum';
 import { AttendanceAdjustmentDetailEntity } from './attendance-adjustment-detail.entity';
 import { AttendanceRegularisationDetailEntity } from './attendance-regularisation-detail.entity';
 import { AttendanceWfhDetailEntity } from './attendance-wfh-detail.entity';
@@ -92,18 +89,12 @@ export class AttendanceRequestEntity extends SharedEntity {
   @JoinColumn({ name: 'approver_id', referencedColumnName: 'user_id' })
   approver: UserEntity | null;
 
-  @OneToMany(
-    () => AttendanceAdjustmentDetailEntity,
-    (detail) => detail.request,
-    { cascade: true },
-  )
+  @OneToMany(() => AttendanceAdjustmentDetailEntity, (detail) => detail.request, { cascade: true })
   adjustmentDetails: AttendanceAdjustmentDetailEntity[];
 
-  @OneToOne(
-    () => AttendanceRegularisationDetailEntity,
-    (detail) => detail.request,
-    { cascade: true },
-  )
+  @OneToOne(() => AttendanceRegularisationDetailEntity, (detail) => detail.request, {
+    cascade: true,
+  })
   regularisationDetail: AttendanceRegularisationDetailEntity | null;
 
   @OneToOne(() => AttendanceWfhDetailEntity, (detail) => detail.request, {
@@ -111,11 +102,7 @@ export class AttendanceRequestEntity extends SharedEntity {
   })
   wfhDetail: AttendanceWfhDetailEntity | null;
 
-  @OneToOne(
-    () => AttendancePartialDayDetailEntity,
-    (detail) => detail.request,
-    { cascade: true },
-  )
+  @OneToOne(() => AttendancePartialDayDetailEntity, (detail) => detail.request, { cascade: true })
   partialDayDetail: AttendancePartialDayDetailEntity | null;
 
   @OneToOne(() => AttendanceOnDutyDetailEntity, (detail) => detail.request, {
@@ -123,10 +110,8 @@ export class AttendanceRequestEntity extends SharedEntity {
   })
   onDutyDetail: AttendanceOnDutyDetailEntity | null;
 
-  @OneToMany(
-    () => AttendanceRequestApprovalLevelEntity,
-    (level) => level.request,
-    { cascade: true },
-  )
+  @OneToMany(() => AttendanceRequestApprovalLevelEntity, (level) => level.request, {
+    cascade: true,
+  })
   approvalLevels: AttendanceRequestApprovalLevelEntity[];
 }

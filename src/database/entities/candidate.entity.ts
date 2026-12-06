@@ -23,11 +23,7 @@ import { CandidateStage, Gender } from 'src/common/enum';
 import { generatePrefixedCode } from 'src/common/utility';
 
 @Index('idx_candidates_company_deleted', ['company_id', 'deleted_at'])
-@Index('idx_candidates_company_stage_deleted', [
-  'company_id',
-  'stage',
-  'deleted_at',
-])
+@Index('idx_candidates_company_stage_deleted', ['company_id', 'stage', 'deleted_at'])
 @Index('idx_candidates_job_listing_deleted', ['job_listing_id', 'deleted_at'])
 @Index('idx_candidates_company_job_status_deleted', [
   'company_id',
@@ -36,17 +32,13 @@ import { generatePrefixedCode } from 'src/common/utility';
   'deleted_at',
 ])
 @Index('idx_candidates_pipeline_stage', ['pipeline_stage_id'])
-@Index('idx_candidates_company_merged_into', [
-  'company_id',
-  'merged_into_candidate_id',
-])
+@Index('idx_candidates_company_merged_into', ['company_id', 'merged_into_candidate_id'])
 @Index(
   'uq_candidates_company_job_internal_employee_active',
   ['company_id', 'job_listing_id', 'internal_employee_id'],
   {
     unique: true,
-    where:
-      '"internal_employee_id" IS NOT NULL AND "status" = \'ACTIVE\' AND "deleted_at" IS NULL',
+    where: '"internal_employee_id" IS NOT NULL AND "status" = \'ACTIVE\' AND "deleted_at" IS NULL',
   },
 )
 @Index('idx_candidates_company_referred_by', ['company_id', 'referred_by'], {
@@ -387,10 +379,7 @@ export class CandidateEntity extends SharedEntity {
   @JoinColumn({ name: 'created_by', referencedColumnName: 'user_id' })
   createdByUser?: UserEntity | null;
 
-  @OneToMany(
-    () => CandidateExperienceEntity,
-    (experience) => experience.candidate,
-  )
+  @OneToMany(() => CandidateExperienceEntity, (experience) => experience.candidate)
   experience: CandidateExperienceEntity[];
 
   @OneToMany(() => CandidateEducationEntity, (education) => education.candidate)

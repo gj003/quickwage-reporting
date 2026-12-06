@@ -1,12 +1,6 @@
 // src/database/entities/attendance-adjustment-detail.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { AttendanceRequestEntity } from './attendance-request.entity';
 import { AttendanceLogEntity } from './attendance-log.entity';
@@ -36,11 +30,9 @@ export class AttendanceAdjustmentDetailEntity extends SharedEntity {
 
   // relations
 
-  @ManyToOne(
-    () => AttendanceRequestEntity,
-    (request) => request.adjustmentDetails,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => AttendanceRequestEntity, (request) => request.adjustmentDetails, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'request_id', referencedColumnName: 'request_id' })
   request: AttendanceRequestEntity;
 

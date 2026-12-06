@@ -32,22 +32,15 @@ export class LegalEntitySignatory extends SharedEntity {
   @Column({ type: 'varchar', length: 255 }) designation: string;
   @Column({ type: 'varchar', length: 254 }) email: string;
   @Column({ type: 'varchar', length: 255 }) father_name: string;
-  @Column({ type: 'varchar', length: 255, nullable: true }) address_line_1?:
-    string | null;
-  @Column({ type: 'varchar', length: 255, nullable: true }) address_line_2?:
-    string | null;
-  @Column({ type: 'varchar', length: 120, nullable: true }) city?:
-    string | null;
-  @Column({ type: 'varchar', length: 120, nullable: true }) state?:
-    string | null;
-  @Column({ type: 'varchar', length: 20, nullable: true }) zip_code?:
-    string | null;
-  @Column({ type: 'varchar', length: 120, nullable: true }) country?:
-    string | null;
+  @Column({ type: 'varchar', length: 255, nullable: true }) address_line_1?: string | null;
+  @Column({ type: 'varchar', length: 255, nullable: true }) address_line_2?: string | null;
+  @Column({ type: 'varchar', length: 120, nullable: true }) city?: string | null;
+  @Column({ type: 'varchar', length: 120, nullable: true }) state?: string | null;
+  @Column({ type: 'varchar', length: 20, nullable: true }) zip_code?: string | null;
+  @Column({ type: 'varchar', length: 120, nullable: true }) country?: string | null;
   @Column({ type: 'uuid' }) created_by: string;
   @Column({ type: 'uuid', nullable: true }) updated_by?: string | null;
   @BeforeInsert() assignCode() {
-    if (!this.signatory_code)
-      this.signatory_code = generatePrefixedCode('SIGNATORY');
+    if (!this.signatory_code) this.signatory_code = generatePrefixedCode('SIGNATORY');
   }
 }

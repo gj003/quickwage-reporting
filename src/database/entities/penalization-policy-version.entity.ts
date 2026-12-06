@@ -1,24 +1,13 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { SharedEntity } from './shared.entity';
 import { PenalizationDeductionType } from 'src/common/enum';
 import { PenalizationPolicyEntity } from './penalization-policy.entity';
 
 @Entity('penalization_policy_versions')
-@Index(
-  'UQ_penalization_policy_versions_policy_version',
-  ['policy_id', 'version_no'],
-  {
-    unique: true,
-  },
-)
+@Index('UQ_penalization_policy_versions_policy_version', ['policy_id', 'version_no'], {
+  unique: true,
+})
 export class PenalizationPolicyVersionEntity extends SharedEntity {
   @ApiProperty({ description: 'Unique identifier of this version' })
   @PrimaryGeneratedColumn('uuid')
@@ -69,8 +58,7 @@ export class PenalizationPolicyVersionEntity extends SharedEntity {
   leave_deduction_order: string[];
 
   @ApiProperty({
-    description:
-      'If employee is under notice period, consider all penalties as loss of pay',
+    description: 'If employee is under notice period, consider all penalties as loss of pay',
   })
   @Column({ type: 'boolean', default: true })
   consider_notice_period_as_lop: boolean;

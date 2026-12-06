@@ -1,13 +1,6 @@
 // src/database/entities/manager-review-goal-kpi.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ManagerReviewGoalEntity } from './manager-review-goal.entity';
 import { GoalKpiEntity } from './goal-kpi.entity';
@@ -19,11 +12,9 @@ import { PerformanceRatingCode } from 'src/common/enum';
  */
 @Entity('manager_review_goal_kpis')
 @Index('idx_manager_review_goal_kpis_goal', ['managerReviewGoalId'])
-@Index(
-  'idx_manager_review_goal_kpis_unique',
-  ['managerReviewGoalId', 'goalKpiId'],
-  { unique: true },
-)
+@Index('idx_manager_review_goal_kpis_unique', ['managerReviewGoalId', 'goalKpiId'], {
+  unique: true,
+})
 export class ManagerReviewGoalKpiEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'manager_review_goal_kpi_id' })
   managerReviewGoalKpiId: string;

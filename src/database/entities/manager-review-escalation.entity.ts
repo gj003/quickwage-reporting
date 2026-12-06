@@ -1,19 +1,9 @@
 // src/database/entities/manager-review-escalation.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { ReviewCycleEntity } from './review-cycle.entity';
-import {
-  ManagerReviewEscalationResolution,
-  ReviewerRouting,
-} from 'src/common/enum';
+import { ManagerReviewEscalationResolution, ReviewerRouting } from 'src/common/enum';
 
 /**
  * A manager review that reached HR because its deadline got close with the

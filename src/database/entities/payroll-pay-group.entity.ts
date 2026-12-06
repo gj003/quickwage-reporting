@@ -86,7 +86,6 @@ export class PayrollPayGroupEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.pay_group_code)
-      this.pay_group_code = generatePrefixedCode('PAY_GROUP');
+    if (!this.pay_group_code) this.pay_group_code = generatePrefixedCode('PAY_GROUP');
   }
 }

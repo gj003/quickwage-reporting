@@ -85,11 +85,7 @@ export class ReviewTemplateEntity extends SharedEntity {
   @VersionColumn()
   version: number;
 
-  @OneToMany(
-    () => ReviewTemplateReviewerBlockEntity,
-    (block) => block.template,
-    { cascade: true },
-  )
+  @OneToMany(() => ReviewTemplateReviewerBlockEntity, (block) => block.template, { cascade: true })
   reviewer_blocks?: ReviewTemplateReviewerBlockEntity[];
 
   @OneToMany(() => ReviewCycleEntity, (cycle) => cycle.template)

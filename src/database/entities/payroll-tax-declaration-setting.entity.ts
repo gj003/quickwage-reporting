@@ -23,10 +23,8 @@ export class PayrollTaxDeclarationSettingEntity {
   @Column({ type: 'varchar', length: 30, default: 'EARLIER_OF_BOTH' })
   joining_after_cutoff_rule: string;
   @Column({ type: 'int', default: 30 }) joining_after_cutoff_days: number;
-  @Column({ type: 'int', nullable: true }) joining_after_cutoff_month?:
-    number | null;
-  @Column({ type: 'int', nullable: true }) joining_after_cutoff_day?:
-    number | null;
+  @Column({ type: 'int', nullable: true }) joining_after_cutoff_month?: number | null;
+  @Column({ type: 'int', nullable: true }) joining_after_cutoff_day?: number | null;
   @Column({ type: 'boolean', default: true })
   require_approval_before_cutoff: boolean;
   @Column({ type: 'boolean', default: true })

@@ -33,7 +33,6 @@ export class CommunicationEventConditionEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.condition_code)
-      this.condition_code = generatePrefixedCode('CONDITION');
+    if (!this.condition_code) this.condition_code = generatePrefixedCode('CONDITION');
   }
 }

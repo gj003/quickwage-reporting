@@ -1,12 +1,6 @@
 // src/database/entities/attendance-wfh-detail.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  OneToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { AttendanceRequestEntity } from './attendance-request.entity';
 import { WfhPartialDayType } from 'src/common/enum';
@@ -35,8 +29,7 @@ export class AttendanceWfhDetailEntity extends SharedEntity {
   is_half_day: boolean;
 
   @Column({ type: 'varchar', nullable: true })
-  half_day_session:
-    WfhPartialDayType.FIRST_HALF | WfhPartialDayType.SECOND_HALF | null;
+  half_day_session: WfhPartialDayType.FIRST_HALF | WfhPartialDayType.SECOND_HALF | null;
 
   @Column({ type: 'boolean', default: false })
   is_hourly: boolean;

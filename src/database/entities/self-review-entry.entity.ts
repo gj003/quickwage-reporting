@@ -1,13 +1,6 @@
 // src/database/entities/self-review-entry.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { SelfReviewEntity } from './self-review.entity';
 import { LearningCategory, SelfReviewEntryType } from 'src/common/enum';
@@ -21,11 +14,7 @@ import { LearningCategory, SelfReviewEntryType } from 'src/common/enum';
  * or two extra fields, all of which are nullable here.
  */
 @Entity('self_review_entries')
-@Index('idx_self_review_entries_section', [
-  'selfReviewId',
-  'entryType',
-  'orderIndex',
-])
+@Index('idx_self_review_entries_section', ['selfReviewId', 'entryType', 'orderIndex'])
 export class SelfReviewEntryEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'self_review_entry_id' })
   selfReviewEntryId: string;

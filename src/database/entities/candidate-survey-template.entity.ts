@@ -12,10 +12,7 @@ import { BaseEntityColumns } from './base-entity-columns.entity';
 import { CompanyEntity } from './company.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
-@Index('idx_candidate_survey_templates_company_category', [
-  'companyId',
-  'category',
-])
+@Index('idx_candidate_survey_templates_company_category', ['companyId', 'category'])
 @Entity({ name: 'candidate_survey_templates' })
 export class CandidateSurveyTemplateEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_survey_template_id' })
@@ -25,8 +22,7 @@ export class CandidateSurveyTemplateEntity extends BaseEntityColumns {
   autoInc: number;
   @Column({ name: 'template_code', type: 'varchar', length: 32, unique: true })
   templateCode: string;
-  @Column({ name: 'company_id', type: 'uuid', nullable: true }) companyId?:
-    string | null;
+  @Column({ name: 'company_id', type: 'uuid', nullable: true }) companyId?: string | null;
   @ManyToOne(() => CompanyEntity, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'company_id', referencedColumnName: 'id' })
   company?: CompanyEntity | null;
@@ -36,7 +32,6 @@ export class CandidateSurveyTemplateEntity extends BaseEntityColumns {
   @Column({ name: 'is_system', type: 'boolean', default: false })
   isSystem: boolean;
   @BeforeInsert() assignCode(): void {
-    if (!this.templateCode)
-      this.templateCode = generatePrefixedCode('SURVEY_TEMPLATE');
+    if (!this.templateCode) this.templateCode = generatePrefixedCode('SURVEY_TEMPLATE');
   }
 }

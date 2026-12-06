@@ -62,10 +62,7 @@ export class RecruitmentDuplicateSettingEntity extends BaseEntityColumns {
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updated_by?: string | null;
 
-  @OneToMany(
-    () => RecruitmentDuplicateDetectionFieldEntity,
-    (field) => field.setting,
-  )
+  @OneToMany(() => RecruitmentDuplicateDetectionFieldEntity, (field) => field.setting)
   fields: RecruitmentDuplicateDetectionFieldEntity[];
 
   @BeforeInsert()

@@ -82,8 +82,7 @@ export class CandidateSurveyEntity extends BaseEntityColumns {
     nullable: true,
   })
   emailSubject?: string | null;
-  @Column({ name: 'email_body', type: 'text', nullable: true }) emailBody?:
-    string | null;
+  @Column({ name: 'email_body', type: 'text', nullable: true }) emailBody?: string | null;
 
   @Column({ name: 'invited_count', type: 'int', default: 0 })
   invitedCount: number;
@@ -91,19 +90,12 @@ export class CandidateSurveyEntity extends BaseEntityColumns {
   @Column({ name: 'last_launched_at', type: 'timestamptz', nullable: true })
   lastLaunchedAt?: Date | null;
 
-  @OneToMany(
-    () => CandidateSurveyResponseEntity,
-    (response) => response.survey,
-    {
-      cascade: false,
-    },
-  )
+  @OneToMany(() => CandidateSurveyResponseEntity, (response) => response.survey, {
+    cascade: false,
+  })
   responses: CandidateSurveyResponseEntity[];
 
-  @OneToMany(
-    () => CandidateSurveyInvitationEntity,
-    (invitation) => invitation.survey,
-  )
+  @OneToMany(() => CandidateSurveyInvitationEntity, (invitation) => invitation.survey)
   invitations: CandidateSurveyInvitationEntity[];
 
   @BeforeInsert()

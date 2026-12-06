@@ -14,19 +14,13 @@ import { ScorecardEntity } from './scorecard.entity';
 import { ScorecardRatingOptionEntity } from './scorecard-rating-option.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
-@Index('idx_scorecard_rating_settings_company_deleted', [
-  'companyId',
-  'deleted_at',
-])
+@Index('idx_scorecard_rating_settings_company_deleted', ['companyId', 'deleted_at'])
 @Index('idx_scorecard_rating_settings_company_active_deleted', [
   'companyId',
   'isActive',
   'deleted_at',
 ])
-@Index('idx_scorecard_rating_settings_company_code', [
-  'companyId',
-  'ratingSettingCode',
-])
+@Index('idx_scorecard_rating_settings_company_code', ['companyId', 'ratingSettingCode'])
 @Index('idx_scorecard_rating_settings_scorecard_type_deleted', [
   'scorecardId',
   'responseType',
@@ -81,13 +75,9 @@ export class ScorecardRatingSettingEntity extends BaseEntityColumns {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @OneToMany(
-    () => ScorecardRatingOptionEntity,
-    (option) => option.ratingSetting,
-    {
-      cascade: false,
-    },
-  )
+  @OneToMany(() => ScorecardRatingOptionEntity, (option) => option.ratingSetting, {
+    cascade: false,
+  })
   ratingOptions: ScorecardRatingOptionEntity[];
 
   @BeforeInsert()

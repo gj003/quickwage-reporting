@@ -1,19 +1,9 @@
 // src/database/entities/performance-final-rating-history.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { PerformanceFinalRatingEntity } from './performance-final-rating.entity';
-import {
-  FinalRatingHistoryAction,
-  PerformanceRatingCode,
-} from 'src/common/enum';
+import { FinalRatingHistoryAction, PerformanceRatingCode } from 'src/common/enum';
 
 /**
  * Audit trail for a released rating.

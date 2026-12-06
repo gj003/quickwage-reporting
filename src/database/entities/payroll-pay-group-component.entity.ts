@@ -22,14 +22,12 @@ export class PayrollPayGroupComponentEntity {
   @Column({ type: 'varchar', length: 20 }) component_frequency: string;
   @Column({ type: 'varchar', length: 20, default: 'FIXED' })
   calculation_type: string;
-  @Column({ type: 'text', nullable: true }) calculation_expression?:
-    string | null;
+  @Column({ type: 'text', nullable: true }) calculation_expression?: string | null;
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   fixed_amount?: string | null;
   @Column({ type: 'decimal', precision: 12, scale: 4, nullable: true })
   percentage_value?: string | null;
-  @Column({ type: 'uuid', nullable: true }) percentage_base_component_id?:
-    string | null;
+  @Column({ type: 'uuid', nullable: true }) percentage_base_component_id?: string | null;
   @Column({ type: 'boolean', default: false }) use_annual_values: boolean;
   @Column({ type: 'boolean', default: false }) is_locked_in_structure: boolean;
   @Column({ type: 'boolean', default: false })

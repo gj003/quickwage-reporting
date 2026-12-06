@@ -13,8 +13,7 @@ export class SalaryComponentClaimEntity extends SharedEntity {
   @Column({ type: 'uuid' }) organization_id: string;
   @Column({ type: 'uuid' }) employee_id: string;
   @Column({ type: 'uuid' }) payroll_salary_component_id: string;
-  @Column({ type: 'uuid', nullable: true }) payroll_pay_group_id?:
-    string | null;
+  @Column({ type: 'uuid', nullable: true }) payroll_pay_group_id?: string | null;
   @Column({ type: 'numeric' }) claim_amount: number;
   @Column({ type: 'numeric', nullable: true }) approved_amount?: number | null;
   @Column({ type: 'varchar', length: 40, default: 'PENDING' }) status: string;
@@ -27,8 +26,7 @@ export class SalaryComponentClaimEntity extends SharedEntity {
   review_comment?: string | null;
   @Column({ type: 'varchar', length: 500, nullable: true })
   attachment_url?: string | null;
-  @Column({ type: 'varchar', length: 1000, nullable: true }) comment?:
-    string | null;
+  @Column({ type: 'varchar', length: 1000, nullable: true }) comment?: string | null;
   @Column({ type: 'uuid', nullable: true }) created_by?: string | null;
   @Column({ type: 'uuid', nullable: true }) updated_by?: string | null;
   @Column({ type: 'uuid', nullable: true }) deleted_by?: string | null;

@@ -1,16 +1,7 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { LeavePlanLeaveTypeEntity } from './leave-plan-leave-types.entity';
-import {
-  AttendanceRequestWindowType,
-  LeaveDisplayFormatType,
-} from 'src/common/enum';
+import { AttendanceRequestWindowType, LeaveDisplayFormatType } from 'src/common/enum';
 
 @Entity('leave_plan_leave_type_compoff_accrual')
 export class LeavePlanLeaveTypeCompOffAccrualEntity extends SharedEntity {

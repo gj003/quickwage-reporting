@@ -13,15 +13,11 @@ import { PreboardingEntity } from './preboarding.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
 @Entity({ name: 'preboarding_portal_sessions' })
-@Index('idx_preboarding_portal_sessions_tenant', [
-  'company_id',
-  'preboarding_id',
-])
-@Index(
-  'uq_preboarding_portal_session_active',
-  ['company_id', 'preboarding_id'],
-  { unique: true, where: 'revoked = false AND deleted_at IS NULL' },
-)
+@Index('idx_preboarding_portal_sessions_tenant', ['company_id', 'preboarding_id'])
+@Index('uq_preboarding_portal_session_active', ['company_id', 'preboarding_id'], {
+  unique: true,
+  where: 'revoked = false AND deleted_at IS NULL',
+})
 export class PreboardingPortalSessionEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'preboarding_portal_session_id' })
   preboarding_portal_session_id: string;
@@ -44,8 +40,6 @@ export class PreboardingPortalSessionEntity extends SharedEntity {
 
   @BeforeInsert() assignCode(): void {
     if (!this.preboarding_portal_session_code)
-      this.preboarding_portal_session_code = generatePrefixedCode(
-        'PREBOARDING_PORTAL_SESSION',
-      );
+      this.preboarding_portal_session_code = generatePrefixedCode('PREBOARDING_PORTAL_SESSION');
   }
 }

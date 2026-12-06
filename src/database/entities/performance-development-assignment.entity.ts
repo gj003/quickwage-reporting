@@ -2,10 +2,7 @@
 
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
-import {
-  DevelopmentAssignmentStatus,
-  DevelopmentAssignmentType,
-} from 'src/common/enum';
+import { DevelopmentAssignmentStatus, DevelopmentAssignmentType } from 'src/common/enum';
 
 /**
  * Training, coaching or a certification set for one employee.

@@ -11,10 +11,7 @@ import {
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 import { UserEntity } from './user.entity';
-import {
-  EmployeeExitRequestStatus,
-  ExitInitiationReason,
-} from 'src/common/enum';
+import { EmployeeExitRequestStatus, ExitInitiationReason } from 'src/common/enum';
 import { EmployeeExitTaskEntity } from './employee-exit-task.entity';
 import { EmployeeExitRequestTrackingEntity } from './employee-exit-request-tracking.entity';
 import { EmployeeExitRequestActivityEntity } from './employee-exit-request-activity.entity';
@@ -109,22 +106,13 @@ export class EmployeeExitRequestEntity extends BaseEntityColumns {
   @OneToMany(() => EmployeeExitTaskEntity, (task) => task.employeeExitRequest)
   exitTasks: EmployeeExitTaskEntity[];
 
-  @OneToMany(
-    () => EmployeeExitRequestTrackingEntity,
-    (tracking) => tracking.employeeExitRequest,
-  )
+  @OneToMany(() => EmployeeExitRequestTrackingEntity, (tracking) => tracking.employeeExitRequest)
   trackingHistory: EmployeeExitRequestTrackingEntity[];
 
-  @OneToMany(
-    () => EmployeeExitRequestActivityEntity,
-    (activity) => activity.employeeExitRequest,
-  )
+  @OneToMany(() => EmployeeExitRequestActivityEntity, (activity) => activity.employeeExitRequest)
   activities: EmployeeExitRequestActivityEntity[];
 
-  @OneToMany(
-    () => EmployeeExitSurveyFormAnswerEntity,
-    (answer) => answer.employeeExitRequest,
-  )
+  @OneToMany(() => EmployeeExitSurveyFormAnswerEntity, (answer) => answer.employeeExitRequest)
   surveyAnswers: EmployeeExitSurveyFormAnswerEntity[];
 
   @OneToMany(

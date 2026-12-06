@@ -42,7 +42,6 @@ export class CommunicationEventActionEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.action_code)
-      this.action_code = generatePrefixedCode('EVENT_ACTION');
+    if (!this.action_code) this.action_code = generatePrefixedCode('EVENT_ACTION');
   }
 }

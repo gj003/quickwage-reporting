@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { EmployeeExitRequestEntity } from './employee-exit-request.entity';
 import { UserEntity } from './user.entity';
@@ -35,10 +28,7 @@ export class EmployeeExitRequestTrackingEntity extends SharedEntity {
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updatedBy: string | null;
 
-  @ManyToOne(
-    () => EmployeeExitRequestEntity,
-    (request) => request.trackingHistory,
-  )
+  @ManyToOne(() => EmployeeExitRequestEntity, (request) => request.trackingHistory)
   @JoinColumn({
     name: 'employee_exit_request_id',
     referencedColumnName: 'employeeExitRequestId',

@@ -9,7 +9,7 @@ const entitiesDir = path.join(__dirname, 'entities');
 
 // helper: recursively collect all files inside a folder
 function getEntityFiles(dir: string): string[] {
-  return fs.readdirSync(dir).flatMap((file) => { 
+  return fs.readdirSync(dir).flatMap((file) => {
     const fullPath = path.join(dir, file);
     const stat = fs.statSync(fullPath);
 
@@ -17,10 +17,7 @@ function getEntityFiles(dir: string): string[] {
       return getEntityFiles(fullPath); // recurse into subfolders
     }
 
-    if (
-      (file.endsWith('.entity.ts') || file.endsWith('.entity.js')) &&
-      file !== 'index.ts'
-    ) {
+    if ((file.endsWith('.entity.ts') || file.endsWith('.entity.js')) && file !== 'index.ts') {
       return [fullPath];
     }
 
@@ -31,18 +28,15 @@ function getEntityFiles(dir: string): string[] {
 const entityFiles = getEntityFiles(entitiesDir);
 
 // dynamically import all entities
-export const allEntities: EntityClassOrSchema[] = entityFiles.flatMap(
-  (file) => {
-    const moduleExports = require(file);
-    return Object.values(moduleExports);
-  },
-);
+export const allEntities: EntityClassOrSchema[] = entityFiles.flatMap((file) => {
+  const moduleExports = require(file);
+  return Object.values(moduleExports);
+});
 
 // build mapping with correct entity name
 export const entityMapping: Record<string, any> = Object.fromEntries(
   allEntities.map((entity: any) => {
-    const entityName =
-      entity instanceof EntitySchema ? entity.options.name : entity.name;
+    const entityName = entity instanceof EntitySchema ? entity.options.name : entity.name;
     return [entityName, entity];
   }),
 );

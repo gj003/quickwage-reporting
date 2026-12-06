@@ -1,12 +1,6 @@
 // src/database/entities/leave-plan-applicability.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyLeavePlanEntity } from './company-leave-plans.entity';
 import { PlanApplicabilityCriteriaType } from 'src/common/enum';

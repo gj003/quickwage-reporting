@@ -19,10 +19,7 @@ import { generatePrefixedCode } from 'src/common/utility';
 @Entity('company_holidays')
 @Index('idx_company_holidays_company_date', ['company_id', 'date'])
 @Index('idx_company_holidays_company_type', ['company_id', 'holidayType'])
-@Index('idx_company_holidays_company_calendar', [
-  'company_id',
-  'holiday_calendar_id',
-])
+@Index('idx_company_holidays_company_calendar', ['company_id', 'holiday_calendar_id'])
 export class CompanyHolidayEntity extends SharedEntity {
   @PrimaryGeneratedColumn({ name: 'holiday_id' })
   holiday_id: number;

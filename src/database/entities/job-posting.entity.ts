@@ -21,14 +21,10 @@ export class JobPostingEntity extends BaseEntityColumns {
   @Column({ name: 'requisition_id', type: 'int' })
   requisitionId: number;
 
-  @ManyToOne(
-    () => JobRequisitionEntity,
-    (requisition) => requisition.postings,
-    {
-      nullable: false,
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => JobRequisitionEntity, (requisition) => requisition.postings, {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'requisition_id',
     referencedColumnName: 'jobRequisitionId',

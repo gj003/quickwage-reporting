@@ -64,10 +64,7 @@ export class JobRequisitionEntity extends BaseEntityColumns {
   @OneToMany(() => JobPostingEntity, (posting) => posting.requisition)
   postings: JobPostingEntity[];
 
-  @OneToMany(
-    () => CandidateAggregateScoreEntity,
-    (aggregate) => aggregate.requisition,
-  )
+  @OneToMany(() => CandidateAggregateScoreEntity, (aggregate) => aggregate.requisition)
   aggregates: CandidateAggregateScoreEntity[];
 
   @OneToMany(() => SourcingCampaignEntity, (campaign) => campaign.requisition)

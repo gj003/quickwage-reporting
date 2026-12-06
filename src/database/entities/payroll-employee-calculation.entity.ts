@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { PayrollRunEntity } from './payroll-run.entity';
 
@@ -36,12 +29,8 @@ export class PayrollEmployeeCalculationEntity extends SharedEntity {
   @Column({ type: 'numeric', default: 0 }) total_deductions: number;
   @Column({ type: 'numeric', default: 0 }) net_pay: number;
   @Column({ type: 'numeric', default: 0 }) employer_contributions: number;
-  @Column({ type: 'jsonb', nullable: true }) component_breakup?:
-    Record<string, any>[] | null;
-  @Column({ type: 'jsonb', nullable: true }) calculation_json?: Record<
-    string,
-    any
-  > | null;
+  @Column({ type: 'jsonb', nullable: true }) component_breakup?: Record<string, any>[] | null;
+  @Column({ type: 'jsonb', nullable: true }) calculation_json?: Record<string, any> | null;
   @Column({ type: 'varchar', length: 40, default: 'CALCULATED' })
   status: string;
   @Column({ type: 'timestamptz', nullable: true }) locked_at?: Date | null;

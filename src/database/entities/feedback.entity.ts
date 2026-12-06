@@ -1,11 +1,4 @@
-import {
-  BeforeInsert,
-  Column,
-  Entity,
-  Index,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { BeforeInsert, Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { FeedbackAttachmentEntity } from './feedback-attachment.entity';
 import { generatePrefixedCode } from 'src/common/utility';
@@ -57,11 +50,9 @@ export class FeedbackEntity extends BaseEntityColumns {
   @Column({ type: 'jsonb', name: 'project_ids', nullable: true })
   projectIds?: string[] | null;
 
-  @OneToMany(
-    () => FeedbackAttachmentEntity,
-    (attachment) => attachment.feedback,
-    { cascade: ['insert'] },
-  )
+  @OneToMany(() => FeedbackAttachmentEntity, (attachment) => attachment.feedback, {
+    cascade: ['insert'],
+  })
   attachments?: FeedbackAttachmentEntity[];
 
   @BeforeInsert()

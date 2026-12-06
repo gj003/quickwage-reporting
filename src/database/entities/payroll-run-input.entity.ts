@@ -36,27 +36,18 @@ export class PayrollRunInputEntity extends SharedEntity {
   @Column({ type: 'uuid', nullable: true }) company_id?: string | null;
   @Column({ type: 'uuid' }) pay_group_id: string;
   @Column({ type: 'varchar', length: 80 }) section: string;
-  @Column({ type: 'varchar', length: 80, nullable: true }) payroll_run_id?:
-    string | null;
+  @Column({ type: 'varchar', length: 80, nullable: true }) payroll_run_id?: string | null;
   @Column({ type: 'uuid', nullable: true }) employee_id?: string | null;
-  @Column({ type: 'varchar', length: 60, nullable: true }) employee_number?:
-    string | null;
-  @Column({ type: 'varchar', length: 200, nullable: true }) employee_name?:
-    string | null;
+  @Column({ type: 'varchar', length: 60, nullable: true }) employee_number?: string | null;
+  @Column({ type: 'varchar', length: 200, nullable: true }) employee_name?: string | null;
   @Column({ type: 'date' }) run_start_date: string;
   @Column({ type: 'date' }) run_end_date: string;
   @Column({ type: 'varchar', length: 30 }) pay_period: string;
   @Column({ type: 'numeric', nullable: true }) amount?: number | null;
-  @Column({ type: 'varchar', length: 100, nullable: true }) input_type?:
-    string | null;
-  @Column({ type: 'varchar', length: 100, nullable: true }) pay_action?:
-    string | null;
-  @Column({ type: 'varchar', length: 1000, nullable: true }) comment?:
-    string | null;
-  @Column({ type: 'jsonb', nullable: true }) details?: Record<
-    string,
-    any
-  > | null;
+  @Column({ type: 'varchar', length: 100, nullable: true }) input_type?: string | null;
+  @Column({ type: 'varchar', length: 100, nullable: true }) pay_action?: string | null;
+  @Column({ type: 'varchar', length: 1000, nullable: true }) comment?: string | null;
+  @Column({ type: 'jsonb', nullable: true }) details?: Record<string, any> | null;
   @Column({ type: 'varchar', length: 40, default: 'ACTIVE' }) status: string;
   @Column({ type: 'uuid', nullable: true }) created_by?: string | null;
   @Column({ type: 'uuid', nullable: true }) updated_by?: string | null;

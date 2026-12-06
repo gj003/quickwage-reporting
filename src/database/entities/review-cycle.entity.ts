@@ -12,11 +12,7 @@ import {
   VersionColumn,
 } from 'typeorm';
 import { SharedEntity } from './shared.entity';
-import {
-  PerformanceRatingCode,
-  PerformanceReviewType,
-  ReviewCycleStatus,
-} from 'src/common/enum';
+import { PerformanceRatingCode, PerformanceReviewType, ReviewCycleStatus } from 'src/common/enum';
 import { ReviewTemplateEntity } from './review-template.entity';
 import { ReviewCycleParticipantFilterEntity } from './review-cycle-participant-filter.entity';
 import { ReviewCycleReviewerTypeEntity } from './review-cycle-reviewer-type.entity';
@@ -147,18 +143,12 @@ export class ReviewCycleEntity extends SharedEntity {
   @JoinColumn({ name: 'template_id' })
   template?: ReviewTemplateEntity | null;
 
-  @OneToMany(
-    () => ReviewCycleParticipantFilterEntity,
-    (filter) => filter.cycle,
-    { cascade: true },
-  )
+  @OneToMany(() => ReviewCycleParticipantFilterEntity, (filter) => filter.cycle, { cascade: true })
   participant_filters?: ReviewCycleParticipantFilterEntity[];
 
-  @OneToMany(
-    () => ReviewCycleReviewerTypeEntity,
-    (reviewerType) => reviewerType.cycle,
-    { cascade: true },
-  )
+  @OneToMany(() => ReviewCycleReviewerTypeEntity, (reviewerType) => reviewerType.cycle, {
+    cascade: true,
+  })
   reviewer_types?: ReviewCycleReviewerTypeEntity[];
 
   @OneToMany(() => CalibrationSessionEntity, (calibration) => calibration.cycle)

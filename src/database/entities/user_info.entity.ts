@@ -1,12 +1,6 @@
 // src/database/entities/external-api-logs.entity.ts
 
-import {
-  Entity,
-  Column,
-  PrimaryGeneratedColumn,
-  JoinColumn,
-  OneToOne,
-} from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, JoinColumn, OneToOne } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { BloodGroup, Gender, MaritalStatus } from 'src/common/enum';
 import { SharedEntity } from './shared.entity';

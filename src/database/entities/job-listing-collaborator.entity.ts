@@ -1,28 +1,17 @@
 // src/database/entities/job-listing-collaborator.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { JobListingEntity } from './job-listing.entity';
 import { UserEntity } from './user.entity';
 import { DesignationEntity } from './designation.entity';
 import { JobListingCollaboratorStatus } from 'src/common/enum';
 
-@Index('idx_job_listing_collaborators_listing_deleted', [
-  'job_listing_id',
-  'deleted_at',
-])
-@Index(
-  'uq_job_listing_collaborators_listing_user',
-  ['job_listing_id', 'user_id'],
-  { unique: true, where: '"deleted_at" IS NULL' },
-)
+@Index('idx_job_listing_collaborators_listing_deleted', ['job_listing_id', 'deleted_at'])
+@Index('uq_job_listing_collaborators_listing_user', ['job_listing_id', 'user_id'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 @Entity({ name: 'job_listing_collaborators' })
 export class JobListingCollaboratorEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'job_listing_collaborator_id' })

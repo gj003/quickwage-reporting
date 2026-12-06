@@ -12,12 +12,7 @@ import {
 import { SharedEntity } from './shared.entity';
 import { GoalKraEntity } from './goal-kra.entity';
 import { GoalActivityEntity } from './goal-activity.entity';
-import {
-  GoalPriority,
-  GoalStatus,
-  GoalTypeKey,
-  GoalVisibility,
-} from 'src/common/enum';
+import { GoalPriority, GoalStatus, GoalTypeKey, GoalVisibility } from 'src/common/enum';
 import { generatePrefixedCode } from 'src/common/utility';
 
 @Entity('goals')

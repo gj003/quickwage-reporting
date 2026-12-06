@@ -45,8 +45,7 @@ export class DatabaseService implements OnModuleInit {
       });
 
       // handle class or schema
-      const entityName =
-        entity instanceof EntitySchema ? entity.options.name : entity.name;
+      const entityName = entity instanceof EntitySchema ? entity.options.name : entity.name;
 
       this.models[entityName] = repo;
       this.entityMap[entityName] = entity;
@@ -79,10 +78,7 @@ export class DatabaseService implements OnModuleInit {
       : await this.create(collection, params);
   }
 
-  async findOne<T>(
-    collection: EntityCollection,
-    whereClause: FindOneOptions<T> = {},
-  ): Promise<T> {
+  async findOne<T>(collection: EntityCollection, whereClause: FindOneOptions<T> = {}): Promise<T> {
     return await this.getRepository(collection).findOne(whereClause);
   }
 
@@ -117,18 +113,12 @@ export class DatabaseService implements OnModuleInit {
       : null;
   }
 
-  async create<T>(
-    collection: EntityCollection,
-    params: DeepPartial<T>,
-  ): Promise<T> {
+  async create<T>(collection: EntityCollection, params: DeepPartial<T>): Promise<T> {
     const _repo = this.getRepository(collection);
     return _repo.save(_repo.create(params));
   }
 
-  async createMany<T>(
-    collection: EntityCollection,
-    params: DeepPartial<T>[],
-  ): Promise<T[]> {
+  async createMany<T>(collection: EntityCollection, params: DeepPartial<T>[]): Promise<T[]> {
     const repo = this.getRepository(collection);
     const entities = repo.create(params);
     return repo.save(entities);
@@ -137,16 +127,10 @@ export class DatabaseService implements OnModuleInit {
   async softDelete<T>(
     collection: EntityCollection,
     whereClause:
-      | FindOneOptions<T>
-      | FindManyOptions<T>
-      | FindOptionsWhere<T>
-      | FindOptionsWhere<T>[] = {},
+      FindOneOptions<T> | FindManyOptions<T> | FindOptionsWhere<T> | FindOptionsWhere<T>[] = {},
   ): Promise<UpdateResult | DeleteResult> {
     const criteria =
-      whereClause &&
-      typeof whereClause === 'object' &&
-      'where' in whereClause &&
-      whereClause.where
+      whereClause && typeof whereClause === 'object' && 'where' in whereClause && whereClause.where
         ? whereClause.where
         : whereClause;
 
@@ -161,10 +145,7 @@ export class DatabaseService implements OnModuleInit {
     return this.getRepository(collection).softDelete(where);
   }
 
-  async delete<T>(
-    collection: EntityCollection,
-    whereClause: FindOptionsWhere<T> = {},
-  ) {
+  async delete<T>(collection: EntityCollection, whereClause: FindOptionsWhere<T> = {}) {
     return this.getRepository(collection).delete(whereClause);
   }
 
@@ -175,10 +156,7 @@ export class DatabaseService implements OnModuleInit {
     return this.getRepository(collection).count(whereClause);
   }
 
-  createQueryBuilder(
-    collection: EntityCollection,
-    alias: string,
-  ): SelectQueryBuilder<any> {
+  createQueryBuilder(collection: EntityCollection, alias: string): SelectQueryBuilder<any> {
     const repo = this.getRepository(collection);
     return repo.createQueryBuilder(alias);
   }
@@ -194,19 +172,12 @@ export class DatabaseService implements OnModuleInit {
   async acquireTransactionLock(key: string): Promise<void> {
     const repository = Object.values(this.models)[0];
     if (!repository?.manager.queryRunner?.isTransactionActive) {
-      throw new Error(
-        'Transaction locks require an active database transaction.',
-      );
+      throw new Error('Transaction locks require an active database transaction.');
     }
-    await repository.manager.query(
-      'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
-      [key],
-    );
+    await repository.manager.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [key]);
   }
 
-  async transaction<T>(
-    work: (manager: EntityManager) => Promise<T>,
-  ): Promise<T> {
+  async transaction<T>(work: (manager: EntityManager) => Promise<T>): Promise<T> {
     const firstRepository = Object.values(this.models)[0];
     if (!firstRepository) {
       throw new Error('Database repositories are not initialized.');
@@ -264,12 +235,8 @@ export class DatabaseService implements OnModuleInit {
    * whenever a multi-step write must not be left half-applied if a later
    * step throws.
    */
-  async runInTransaction<T>(
-    work: (trx: DatabaseService) => Promise<T>,
-  ): Promise<T> {
-    return this.dataSource.transaction((manager: EntityManager) =>
-      work(this.withManager(manager)),
-    );
+  async runInTransaction<T>(work: (trx: DatabaseService) => Promise<T>): Promise<T> {
+    return this.dataSource.transaction((manager: EntityManager) => work(this.withManager(manager)));
   }
 
   /** Bind wrappers to an existing caller-owned transaction without starting another. */
@@ -279,10 +246,7 @@ export class DatabaseService implements OnModuleInit {
     (trx as any).dataSource = this.dataSource;
     (trx as any).entityMap = this.entityMap;
     (trx as any).models = Object.fromEntries(
-      Object.entries(this.entityMap).map(([name, entity]) => [
-        name,
-        manager.getRepository(entity),
-      ]),
+      Object.entries(this.entityMap).map(([name, entity]) => [name, manager.getRepository(entity)]),
     );
     return trx;
   }

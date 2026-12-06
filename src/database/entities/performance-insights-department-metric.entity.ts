@@ -76,11 +76,9 @@ export class PerformanceInsightsDepartmentMetricEntity extends BaseEntityColumns
   @Column({ type: 'varchar', length: 120, nullable: true })
   location?: string | null;
 
-  @ManyToOne(
-    () => PerformanceInsightsDepartmentEntity,
-    (department) => department.department_id,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => PerformanceInsightsDepartmentEntity, (department) => department.department_id, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'department_id', referencedColumnName: 'department_id' })
   department?: PerformanceInsightsDepartmentEntity;
 

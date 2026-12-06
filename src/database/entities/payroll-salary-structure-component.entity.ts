@@ -14,8 +14,7 @@ export class PayrollSalaryStructureComponentEntity {
   payroll_salary_structure_component_id: string;
   @Column({ type: 'uuid' }) organization_id: string;
   @Column({ type: 'uuid' }) payroll_salary_structure_id: string;
-  @Column({ type: 'uuid', nullable: true }) payroll_salary_structure_range_id?:
-    string | null;
+  @Column({ type: 'uuid', nullable: true }) payroll_salary_structure_range_id?: string | null;
   @Column({ type: 'uuid' }) payroll_salary_component_id: string;
   @Column({ type: 'varchar', length: 100 }) section_name: string;
   @Column({ type: 'varchar', length: 20, default: 'FIXED' })

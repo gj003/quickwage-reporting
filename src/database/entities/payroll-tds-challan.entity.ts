@@ -14,11 +14,9 @@ import { PayrollPayGroupEntity } from './payroll-pay-group.entity';
 
 @Entity({ name: 'payroll_tds_challan' })
 @Index('idx_payroll_tds_challan_company', ['company_id'])
-@Index(
-  'idx_payroll_tds_challan_period',
-  ['company_id', 'financial_year', 'payroll_month'],
-  { where: '"deleted_at" IS NULL' },
-)
+@Index('idx_payroll_tds_challan_period', ['company_id', 'financial_year', 'payroll_month'], {
+  where: '"deleted_at" IS NULL',
+})
 export class PayrollTdsChallanEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'payroll_tds_challan_id' })
   readonly payroll_tds_challan_id: string;
@@ -29,13 +27,10 @@ export class PayrollTdsChallanEntity extends SharedEntity {
   @Column({ type: 'varchar', length: 20 }) financial_year: string;
   @Column({ type: 'varchar', length: 40 }) minor_head_code: string;
   @Column({ type: 'date' }) tax_deducted_on: string;
-  @Column({ type: 'varchar', length: 60, nullable: true }) challan_serial_no?:
-    string | null;
+  @Column({ type: 'varchar', length: 60, nullable: true }) challan_serial_no?: string | null;
   @Column({ type: 'date', nullable: true }) payment_date?: string | null;
-  @Column({ type: 'varchar', length: 30, nullable: true }) bsr_branch_code?:
-    string | null;
-  @Column({ type: 'varchar', length: 255, nullable: true }) bank_name?:
-    string | null;
+  @Column({ type: 'varchar', length: 30, nullable: true }) bsr_branch_code?: string | null;
+  @Column({ type: 'varchar', length: 255, nullable: true }) bank_name?: string | null;
   @Column({ type: 'decimal', precision: 16, scale: 2, default: 0 })
   income_tax: string;
   @Column({ type: 'decimal', precision: 16, scale: 2, default: 0 })

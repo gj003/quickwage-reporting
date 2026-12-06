@@ -2,20 +2,11 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from 'src/database/entities/shared.entity';
 
 @Entity('attendance_policy_auto_rule')
-@Index('idx_attendance_policy_auto_rule_org_policy', [
-  'org_id',
-  'attendance_policy_id',
-])
-@Index(
-  'uq_attendance_policy_auto_rule_org_code',
-  ['org_id', 'auto_rule_code'],
-  { unique: true },
-)
-@Index(
-  'uq_attendance_policy_auto_rule_priority',
-  ['org_id', 'attendance_policy_id', 'priority'],
-  { unique: true },
-)
+@Index('idx_attendance_policy_auto_rule_org_policy', ['org_id', 'attendance_policy_id'])
+@Index('uq_attendance_policy_auto_rule_org_code', ['org_id', 'auto_rule_code'], { unique: true })
+@Index('uq_attendance_policy_auto_rule_priority', ['org_id', 'attendance_policy_id', 'priority'], {
+  unique: true,
+})
 export class AttendancePolicyAutoRuleEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   attendance_policy_auto_rule_id: string;

@@ -3,20 +3,15 @@ import { SharedEntity } from './shared.entity';
 
 @Entity('candidate_duplicate_groups')
 @Index('idx_candidate_duplicate_group_company_status', ['company_id', 'status'])
-@Index(
-  'uq_candidate_duplicate_group_company_fingerprint',
-  ['company_id', 'fingerprint'],
-  {
-    unique: true,
-    where: 'deleted_at IS NULL',
-  },
-)
+@Index('uq_candidate_duplicate_group_company_fingerprint', ['company_id', 'fingerprint'], {
+  unique: true,
+  where: 'deleted_at IS NULL',
+})
 export class CandidateDuplicateGroupEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_duplicate_group_id' })
   candidate_duplicate_group_id: string;
   @Column({ type: 'uuid' }) company_id: string;
-  @Column({ type: 'varchar', length: 20, default: 'OPEN' }) status:
-    'OPEN' | 'MERGED' | 'DISMISSED';
+  @Column({ type: 'varchar', length: 20, default: 'OPEN' }) status: 'OPEN' | 'MERGED' | 'DISMISSED';
   @Column({ type: 'text', array: true, default: '{}' })
   matched_fields: string[];
   @Column({ type: 'numeric', precision: 5, scale: 4, default: 1 })

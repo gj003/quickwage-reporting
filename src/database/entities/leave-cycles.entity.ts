@@ -1,12 +1,6 @@
 // src/database/entities/leave-cycles.entities.ts
 
-import {
-  Column,
-  Entity,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  Unique,
-} from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { LeavePlanCalendarType } from 'src/common/enum';
 import { EmployeeLeaveLedgerEntity } from './employee-leave-ledger.entity';

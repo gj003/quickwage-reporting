@@ -153,10 +153,7 @@ export class UserEntity extends SharedEntity {
   @OneToMany(() => AssetAssignmentEntity, (rel) => rel.user)
   assetAssignments: AssetAssignmentEntity[];
 
-  @OneToMany(
-    () => InterviewerAvailabilityEntity,
-    (availability) => availability.user,
-  )
+  @OneToMany(() => InterviewerAvailabilityEntity, (availability) => availability.user)
   interviewerAvailabilities: InterviewerAvailabilityEntity[];
 
   @OneToMany(() => EmployeeTravelRequestEntity, (travel) => travel.user)
@@ -165,15 +162,9 @@ export class UserEntity extends SharedEntity {
   @OneToMany(() => EmployeeLeaveBalanceEntity, (balance) => balance.user)
   leaveBalances: EmployeeLeaveBalanceEntity[];
 
-  @OneToMany(
-    () => AssetRequestCommentEntity,
-    (assetRequestComment) => assetRequestComment.user,
-  )
+  @OneToMany(() => AssetRequestCommentEntity, (assetRequestComment) => assetRequestComment.user)
   assetRequestComments: AssetRequestCommentEntity[];
 
-  @OneToMany(
-    () => EmployeeExitRequestEntity,
-    (employeeExitRequest) => employeeExitRequest.employee,
-  )
+  @OneToMany(() => EmployeeExitRequestEntity, (employeeExitRequest) => employeeExitRequest.employee)
   employeeExitRequests: EmployeeExitRequestEntity[];
 }

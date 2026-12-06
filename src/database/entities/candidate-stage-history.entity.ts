@@ -19,11 +19,7 @@ import { generatePrefixedCode } from 'src/common/utility';
 /** Audit trail for pipeline-stage moves, following the same per-domain
  * own-history-table pattern already used by RecruitmentRequisitionApprovalHistoryEntity
  * (no generic audit log exists anywhere in this codebase to reuse instead). */
-@Index('idx_candidate_stage_history_candidate', [
-  'company_id',
-  'candidate_id',
-  'created_at',
-])
+@Index('idx_candidate_stage_history_candidate', ['company_id', 'candidate_id', 'created_at'])
 @Index('idx_candidate_stage_history_company', ['company_id'])
 @Entity({ name: 'candidate_stage_history' })
 export class CandidateStageHistoryEntity extends SharedEntity {

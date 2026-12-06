@@ -14,11 +14,10 @@ import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
 
 @Index('idx_candidate_tags_settings_company_id', ['company_id'])
-@Index(
-  'uq_candidate_tags_settings_company_name',
-  ['company_id', 'normalized_name'],
-  { unique: true, where: '"deleted_at" IS NULL' },
-)
+@Index('uq_candidate_tags_settings_company_name', ['company_id', 'normalized_name'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 @Entity({ name: 'candidate_tags_settings' })
 export class CandidateTagSettingEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_tag_id' })
@@ -79,7 +78,6 @@ export class CandidateTagSettingEntity extends BaseEntityColumns {
 
   @BeforeInsert()
   assignCode(): void {
-    if (!this.candidate_tag_code)
-      this.candidate_tag_code = generatePrefixedCode('CANDIDATE_TAG');
+    if (!this.candidate_tag_code) this.candidate_tag_code = generatePrefixedCode('CANDIDATE_TAG');
   }
 }

@@ -1,17 +1,8 @@
 // src/database/entities/leave-eligibility-rule.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
-import {
-  AllowedPlanApplicabilityCriteriaType,
-  PlanApplicabilityCriteriaType,
-} from 'src/common/enum';
+import { AllowedPlanApplicabilityCriteriaType } from 'src/common/enum';
 import { CompanyLeavePlanEntity } from './company-leave-plans.entity';
 
 @Entity('leave_plan_eligibility_rules')

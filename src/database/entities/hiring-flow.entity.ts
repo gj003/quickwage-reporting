@@ -19,16 +19,8 @@ import { CompanyEntity } from './company.entity';
 
 @Entity({ name: 'hiring_flows' })
 @Index('idx_hiring_flows_company_deleted', ['companyId', 'deleted_at'])
-@Index('idx_hiring_flows_company_default_deleted', [
-  'companyId',
-  'isDefault',
-  'deleted_at',
-])
-@Index('idx_hiring_flows_company_active_deleted', [
-  'companyId',
-  'isActive',
-  'deleted_at',
-])
+@Index('idx_hiring_flows_company_default_deleted', ['companyId', 'isDefault', 'deleted_at'])
+@Index('idx_hiring_flows_company_active_deleted', ['companyId', 'isActive', 'deleted_at'])
 @Index('idx_hiring_flows_company_name', ['companyId', 'name'])
 @Index('uq_hiring_flows_company_code', ['companyId', 'flowCode'], {
   unique: true,
@@ -90,11 +82,9 @@ export class HiringFlowEntity extends BaseEntityColumns {
   })
   metrics: HiringFlowMetricEntity[];
 
-  @OneToMany(
-    () => JobRequisitionEntity,
-    (requisition) => requisition.hiringFlow,
-    { cascade: false },
-  )
+  @OneToMany(() => JobRequisitionEntity, (requisition) => requisition.hiringFlow, {
+    cascade: false,
+  })
   jobRequisitions: JobRequisitionEntity[];
 
   @OneToMany(() => InterviewEntity, (interview) => interview.flow, {

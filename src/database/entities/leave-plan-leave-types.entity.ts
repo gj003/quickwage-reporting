@@ -202,8 +202,7 @@ export class LeavePlanLeaveTypeEntity extends SharedEntity {
   @Column({
     type: 'int',
     default: 0,
-    comment:
-      'Number of days after joining before an employee can request leave',
+    comment: 'Number of days after joining before an employee can request leave',
   })
   restrict_leave_requests_after_joining_days: number;
 
@@ -229,8 +228,7 @@ export class LeavePlanLeaveTypeEntity extends SharedEntity {
   @Column({
     type: 'boolean',
     default: false,
-    comment:
-      'Auto-extend the last working day based on leaves used during notice.',
+    comment: 'Auto-extend the last working day based on leaves used during notice.',
   })
   extend_notice_period_for_leaves_taken: boolean;
 
@@ -258,34 +256,20 @@ export class LeavePlanLeaveTypeEntity extends SharedEntity {
   @JoinColumn({ name: 'leave_type_id' })
   leaveType: CompanyLeaveTypeEntity;
 
-  @OneToMany(
-    () => LeavePlanLeaveTypeApprovalLevelEntity,
-    (level) => level.leaveType,
-    { cascade: true },
-  )
+  @OneToMany(() => LeavePlanLeaveTypeApprovalLevelEntity, (level) => level.leaveType, {
+    cascade: true,
+  })
   approvalLevels: LeavePlanLeaveTypeApprovalLevelEntity[];
 
-  @OneToMany(
-    () => EmployeeLeaveBalanceEntity,
-    (balance) => balance.leavePlanLeaveType,
-  )
+  @OneToMany(() => EmployeeLeaveBalanceEntity, (balance) => balance.leavePlanLeaveType)
   leaveBalances: EmployeeLeaveBalanceEntity[];
 
-  @OneToOne(
-    () => LeavePlanLeaveTypeCompOffAccrualEntity,
-    (r) => r.leavePlanLeaveType,
-  )
+  @OneToOne(() => LeavePlanLeaveTypeCompOffAccrualEntity, (r) => r.leavePlanLeaveType)
   compOffAccrual: LeavePlanLeaveTypeCompOffAccrualEntity;
 
-  @OneToOne(
-    () => LeavePlanLeaveTypeCompOffLeaveApplicationRuleEntity,
-    (r) => r.leavePlanLeaveType,
-  )
+  @OneToOne(() => LeavePlanLeaveTypeCompOffLeaveApplicationRuleEntity, (r) => r.leavePlanLeaveType)
   compOffLeaveApplicationRule: LeavePlanLeaveTypeCompOffLeaveApplicationRuleEntity;
 
-  @OneToOne(
-    () => LeavePlanLeaveTypeCompOffYearEndEntity,
-    (r) => r.leavePlanLeaveType,
-  )
+  @OneToOne(() => LeavePlanLeaveTypeCompOffYearEndEntity, (r) => r.leavePlanLeaveType)
   compOffYearEnd: LeavePlanLeaveTypeCompOffYearEndEntity;
 }

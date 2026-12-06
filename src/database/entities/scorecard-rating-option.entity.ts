@@ -15,19 +15,13 @@ import { ScorecardRatingSettingEntity } from './scorecard-rating-setting.entity'
 import { CandidateScorecardResponseEntity } from './candidate-scorecard-response.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
-@Index('idx_scorecard_rating_options_company_deleted', [
-  'companyId',
-  'deleted_at',
-])
+@Index('idx_scorecard_rating_options_company_deleted', ['companyId', 'deleted_at'])
 @Index('idx_scorecard_rating_options_company_active_deleted', [
   'companyId',
   'isActive',
   'deleted_at',
 ])
-@Index('idx_scorecard_rating_options_company_code', [
-  'companyId',
-  'ratingOptionCode',
-])
+@Index('idx_scorecard_rating_options_company_code', ['companyId', 'ratingOptionCode'])
 @Index('idx_scorecard_rating_options_setting_order_deleted', [
   'scorecardRatingSettingId',
   'displayOrder',
@@ -61,14 +55,10 @@ export class ScorecardRatingOptionEntity extends BaseEntityColumns {
   @Column({ name: 'scorecard_rating_setting_id', type: 'int', nullable: true })
   scorecardRatingSettingId?: number | null;
 
-  @ManyToOne(
-    () => ScorecardRatingSettingEntity,
-    (setting) => setting.ratingOptions,
-    {
-      nullable: true,
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => ScorecardRatingSettingEntity, (setting) => setting.ratingOptions, {
+    nullable: true,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'scorecard_rating_setting_id',
     referencedColumnName: 'scorecardRatingSettingId',
@@ -78,14 +68,10 @@ export class ScorecardRatingOptionEntity extends BaseEntityColumns {
   @Column({ name: 'scorecard_question_id', type: 'int', nullable: true })
   scorecardQuestionId?: number | null;
 
-  @ManyToOne(
-    () => ScorecardQuestionEntity,
-    (question) => question.ratingOptions,
-    {
-      nullable: true,
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => ScorecardQuestionEntity, (question) => question.ratingOptions, {
+    nullable: true,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({
     name: 'scorecard_question_id',
     referencedColumnName: 'scorecardQuestionId',
@@ -116,13 +102,9 @@ export class ScorecardRatingOptionEntity extends BaseEntityColumns {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @OneToMany(
-    () => CandidateScorecardResponseEntity,
-    (response) => response.ratingOption,
-    {
-      cascade: false,
-    },
-  )
+  @OneToMany(() => CandidateScorecardResponseEntity, (response) => response.ratingOption, {
+    cascade: false,
+  })
   responses: CandidateScorecardResponseEntity[];
 
   @BeforeInsert()

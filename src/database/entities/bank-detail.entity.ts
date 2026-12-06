@@ -1,13 +1,6 @@
 // src/database/entities/bank-detail.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
 import { SharedEntity } from './shared.entity';

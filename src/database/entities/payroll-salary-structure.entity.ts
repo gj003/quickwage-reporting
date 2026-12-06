@@ -19,8 +19,7 @@ export class PayrollSalaryStructureEntity {
   @Column({ type: 'varchar', length: 20 }) remuneration_type: string;
   @Column({ type: 'boolean', default: false }) is_default: boolean;
   @Column({ type: 'varchar', length: 200 }) structure_name: string;
-  @Column({ type: 'varchar', length: 1000, nullable: true }) description?:
-    string | null;
+  @Column({ type: 'varchar', length: 1000, nullable: true }) description?: string | null;
   @Column({ type: 'boolean', default: false })
   is_flexible_benefit_plan: boolean;
   @Column({ type: 'boolean', default: false }) is_pf_enabled: boolean;
@@ -39,7 +38,6 @@ export class PayrollSalaryStructureEntity {
   @DeleteDateColumn({ type: 'timestamptz', nullable: true })
   readonly deleted_at?: Date | null;
   @BeforeInsert() assignCode() {
-    if (!this.structure_code)
-      this.structure_code = generatePrefixedCode('SAL_STRUCTURE');
+    if (!this.structure_code) this.structure_code = generatePrefixedCode('SAL_STRUCTURE');
   }
 }

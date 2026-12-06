@@ -60,9 +60,7 @@ export class RecruitmentReferralSettingEntity extends BaseEntityColumns {
   @BeforeInsert()
   assignCode(): void {
     if (!this.recruitment_referral_setting_code) {
-      this.recruitment_referral_setting_code = generatePrefixedCode(
-        'RECRUITMENT_REFERRAL_SETTING',
-      );
+      this.recruitment_referral_setting_code = generatePrefixedCode('RECRUITMENT_REFERRAL_SETTING');
     }
   }
 }

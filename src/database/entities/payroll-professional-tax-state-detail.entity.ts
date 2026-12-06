@@ -20,8 +20,7 @@ export class PayrollProfessionalTaxStateDetailEntity {
   @Column({ type: 'varchar', length: 120 }) location_name: string;
   @Column({ type: 'varchar', length: 120 }) establishment_id: string;
   @Column({ type: 'date' }) registration_date: string;
-  @Column({ type: 'uuid', nullable: true }) signatory_employee_id?:
-    string | null;
+  @Column({ type: 'uuid', nullable: true }) signatory_employee_id?: string | null;
   @Column({ type: 'jsonb', default: () => "'[]'" })
   linked_location_ids: string[];
   @Column({ type: 'varchar', length: 50, default: 'active' }) status: string;

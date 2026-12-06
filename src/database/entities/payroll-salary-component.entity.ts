@@ -16,17 +16,14 @@ export class PayrollSalaryComponentEntity {
   @Column({ type: 'uuid', nullable: true }) organization_id?: string | null;
   @Column({ type: 'varchar', length: 50, unique: true }) component_code: string;
   @Column({ type: 'varchar', length: 200 }) component_name: string;
-  @Column({ type: 'varchar', length: 1000, nullable: true }) description?:
-    string | null;
+  @Column({ type: 'varchar', length: 1000, nullable: true }) description?: string | null;
   @Column({ type: 'varchar', length: 20 }) component_frequency: string;
   @Column({ type: 'varchar', length: 30 }) component_category: string;
   @Column({ type: 'varchar', length: 30 }) component_type: string;
-  @Column({ type: 'varchar', length: 100, nullable: true }) earning_section?:
-    string | null;
+  @Column({ type: 'varchar', length: 100, nullable: true }) earning_section?: string | null;
   @Column({ type: 'varchar', length: 20, default: 'TAXABLE' })
   taxability: string;
-  @Column({ type: 'varchar', length: 100, nullable: true }) exemption_section?:
-    string | null;
+  @Column({ type: 'varchar', length: 100, nullable: true }) exemption_section?: string | null;
   @Column({ type: 'boolean', default: false }) proof_required: boolean;
   @Column({ type: 'varchar', length: 30, default: 'NONE' })
   max_limit_type: string;
@@ -50,7 +47,6 @@ export class PayrollSalaryComponentEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.component_code)
-      this.component_code = generatePrefixedCode('SAL_COMP');
+    if (!this.component_code) this.component_code = generatePrefixedCode('SAL_COMP');
   }
 }

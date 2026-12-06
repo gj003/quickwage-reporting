@@ -21,11 +21,7 @@ import { generatePrefixedCode } from 'src/common/utility';
 import { HiringFlowEntity } from './hiring-flow.entity';
 
 @Index('idx_job_listings_company_deleted', ['company_id', 'deleted_at'])
-@Index('idx_job_listings_company_status_deleted', [
-  'company_id',
-  'status',
-  'deleted_at',
-])
+@Index('idx_job_listings_company_status_deleted', ['company_id', 'status', 'deleted_at'])
 @Entity({ name: 'job_listings' })
 export class JobListingEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'job_listing_id' })
@@ -221,10 +217,7 @@ export class JobListingEntity extends SharedEntity {
   @Column({ name: 'views_count', type: 'int', default: 0 })
   views_count: number;
 
-  @OneToMany(
-    () => JobListingCollaboratorEntity,
-    (collaborator) => collaborator.job_listing,
-  )
+  @OneToMany(() => JobListingCollaboratorEntity, (collaborator) => collaborator.job_listing)
   collaborators: JobListingCollaboratorEntity[];
 
   @BeforeInsert()

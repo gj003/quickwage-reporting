@@ -14,10 +14,7 @@ import { FeedbackRequestReviewerEntity } from './feedback-request-reviewer.entit
 import { generatePrefixedCode } from 'src/common/utility';
 
 @Entity({ name: 'feedback_requests' })
-@Index('idx_feedback_request_company_subject', [
-  'companyId',
-  'subjectEmployeeId',
-])
+@Index('idx_feedback_request_company_subject', ['companyId', 'subjectEmployeeId'])
 export class FeedbackRequestEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'feedback_request_id' })
   feedbackRequestId: string;
@@ -50,11 +47,9 @@ export class FeedbackRequestEntity extends BaseEntityColumns {
   @Column({ type: 'varchar', length: 30, default: 'open' })
   status: string;
 
-  @OneToMany(
-    () => FeedbackRequestReviewerEntity,
-    (reviewer) => reviewer.feedbackRequest,
-    { cascade: ['insert'] },
-  )
+  @OneToMany(() => FeedbackRequestReviewerEntity, (reviewer) => reviewer.feedbackRequest, {
+    cascade: ['insert'],
+  })
   reviewers?: FeedbackRequestReviewerEntity[];
 
   @BeforeInsert()

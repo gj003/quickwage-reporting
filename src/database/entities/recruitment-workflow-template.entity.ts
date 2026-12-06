@@ -1,10 +1,4 @@
-import {
-  BeforeInsert,
-  Column,
-  Entity,
-  Generated,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { BeforeInsert, Column, Entity, Generated, PrimaryGeneratedColumn } from 'typeorm';
 import { generatePrefixedCode } from 'src/common/utility';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 
@@ -60,7 +54,6 @@ export class RecruitmentWorkflowTemplateEntity extends BaseEntityColumns {
   @BeforeInsert()
   assignCode(): void {
     if (!this.recruitment_workflow_template_code)
-      this.recruitment_workflow_template_code =
-        generatePrefixedCode('WORKFLOW_TEMPLATE');
+      this.recruitment_workflow_template_code = generatePrefixedCode('WORKFLOW_TEMPLATE');
   }
 }

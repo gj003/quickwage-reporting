@@ -11,10 +11,7 @@ import { BaseEntityColumns } from './base-entity-columns.entity';
 import { CompanyEntity } from './company.entity';
 import { RecruitmentSourceEntity } from './recruitment-source.entity';
 
-@Index('idx_rec_source_categories_company_deleted', [
-  'company_id',
-  'deleted_at',
-])
+@Index('idx_rec_source_categories_company_deleted', ['company_id', 'deleted_at'])
 @Index('idx_rec_source_categories_company_active_order', [
   'company_id',
   'is_active',

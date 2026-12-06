@@ -9,11 +9,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { SharedEntity } from './shared.entity';
-import {
-  ExitTaskDueDay,
-  ExitTaskNotificationOn,
-  ExitTaskTrigger,
-} from 'src/common/enum';
+import { ExitTaskDueDay, ExitTaskNotificationOn, ExitTaskTrigger } from 'src/common/enum';
 import { ExitTaskTemplateAllocationEntity } from './exit-task-template-allocation.entity';
 import { ExitTaskListEntity } from './exit-task-list.entity';
 import { RoleEntity } from './roles.entity';
@@ -39,13 +35,9 @@ export class ExitTaskTemplateEntity extends SharedEntity {
   @Column({ type: 'uuid' })
   exit_task_list_id: string;
 
-  @ManyToOne(
-    () => ExitTaskListEntity,
-    (exitTaskList) => exitTaskList.templates,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => ExitTaskListEntity, (exitTaskList) => exitTaskList.templates, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'exit_task_list_id' })
   exit_task_list: ExitTaskListEntity;
 
@@ -101,9 +93,6 @@ export class ExitTaskTemplateEntity extends SharedEntity {
   )
   allocations: ExitTaskTemplateAllocationEntity[];
 
-  @OneToMany(
-    () => EmployeeExitTaskEntity,
-    (employeeExitTask) => employeeExitTask.exitTaskTemplate,
-  )
+  @OneToMany(() => EmployeeExitTaskEntity, (employeeExitTask) => employeeExitTask.exitTaskTemplate)
   employee_exit_tasks: EmployeeExitTaskEntity[];
 }

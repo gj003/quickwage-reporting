@@ -12,11 +12,9 @@ import { BaseEntityColumns } from './base-entity-columns.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
 
-@Index(
-  'uq_user_calendar_preference_company_code',
-  ['companyId', 'preferenceCode'],
-  { unique: true },
-)
+@Index('uq_user_calendar_preference_company_code', ['companyId', 'preferenceCode'], {
+  unique: true,
+})
 @Entity('user_calendar_preferences')
 @Index('uq_user_calendar_preference_tenant_user', ['companyId', 'userId'], {
   unique: true,
@@ -30,8 +28,7 @@ export class UserCalendarPreferenceEntity extends BaseEntityColumns {
 
   @BeforeInsert()
   assignCode(): void {
-    if (!this.preferenceCode)
-      this.preferenceCode = generatePrefixedCode('CALPREF', 8);
+    if (!this.preferenceCode) this.preferenceCode = generatePrefixedCode('CALPREF', 8);
   }
 
   @Column({ name: 'company_id', type: 'uuid' }) companyId: string;

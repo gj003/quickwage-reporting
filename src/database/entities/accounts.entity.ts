@@ -1,13 +1,7 @@
 // src/database/entities/accounts.entity.ts
 
 // @important: Sync with Quickwage-webapp
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, JoinColumn, ManyToOne } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { SharedEntity } from './shared.entity';
 

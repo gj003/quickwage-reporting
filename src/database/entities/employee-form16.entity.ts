@@ -1,22 +1,14 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { LegalEntity } from './legal_entity.entity';
 import { UserEntity } from './user.entity';
 @Entity({ name: 'employee_form16' })
 @Index('idx_employee_form16_company', ['company_id'])
-@Index(
-  'uq_employee_form16_active',
-  ['company_id', 'employee_id', 'financial_year'],
-  { unique: true, where: '"deleted_at" IS NULL' },
-)
+@Index('uq_employee_form16_active', ['company_id', 'employee_id', 'financial_year'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 export class EmployeeForm16Entity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'employee_form16_id' })
   readonly employee_form16_id: string;

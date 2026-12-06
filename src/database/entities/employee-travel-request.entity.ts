@@ -1,19 +1,8 @@
 // src/database/entities/employee-travel-request.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  OneToMany,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
-import {
-  EmployeeTravelRequestStatus,
-  TravelType,
-  TravelUrgencyLevel,
-} from 'src/common/enum';
+import { EmployeeTravelRequestStatus, TravelType, TravelUrgencyLevel } from 'src/common/enum';
 import { EmployeeTravelDestinationEntity } from './employee-travel-destination.entity';
 import { UserEntity } from './user.entity';
 
@@ -60,11 +49,9 @@ export class EmployeeTravelRequestEntity extends SharedEntity {
 
   // relations
 
-  @OneToMany(
-    () => EmployeeTravelDestinationEntity,
-    (dest) => dest.travel_request,
-    { cascade: true },
-  )
+  @OneToMany(() => EmployeeTravelDestinationEntity, (dest) => dest.travel_request, {
+    cascade: true,
+  })
   destinations: EmployeeTravelDestinationEntity[];
 
   @ManyToOne(() => UserEntity, (user) => user.travel_bookings)

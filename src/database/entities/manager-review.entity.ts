@@ -23,10 +23,7 @@ import {
 } from 'src/common/enum';
 
 @Entity('manager_reviews')
-@Index('idx_manager_reviews_cycle_employee', [
-  'performance_review_cycles_id',
-  'employee_user_id',
-])
+@Index('idx_manager_reviews_cycle_employee', ['performance_review_cycles_id', 'employee_user_id'])
 @Index('idx_manager_reviews_manager', ['manager_user_id'])
 export class ManagerReviewEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -132,13 +129,9 @@ export class ManagerReviewEntity extends SharedEntity {
   @Column({ type: 'int', default: 1 })
   version: number;
 
-  @ManyToOne(
-    () => ReviewCycleEntity,
-    (cycle) => cycle.performance_review_cycles_id,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @ManyToOne(() => ReviewCycleEntity, (cycle) => cycle.performance_review_cycles_id, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'performance_review_cycles_id' })
   cycle: ReviewCycleEntity;
 

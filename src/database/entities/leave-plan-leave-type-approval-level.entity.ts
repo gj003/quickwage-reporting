@@ -1,13 +1,6 @@
 // src/database/entities/leave-plan-applicability.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { LeavePlanLeaveTypeEntity } from './leave-plan-leave-types.entity';
 import { LeavePlanLeaveTypeApprovalLevelApplicabilityEntity } from './leave-plan-leave-type-approval-level-applicability.entity';
@@ -28,17 +21,12 @@ export class LeavePlanLeaveTypeApprovalLevelEntity extends SharedEntity {
 
   // relations
 
-  @ManyToOne(
-    () => LeavePlanLeaveTypeEntity,
-    (leaveType) => leaveType.approvalLevels,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => LeavePlanLeaveTypeEntity, (leaveType) => leaveType.approvalLevels, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'leave_plan_leave_type_id' })
   leaveType: LeavePlanLeaveTypeEntity;
 
-  @OneToMany(
-    () => LeavePlanLeaveTypeApprovalLevelApplicabilityEntity,
-    (r) => r.plan,
-  )
+  @OneToMany(() => LeavePlanLeaveTypeApprovalLevelApplicabilityEntity, (r) => r.plan)
   applicabilityRules: LeavePlanLeaveTypeApprovalLevelApplicabilityEntity[];
 }

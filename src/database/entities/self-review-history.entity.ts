@@ -1,20 +1,9 @@
 // src/database/entities/self-review-history.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { SelfReviewEntity } from './self-review.entity';
-import {
-  SelfReviewHistoryAction,
-  SelfReviewSection,
-  SelfReviewStatus,
-} from 'src/common/enum';
+import { SelfReviewHistoryAction, SelfReviewSection, SelfReviewStatus } from 'src/common/enum';
 
 /**
  * Persistent audit trail for one self review.

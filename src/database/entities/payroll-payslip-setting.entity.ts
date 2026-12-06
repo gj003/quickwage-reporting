@@ -36,11 +36,8 @@ export class PayrollPayslipSettingEntity {
   @Column({ type: 'text', nullable: true }) default_footer_text?: string | null;
   @Column({ type: 'boolean', default: false })
   additional_footer_enabled: boolean;
-  @Column({ type: 'text', nullable: true }) additional_footer_text?:
-    string | null;
-  @Column({ type: 'jsonb', default: () => "'[]'" }) payslip_fields: Array<
-    Record<string, unknown>
-  >;
+  @Column({ type: 'text', nullable: true }) additional_footer_text?: string | null;
+  @Column({ type: 'jsonb', default: () => "'[]'" }) payslip_fields: Array<Record<string, unknown>>;
   @Column({ type: 'varchar', length: 50, default: 'active' }) status: string;
   @Column({ type: 'uuid', nullable: true }) created_by?: string | null;
   @Column({ type: 'uuid', nullable: true }) updated_by?: string | null;

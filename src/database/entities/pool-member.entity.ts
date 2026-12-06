@@ -14,11 +14,10 @@ import { TalentPoolEntity } from './talent-pool.entity';
 import { CompanyEntity } from './company.entity';
 import { CandidateEntity } from './candidate.entity';
 
-@Index(
-  'idx_pool_member_company_pool_candidate',
-  ['companyId', 'poolId', 'candidateId'],
-  { unique: true, where: 'deleted_at IS NULL' },
-)
+@Index('idx_pool_member_company_pool_candidate', ['companyId', 'poolId', 'candidateId'], {
+  unique: true,
+  where: 'deleted_at IS NULL',
+})
 @Entity({ name: 'pool_member' })
 export class PoolMemberEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'pool_member_id' })

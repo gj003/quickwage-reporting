@@ -38,8 +38,7 @@ import { UserEntity } from './user.entity';
     // OFF_CYCLE pay group can legitimately have several off-cycle runs
     // (e.g. two separate off-cycle batches) inside the same calendar month.
     unique: true,
-    where:
-      '"deleted_at" IS NULL AND "status" <> \'CANCELLED\' AND "run_type" = \'REGULAR\'',
+    where: '"deleted_at" IS NULL AND "status" <> \'CANCELLED\' AND "run_type" = \'REGULAR\'',
   },
 )
 export class PayrollRunEntity extends SharedEntity {

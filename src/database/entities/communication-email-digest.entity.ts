@@ -39,7 +39,6 @@ export class CommunicationEmailDigestEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.email_digest_code)
-      this.email_digest_code = generatePrefixedCode('EMAIL_DIGEST');
+    if (!this.email_digest_code) this.email_digest_code = generatePrefixedCode('EMAIL_DIGEST');
   }
 }

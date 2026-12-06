@@ -1,12 +1,6 @@
 // src/database/entities/attendance-partial-day-detail.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  OneToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { AttendanceRequestEntity } from './attendance-request.entity';
 import { AttendancePartialDayType } from 'src/common/enum';
@@ -33,11 +27,9 @@ export class AttendancePartialDayDetailEntity extends SharedEntity {
 
   // relations
 
-  @OneToOne(
-    () => AttendanceRequestEntity,
-    (request) => request.partialDayDetail,
-    { onDelete: 'CASCADE' },
-  )
+  @OneToOne(() => AttendanceRequestEntity, (request) => request.partialDayDetail, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'request_id', referencedColumnName: 'request_id' })
   request: AttendanceRequestEntity;
 }

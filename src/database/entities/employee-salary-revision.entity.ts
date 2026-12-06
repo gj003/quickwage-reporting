@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
@@ -13,16 +6,12 @@ import { PayrollPayGroupEntity } from './payroll-pay-group.entity';
 import { PayrollSalaryStructureEntity } from './payroll-salary-structure.entity';
 
 @Entity({ name: 'employee_salary_revision' })
-@Index(
-  'idx_salary_revision_company_employee_status',
-  ['company_id', 'user_id', 'status'],
-  { where: '"deleted_at" IS NULL' },
-)
-@Index(
-  'idx_salary_revision_company_effective',
-  ['company_id', 'effective_from'],
-  { where: '"deleted_at" IS NULL' },
-)
+@Index('idx_salary_revision_company_employee_status', ['company_id', 'user_id', 'status'], {
+  where: '"deleted_at" IS NULL',
+})
+@Index('idx_salary_revision_company_effective', ['company_id', 'effective_from'], {
+  where: '"deleted_at" IS NULL',
+})
 export class EmployeeSalaryRevisionEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'employee_salary_revision_id' })
   employee_salary_revision_id: string;

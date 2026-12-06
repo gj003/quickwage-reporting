@@ -2,10 +2,7 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from 'src/database/entities/shared.entity';
 
 @Entity('attendance_policy_employee_assignment')
-@Index('idx_attendance_policy_assignment_org_policy', [
-  'org_id',
-  'attendance_policy_id',
-])
+@Index('idx_attendance_policy_assignment_org_policy', ['org_id', 'attendance_policy_id'])
 @Index('idx_attendance_policy_assignment_employee', ['org_id', 'employee_id'])
 export class AttendancePolicyEmployeeAssignmentEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')

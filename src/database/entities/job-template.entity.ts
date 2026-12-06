@@ -20,11 +20,7 @@ import { UserEntity } from './user.entity';
   'department_id',
   'deleted_at',
 ])
-@Index('idx_job_templates_company_active_deleted', [
-  'company_id',
-  'is_active',
-  'deleted_at',
-])
+@Index('idx_job_templates_company_active_deleted', ['company_id', 'is_active', 'deleted_at'])
 @Index('idx_job_templates_company_source_job_deleted', [
   'company_id',
   'source_job_id',
@@ -36,8 +32,7 @@ export class JobTemplateEntity extends BaseEntityColumns {
   job_template_id: string;
   @BeforeInsert()
   assignCode(): void {
-    if (!this.job_template_code)
-      this.job_template_code = generatePrefixedCode('JOB_TEMPLATE', 8);
+    if (!this.job_template_code) this.job_template_code = generatePrefixedCode('JOB_TEMPLATE', 8);
   }
 
   @Column({ name: 'job_template_code', type: 'varchar', length: 64 })

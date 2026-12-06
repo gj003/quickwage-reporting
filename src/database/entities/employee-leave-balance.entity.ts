@@ -1,12 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { LeavePlanLeaveTypeEntity } from './leave-plan-leave-types.entity';
 import { UserEntity } from './user.entity';
@@ -15,11 +7,10 @@ import { LeaveCycleEntity } from './leave-cycles.entity';
 @Entity('employee_leave_balances')
 // Partial so an expired (soft-deleted) balance doesn't block a fresh one for
 // the same leave type and cycle when an employee moves back onto a plan.
-@Index(
-  'UQ_EMPLOYEE_LEAVE_BALANCE',
-  ['user_id', 'leave_plan_leave_type_id', 'leave_cycle_id'],
-  { unique: true, where: 'deleted_at IS NULL' },
-)
+@Index('UQ_EMPLOYEE_LEAVE_BALANCE', ['user_id', 'leave_plan_leave_type_id', 'leave_cycle_id'], {
+  unique: true,
+  where: 'deleted_at IS NULL',
+})
 export class EmployeeLeaveBalanceEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   employee_leave_balance_id: string;

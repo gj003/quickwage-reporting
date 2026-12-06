@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { PayrollRunEntity } from './payroll-run.entity';
@@ -21,11 +14,10 @@ import { UserEntity } from './user.entity';
 @Index('idx_payroll_off_cycle_run_employees_run', ['payroll_run_id'], {
   where: '"deleted_at" IS NULL',
 })
-@Index(
-  'uq_payroll_off_cycle_run_employees_run_employee',
-  ['payroll_run_id', 'employee_id'],
-  { unique: true, where: '"deleted_at" IS NULL' },
-)
+@Index('uq_payroll_off_cycle_run_employees_run_employee', ['payroll_run_id', 'employee_id'], {
+  unique: true,
+  where: '"deleted_at" IS NULL',
+})
 export class PayrollOffCycleRunEmployeeEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', {
     name: 'payroll_off_cycle_run_employee_id',

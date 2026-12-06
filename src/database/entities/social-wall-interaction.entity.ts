@@ -35,7 +35,6 @@ export class SocialWallInteractionEntity extends SharedEntity {
   @JoinColumn({ name: 'user_id' })
   user: UserEntity;
   @BeforeInsert() assignCode() {
-    if (!this.interaction_code)
-      this.interaction_code = generatePrefixedCode('WINT', 10);
+    if (!this.interaction_code) this.interaction_code = generatePrefixedCode('WINT', 10);
   }
 }

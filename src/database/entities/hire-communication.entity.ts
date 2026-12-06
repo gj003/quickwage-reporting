@@ -14,8 +14,7 @@ import { HireCommTemplateEntity } from './hire-comm-template.entity';
 import { CompanyEntity } from './company.entity';
 
 export type HireCommChannel = 'email' | 'sms' | 'whatsapp';
-export type HireCommStatus =
-  'queued' | 'sent' | 'delivered' | 'opened' | 'failed';
+export type HireCommStatus = 'queued' | 'sent' | 'delivered' | 'opened' | 'failed';
 
 @Entity({ name: 'hire_communication' })
 @Index('idx_hire_communication_status', ['status'])

@@ -1,12 +1,6 @@
 // src/database/entities/employee-travel-approvals.entity.ts
 
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { TravelApprovalLevel, TravelApprovalStatus } from 'src/common/enum';
 import { EmployeeTravelRequestEntity } from './employee-travel-request.entity';

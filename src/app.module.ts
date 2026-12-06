@@ -21,7 +21,7 @@ import { DatabaseModule } from './database/database.module.js';
       useFactory: databaseConfig,
     }),
     ReportsModule,
-    DatabaseModule
+    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],

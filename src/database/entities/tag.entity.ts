@@ -11,8 +11,7 @@ import { BaseEntityColumns } from './base-entity-columns.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 import { CandidateTagEntity } from './candidate-tag.entity';
 
-export type TagCategory =
-  'skill' | 'behavioral' | 'cultural' | 'experience' | 'performance';
+export type TagCategory = 'skill' | 'behavioral' | 'cultural' | 'experience' | 'performance';
 
 @Index('idx_tag_org_category', ['orgId', 'category'])
 @Entity({ name: 'tag' })

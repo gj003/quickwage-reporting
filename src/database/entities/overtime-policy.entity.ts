@@ -9,10 +9,7 @@ import {
 @Entity('overtime_policies')
 @Index('idx_overtime_policy_company', ['company_id'])
 @Index('idx_overtime_policy_group', ['company_id', 'overtime_policy_id'])
-@Index('idx_overtime_policy_group_version', [
-  'overtime_policy_id',
-  'version_no',
-])
+@Index('idx_overtime_policy_group_version', ['overtime_policy_id', 'version_no'])
 export class OvertimePolicyEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid')
   overtime_policy_version_id: string;

@@ -1,18 +1,9 @@
 // src/database/entities/goal-time-frame.entity.ts
 
-import {
-  BeforeInsert,
-  Column,
-  Entity,
-  Index,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { BeforeInsert, Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { generatePrefixedCode } from 'src/common/utility';
-import {
-  GoalCycleFrequency,
-  GoalTimeFrameReminderFrequency,
-} from 'src/common/enum';
+import { GoalCycleFrequency, GoalTimeFrameReminderFrequency } from 'src/common/enum';
 
 @Entity({ name: 'goal_time_frames' })
 @Index('idx_goal_time_frames_company', ['companyId'])

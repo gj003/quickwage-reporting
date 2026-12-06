@@ -1,13 +1,6 @@
 // src/database/entities/user-payroll.entity.ts
 
-import {
-  Entity,
-  Column,
-  JoinColumn,
-  OneToOne,
-  PrimaryGeneratedColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Entity, Column, JoinColumn, OneToOne, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { SharedEntity } from './shared.entity';
 import { PayGradeEntity } from './paygrade.entity';

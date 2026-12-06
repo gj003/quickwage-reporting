@@ -1,12 +1,6 @@
 // src/database/entities/goal-activity.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { GoalEntity } from './goal.entity';
 

@@ -16,16 +16,8 @@ import { CompanyEntity } from './company.entity';
 
 @Entity({ name: 'hiring_flow_stages' })
 @Index('idx_hiring_stages_company_deleted', ['companyId', 'deleted_at'])
-@Index('idx_hiring_stages_flow_order_deleted', [
-  'flowId',
-  'orderIndex',
-  'deleted_at',
-])
-@Index('idx_hiring_stages_parent_order_deleted', [
-  'parentStageId',
-  'displayOrder',
-  'deleted_at',
-])
+@Index('idx_hiring_stages_flow_order_deleted', ['flowId', 'orderIndex', 'deleted_at'])
+@Index('idx_hiring_stages_parent_order_deleted', ['parentStageId', 'displayOrder', 'deleted_at'])
 @Index('uq_hiring_stages_company_code', ['companyId', 'stageCode'], {
   unique: true,
 })

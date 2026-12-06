@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
@@ -38,8 +31,7 @@ export class EmployeeSalaryComponentOverrideEntity extends SharedEntity {
   @Column({ type: 'date' }) effective_from: string;
   @Column({ type: 'date', nullable: true }) effective_to?: string | null;
   @Column({ type: 'varchar', length: 30, default: 'ACTIVE' }) status: string;
-  @Column({ type: 'varchar', length: 1000, nullable: true }) note?:
-    string | null;
+  @Column({ type: 'varchar', length: 1000, nullable: true }) note?: string | null;
   @Column({ type: 'uuid', nullable: true }) created_by?: string | null;
   @Column({ type: 'uuid', nullable: true }) updated_by?: string | null;
 

@@ -2,14 +2,7 @@
 
 // src/database/entities/paygrade.entity.ts
 
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { DepartmentEntity } from './department.entity';
 import { CompanyEntity } from './company.entity';

@@ -1,13 +1,6 @@
 // src/database/entities/pip-template.entity.ts
 
-import {
-  BeforeInsert,
-  Column,
-  Entity,
-  Index,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { BeforeInsert, Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { PipEntity } from './pip.entity';
 import { generatePrefixedCode } from 'src/common/utility';

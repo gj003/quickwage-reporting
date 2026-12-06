@@ -38,12 +38,9 @@ export class PayrollPaymentBatchEntity extends SharedEntity {
   @Column({ type: 'varchar', length: 30, default: 'BANK_TRANSFER' })
   payment_mode: string;
 
-  @Column({ type: 'varchar', length: 60, nullable: true }) account_number?:
-    string | null;
-  @Column({ type: 'varchar', length: 150, nullable: true }) bank_name?:
-    string | null;
-  @Column({ type: 'varchar', length: 30, nullable: true }) ifsc_code?:
-    string | null;
+  @Column({ type: 'varchar', length: 60, nullable: true }) account_number?: string | null;
+  @Column({ type: 'varchar', length: 150, nullable: true }) bank_name?: string | null;
+  @Column({ type: 'varchar', length: 30, nullable: true }) ifsc_code?: string | null;
 
   @Column({ type: 'numeric', default: 0 }) total_amount: number;
   @Column({ type: 'int', default: 0 }) total_employees: number;

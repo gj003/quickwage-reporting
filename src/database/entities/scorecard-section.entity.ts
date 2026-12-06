@@ -15,15 +15,8 @@ import { ScorecardQuestionEntity } from './scorecard-question.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
 @Index('idx_scorecard_sections_company_deleted', ['companyId', 'deleted_at'])
-@Index('idx_scorecard_sections_company_active_deleted', [
-  'companyId',
-  'isActive',
-  'deleted_at',
-])
-@Index('idx_scorecard_sections_company_section_code', [
-  'companyId',
-  'sectionCode',
-])
+@Index('idx_scorecard_sections_company_active_deleted', ['companyId', 'isActive', 'deleted_at'])
+@Index('idx_scorecard_sections_company_section_code', ['companyId', 'sectionCode'])
 @Index('idx_scorecard_sections_scorecard_order_deleted', [
   'scorecardId',
   'displayOrder',

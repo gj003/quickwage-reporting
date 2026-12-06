@@ -19,15 +19,8 @@ import { CandidateScorecardResponseEntity } from './candidate-scorecard-response
 export type ScorecardQuestionType = 'rating' | 'text' | 'boolean';
 
 @Index('idx_scorecard_questions_company_deleted', ['companyId', 'deleted_at'])
-@Index('idx_scorecard_questions_company_active_deleted', [
-  'companyId',
-  'isActive',
-  'deleted_at',
-])
-@Index('idx_scorecard_questions_company_question_code', [
-  'companyId',
-  'questionCode',
-])
+@Index('idx_scorecard_questions_company_active_deleted', ['companyId', 'isActive', 'deleted_at'])
+@Index('idx_scorecard_questions_company_question_code', ['companyId', 'questionCode'])
 @Index('idx_scorecard_questions_section_order_deleted', [
   'scorecardSectionId',
   'displayOrder',
@@ -123,13 +116,9 @@ export class ScorecardQuestionEntity extends BaseEntityColumns {
   })
   ratingOptions: ScorecardRatingOptionEntity[];
 
-  @OneToMany(
-    () => CandidateScorecardResponseEntity,
-    (response) => response.question,
-    {
-      cascade: false,
-    },
-  )
+  @OneToMany(() => CandidateScorecardResponseEntity, (response) => response.question, {
+    cascade: false,
+  })
   responses: CandidateScorecardResponseEntity[];
 
   @BeforeInsert()

@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntityColumns } from './base-entity-columns.entity';
 import { RecruitmentWorkflowEntity } from './recruitment-workflow.entity';
 
@@ -19,11 +13,9 @@ export class RecruitmentWorkflowConditionEntity extends BaseEntityColumns {
   @Column({ name: 'recruitment_workflow_id', type: 'uuid' })
   recruitment_workflow_id: string;
 
-  @ManyToOne(
-    () => RecruitmentWorkflowEntity,
-    (workflow) => workflow.conditions,
-    { onDelete: 'CASCADE' },
-  )
+  @ManyToOne(() => RecruitmentWorkflowEntity, (workflow) => workflow.conditions, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'recruitment_workflow_id' })
   workflow: RecruitmentWorkflowEntity;
 

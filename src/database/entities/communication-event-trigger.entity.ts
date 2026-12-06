@@ -51,7 +51,6 @@ export class CommunicationEventTriggerEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.event_trigger_code)
-      this.event_trigger_code = generatePrefixedCode('EVENT_TRIGGER');
+    if (!this.event_trigger_code) this.event_trigger_code = generatePrefixedCode('EVENT_TRIGGER');
   }
 }

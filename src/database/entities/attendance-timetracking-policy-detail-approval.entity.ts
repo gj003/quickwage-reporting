@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  OneToMany,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { AttendanceTimeTrackingPolicyDetailEntity } from './attendance-timetracking-policy-detail.entity';
 import { AttendanceTimeTrackingPolicyDetailDaysType } from 'src/common/enum';
@@ -31,13 +24,9 @@ export class AttendanceTimeTrackingPolicyDetailApprovalEntity extends SharedEnti
   @Column({ type: 'boolean', default: false })
   send_approval_email: boolean;
 
-  @OneToOne(
-    () => AttendanceTimeTrackingPolicyDetailEntity,
-    (policy) => policy.approval,
-    {
-      onDelete: 'CASCADE',
-    },
-  )
+  @OneToOne(() => AttendanceTimeTrackingPolicyDetailEntity, (policy) => policy.approval, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'attendance_timetracking_policicy_detail_id' })
   policyDetail: AttendanceTimeTrackingPolicyDetailEntity;
 

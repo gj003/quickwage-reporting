@@ -160,10 +160,7 @@ export class HelpdeskTicketEntity extends BaseEntityColumns {
   @OneToMany(() => HelpdeskTicketCommentEntity, (comment) => comment.ticket)
   comments?: HelpdeskTicketCommentEntity[];
 
-  @OneToMany(
-    () => HelpdeskTicketAttachmentEntity,
-    (attachment) => attachment.ticket,
-  )
+  @OneToMany(() => HelpdeskTicketAttachmentEntity, (attachment) => attachment.ticket)
   attachments?: HelpdeskTicketAttachmentEntity[];
 
   @BeforeInsert()

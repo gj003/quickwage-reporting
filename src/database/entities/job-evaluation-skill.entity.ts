@@ -19,10 +19,7 @@ import { generatePrefixedCode } from 'src/common/utility';
  * configuration list plus the hiring-rule toggles on JobListingEntity;
  * actual per-candidate scorecard capture is a separate, larger feature not
  * evidenced here (see gap analysis). */
-@Index('idx_job_evaluation_skills_job_deleted', [
-  'job_listing_id',
-  'deleted_at',
-])
+@Index('idx_job_evaluation_skills_job_deleted', ['job_listing_id', 'deleted_at'])
 @Entity({ name: 'job_evaluation_skills' })
 export class JobEvaluationSkillEntity extends SharedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'job_evaluation_skill_id' })

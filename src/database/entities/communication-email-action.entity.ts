@@ -51,7 +51,6 @@ export class CommunicationEmailActionEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCode() {
-    if (!this.email_action_code)
-      this.email_action_code = generatePrefixedCode('EMAIL_ACTION');
+    if (!this.email_action_code) this.email_action_code = generatePrefixedCode('EMAIL_ACTION');
   }
 }

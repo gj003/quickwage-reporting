@@ -1,16 +1,7 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { LeavePlanLeaveTypeEntity } from './leave-plan-leave-types.entity';
-import {
-  LeavePlanCalendarType,
-  WeeklyOffLeaveAdjoiningRule,
-} from 'src/common/enum';
+import { LeavePlanCalendarType, WeeklyOffLeaveAdjoiningRule } from 'src/common/enum';
 
 @Entity('leave_plan_leave_type_compoff_leave_application_rules')
 export class LeavePlanLeaveTypeCompOffLeaveApplicationRuleEntity extends SharedEntity {
@@ -112,11 +103,9 @@ export class LeavePlanLeaveTypeCompOffLeaveApplicationRuleEntity extends SharedE
 
   // ================= RELATIONS =================
 
-  @OneToOne(
-    () => LeavePlanLeaveTypeEntity,
-    (lt) => lt.compOffLeaveApplicationRule,
-    { onDelete: 'CASCADE' },
-  )
+  @OneToOne(() => LeavePlanLeaveTypeEntity, (lt) => lt.compOffLeaveApplicationRule, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'leave_plan_leave_type_id' })
   leavePlanLeaveType: LeavePlanLeaveTypeEntity;
 }

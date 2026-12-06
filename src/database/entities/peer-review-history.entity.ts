@@ -1,13 +1,6 @@
 // src/database/entities/peer-review-history.entity.ts
 
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { PeerReviewNominationEntity } from './peer-review-nomination.entity';
 import { PeerReviewHistoryAction } from 'src/common/enum';

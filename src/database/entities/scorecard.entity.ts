@@ -18,23 +18,11 @@ import { ScorecardRatingSettingEntity } from './scorecard-rating-setting.entity'
 import { CandidateScorecardSubmissionEntity } from './candidate-scorecard-submission.entity';
 
 @Index('idx_scorecards_company_deleted', ['companyId', 'deleted_at'])
-@Index('idx_scorecards_company_active_deleted', [
-  'companyId',
-  'isActive',
-  'deleted_at',
-])
-@Index(
-  'idx_scorecards_company_scorecard_code',
-  ['companyId', 'scorecardCode'],
-  {
-    unique: true,
-  },
-)
-@Index('idx_scorecards_company_created_by_deleted', [
-  'companyId',
-  'createdBy',
-  'deleted_at',
-])
+@Index('idx_scorecards_company_active_deleted', ['companyId', 'isActive', 'deleted_at'])
+@Index('idx_scorecards_company_scorecard_code', ['companyId', 'scorecardCode'], {
+  unique: true,
+})
+@Index('idx_scorecards_company_created_by_deleted', ['companyId', 'createdBy', 'deleted_at'])
 @Entity({ name: 'scorecards' })
 export class ScorecardEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('increment', { name: 'scorecard_id' })
@@ -102,13 +90,9 @@ export class ScorecardEntity extends BaseEntityColumns {
   })
   questions: ScorecardQuestionEntity[];
 
-  @OneToMany(
-    () => ScorecardRatingSettingEntity,
-    (setting) => setting.scorecard,
-    {
-      cascade: false,
-    },
-  )
+  @OneToMany(() => ScorecardRatingSettingEntity, (setting) => setting.scorecard, {
+    cascade: false,
+  })
   ratingSettings: ScorecardRatingSettingEntity[];
 
   @OneToMany(() => InterviewScoreEntity, (score) => score.scorecard, {
@@ -116,11 +100,9 @@ export class ScorecardEntity extends BaseEntityColumns {
   })
   scores: InterviewScoreEntity[];
 
-  @OneToMany(
-    () => CandidateScorecardSubmissionEntity,
-    (submission) => submission.scorecard,
-    { cascade: false },
-  )
+  @OneToMany(() => CandidateScorecardSubmissionEntity, (submission) => submission.scorecard, {
+    cascade: false,
+  })
   submissions: CandidateScorecardSubmissionEntity[];
 
   @BeforeInsert()

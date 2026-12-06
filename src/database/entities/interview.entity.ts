@@ -19,16 +19,11 @@ import { UserEntity } from './user.entity';
 import { InterviewScoreEntity } from './interview-score.entity';
 import { InterviewInvitationSnapshotDTO } from 'src/common/classes';
 
-export type InterviewStatus =
-  'scheduled' | 'live' | 'completed' | 'cancelled' | 'no_show';
+export type InterviewStatus = 'scheduled' | 'live' | 'completed' | 'cancelled' | 'no_show';
 
 export type InterviewLocationType = 'room' | 'meet' | 'teams' | 'zoom';
 
-@Index('idx_interviews_company_calendar', [
-  'companyId',
-  'calendarSyncStatus',
-  'deleted_at',
-])
+@Index('idx_interviews_company_calendar', ['companyId', 'calendarSyncStatus', 'deleted_at'])
 @Entity({ name: 'interviews' })
 export class InterviewEntity extends BaseEntityColumns {
   @Column({ name: 'calendar_invite_url', type: 'text', nullable: true })
@@ -135,8 +130,7 @@ export class InterviewEntity extends BaseEntityColumns {
   })
   scores: InterviewScoreEntity[];
 
-  @Column({ name: 'company_id', type: 'uuid', nullable: true }) companyId:
-    string | null;
+  @Column({ name: 'company_id', type: 'uuid', nullable: true }) companyId: string | null;
   @ManyToOne(() => CompanyEntity, { nullable: true, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'company_id', referencedColumnName: 'id' })
   company: CompanyEntity;

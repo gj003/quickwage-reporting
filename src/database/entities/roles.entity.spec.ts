@@ -5,8 +5,7 @@ describe('RoleEntity', () => {
   it('keeps role uniqueness scoped to its name, code, and company', () => {
     const metadata = getMetadataArgsStorage();
     const roleCodeColumn = metadata.columns.find(
-      ({ target, propertyName }) =>
-        target === RoleEntity && propertyName === 'role_code',
+      ({ target, propertyName }) => target === RoleEntity && propertyName === 'role_code',
     );
     const roleUnique = metadata.uniques.find(
       ({ target, columns }) =>

@@ -17,10 +17,7 @@ import { UserEntity } from './user.entity';
 import { CandidateScorecardResponseEntity } from './candidate-scorecard-response.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 
-@Index('idx_candidate_scorecard_submissions_company_deleted', [
-  'companyId',
-  'deleted_at',
-])
+@Index('idx_candidate_scorecard_submissions_company_deleted', ['companyId', 'deleted_at'])
 @Index('idx_candidate_scorecard_submissions_company_active_deleted', [
   'companyId',
   'isActive',
@@ -30,10 +27,7 @@ import { generatePrefixedCode } from 'src/common/utility';
   'companyId',
   'candidateScorecardSubmissionCode',
 ])
-@Index('idx_candidate_scorecard_submissions_scorecard_deleted', [
-  'scorecardId',
-  'deleted_at',
-])
+@Index('idx_candidate_scorecard_submissions_scorecard_deleted', ['scorecardId', 'deleted_at'])
 @Entity({ name: 'candidate_scorecard_submissions' })
 export class CandidateScorecardSubmissionEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('uuid', { name: 'candidate_scorecard_submission_id' })
@@ -119,20 +113,15 @@ export class CandidateScorecardSubmissionEntity extends BaseEntityColumns {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @OneToMany(
-    () => CandidateScorecardResponseEntity,
-    (response) => response.submission,
-    {
-      cascade: false,
-    },
-  )
+  @OneToMany(() => CandidateScorecardResponseEntity, (response) => response.submission, {
+    cascade: false,
+  })
   responses: CandidateScorecardResponseEntity[];
 
   @BeforeInsert()
   assignCode(): void {
     if (!this.candidateScorecardSubmissionCode) {
-      this.candidateScorecardSubmissionCode =
-        generatePrefixedCode('CAND_SCORECARD_SUB');
+      this.candidateScorecardSubmissionCode = generatePrefixedCode('CAND_SCORECARD_SUB');
     }
   }
 }

@@ -36,8 +36,7 @@ export class PenalizationPolicyEntity extends SharedEntity {
   leave_deduction_order: string[];
 
   @ApiProperty({
-    description:
-      'If employee is under notice period, consider all penalties as loss of pay',
+    description: 'If employee is under notice period, consider all penalties as loss of pay',
   })
   @Column({ type: 'boolean', default: true })
   consider_notice_period_as_lop: boolean;

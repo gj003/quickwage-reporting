@@ -1,11 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { SharedEntity } from './shared.entity';
 import { OrgDocumentFolderEntity } from './org-document-folder.entity';
 import { OrgDocumentAccessLogEntity } from './org-document-access-log.entity';

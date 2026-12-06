@@ -2,10 +2,7 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from 'src/database/entities/shared.entity';
 
 @Entity('attendance_policy_ip_restriction')
-@Index('idx_attendance_policy_ip_org_policy', [
-  'org_id',
-  'attendance_policy_id',
-])
+@Index('idx_attendance_policy_ip_org_policy', ['org_id', 'attendance_policy_id'])
 @Index('uq_attendance_policy_ip_org_code', ['org_id', 'ip_restriction_code'], {
   unique: true,
 })
