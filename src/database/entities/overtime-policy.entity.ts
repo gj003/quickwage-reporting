@@ -1,6 +1,10 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { SharedEntity } from 'src/database/entities/shared.entity';
-import { OvertimeApprovalFlowType, OvertimeAttendanceHoursType, OvertimeConsideredOnType } from 'src/common/enum';
+import {
+  OvertimeApprovalFlowType,
+  OvertimeAttendanceHoursType,
+  OvertimeConsideredOnType,
+} from 'src/common/enum';
 
 @Entity('overtime_policies')
 @Index('idx_overtime_policy_company', ['company_id'])

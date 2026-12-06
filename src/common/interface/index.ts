@@ -1,4 +1,13 @@
-import { EmployeePayrollCalculation, SettlementAllocation, SettlementAudit, SettlementDeductionRecovery, SettlementLine, SettlementRecoveryRecord, SettlementRemovedEntry, SettlementSectionState } from '../classes';
+import {
+  EmployeePayrollCalculation,
+  SettlementAllocation,
+  SettlementAudit,
+  SettlementDeductionRecovery,
+  SettlementLine,
+  SettlementRecoveryRecord,
+  SettlementRemovedEntry,
+  SettlementSectionState,
+} from '../classes';
 import { ReviewerAssociationType } from '../enum';
 
 export interface ShifTime {

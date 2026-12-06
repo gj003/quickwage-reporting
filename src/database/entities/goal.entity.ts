@@ -140,12 +140,14 @@ export class GoalEntity extends SharedEntity {
 
   @BeforeInsert()
   assignCodes(): void {
-    if (!this.code) {
-      this.code = generatePrefixedCode('GOAL');
+    // goal_code is the canonical human-readable code; `code` is kept equal to
+    // it so the two columns can never disagree for a newly inserted goal.
+    if (!this.goalCode) {
+      this.goalCode = this.code || generatePrefixedCode('GOAL');
     }
 
-    if (!this.goalCode) {
-      this.goalCode = generatePrefixedCode('GOAL');
+    if (!this.code) {
+      this.code = this.goalCode;
     }
   }
 }
