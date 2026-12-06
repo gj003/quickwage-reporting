@@ -28,10 +28,10 @@ async function* fakeRows(n: number, signal?: AbortSignal): AsyncGenerator<Record
 }
 
 const sampleData = [
-  { id: 1, name: 'Alice',   department: 'Engineering', salary: 95000, joined: '2023-04-12' },
-  { id: 2, name: 'Bob',     department: 'Design',      salary: 72000, joined: '2022-08-01' },
-  { id: 3, name: 'Charlie', department: 'Sales',       salary: 68000, joined: '2024-01-15' },
-  { id: 4, name: 'Diana',   department: 'Engineering', salary: 110000, joined: '2021-11-30' },
+  { id: 1, name: 'Alice', department: 'Engineering', salary: 95000, joined: '2023-04-12' },
+  { id: 2, name: 'Bob', department: 'Design', salary: 72000, joined: '2022-08-01' },
+  { id: 3, name: 'Charlie', department: 'Sales', salary: 68000, joined: '2024-01-15' },
+  { id: 4, name: 'Diana', department: 'Engineering', salary: 110000, joined: '2021-11-30' },
 ];
 
 @ApiTags('reports')
@@ -45,11 +45,24 @@ export class ReportsController {
     description:
       'Generates a small hard-coded employee report in the requested format (pdf or xlsx) and returns it as a file download. Useful for quickly validating that the report pipeline is working end-to-end.',
   })
-  @ApiQuery({ name: 'format', enum: ['pdf', 'xlsx'], required: true, description: 'Output file format.' })
-  @ApiQuery({ name: 'title', required: false, description: 'Title printed on the report (defaults to "Employee Report").' })
-  @ApiProduces('application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  @ApiQuery({
+    name: 'format',
+    enum: ['pdf', 'xlsx'],
+    required: true,
+    description: 'Output file format.',
+  })
+  @ApiQuery({
+    name: 'title',
+    required: false,
+    description: 'Title printed on the report (defaults to "Employee Report").',
+  })
+  @ApiProduces(
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
   @ApiOkResponse({
-    description: 'Binary file stream of the generated report. `Content-Disposition` is set to `attachment`.',
+    description:
+      'Binary file stream of the generated report. `Content-Disposition` is set to `attachment`.',
     content: {
       'application/pdf': { schema: { type: 'string', format: 'binary' } },
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
@@ -76,7 +89,12 @@ export class ReportsController {
     description:
       'Accepts an arbitrary array of row objects in the request body and returns the generated file. Column headers are inferred from the keys of the first row. The response is a binary download, not JSON.',
   })
-  @ApiQuery({ name: 'format', enum: ['pdf', 'xlsx'], required: true, description: 'Output file format.' })
+  @ApiQuery({
+    name: 'format',
+    enum: ['pdf', 'xlsx'],
+    required: true,
+    description: 'Output file format.',
+  })
   @ApiBody({
     description:
       'Report payload. `rows` is required and must be a non-empty array of flat objects; every row should share the same keys.',
@@ -84,7 +102,11 @@ export class ReportsController {
       type: 'object',
       required: ['rows'],
       properties: {
-        title: { type: 'string', description: 'Shown on the PDF header / used as the xlsx sheet name.', example: 'Q4 Payroll' },
+        title: {
+          type: 'string',
+          description: 'Shown on the PDF header / used as the xlsx sheet name.',
+          example: 'Q4 Payroll',
+        },
         rows: {
           type: 'array',
           description: 'Row objects. Keys of the first row become column headers.',
@@ -97,7 +119,10 @@ export class ReportsController {
       },
     },
   })
-  @ApiProduces('application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  @ApiProduces(
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
   @ApiOkResponse({
     description: 'Binary file stream of the generated report.',
     content: {
@@ -123,14 +148,22 @@ export class ReportsController {
     description:
       'Generates up to 1,000,000 fake rows and streams them directly to the response with constant memory. xlsx output automatically splits across sheets at Excel row limits; pdf output paginates. Cancels generation if the client disconnects.',
   })
-  @ApiQuery({ name: 'format', enum: ['pdf', 'xlsx'], required: true, description: 'Output file format.' })
+  @ApiQuery({
+    name: 'format',
+    enum: ['pdf', 'xlsx'],
+    required: true,
+    description: 'Output file format.',
+  })
   @ApiQuery({
     name: 'count',
     required: false,
     schema: { type: 'integer', minimum: 1, maximum: 1_000_000, default: 10_000 },
     description: 'Number of fake rows to generate. Clamped to [1, 1,000,000].',
   })
-  @ApiProduces('application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  @ApiProduces(
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
   @ApiOkResponse({
     description: 'Streamed binary file. Served with `Content-Disposition: attachment`.',
     content: {

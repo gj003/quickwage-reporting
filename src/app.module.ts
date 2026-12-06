@@ -5,6 +5,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { databaseConfig } from './config/database.config.js';
 import { ReportsModule } from './reports/reports.module.js';
+import { DatabaseModule } from './database/database.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ReportsModule } from './reports/reports.module.js';
       useFactory: databaseConfig,
     }),
     ReportsModule,
+    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
