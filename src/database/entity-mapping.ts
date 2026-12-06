@@ -3,13 +3,13 @@
 import { EntitySchema } from 'typeorm';
 import * as fs from 'fs';
 import * as path from 'path';
-import { EntityClassOrSchema } from '@nestjs/typeorm/dist/interfaces/entity-class-or-schema.type';
+import { EntityClassOrSchema } from 'node_modules/@nestjs/typeorm/dist/interfaces/entity-class-or-schema.type.js';
 
 const entitiesDir = path.join(__dirname, 'entities');
 
 // helper: recursively collect all files inside a folder
 function getEntityFiles(dir: string): string[] {
-  return fs.readdirSync(dir).flatMap((file) => {
+  return fs.readdirSync(dir).flatMap((file) => { 
     const fullPath = path.join(dir, file);
     const stat = fs.statSync(fullPath);
 
