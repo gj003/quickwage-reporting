@@ -4,6 +4,12 @@ import type { Writable } from 'node:stream';
 
 type Row = Record<string, unknown>;
 
+function cellText(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value as string | number | bigint | boolean | symbol);
+}
+
 @Injectable()
 export class PdfService {
   async buildTable(title: string, rows: Row[]): Promise<Buffer> {
@@ -57,13 +63,7 @@ export class PdfService {
         columns.forEach((col, i) => {
           const x = doc.page.margins.left + i * colWidth;
           doc.rect(x, y, colWidth, rowHeight).stroke('#ddd');
-          const value = row[col];
-          const text =
-            value === null || value === undefined
-              ? ''
-              : typeof value === 'object'
-                ? JSON.stringify(value)
-                : String(value);
+          const text = cellText(row[col]);
           doc.fillColor('#000').text(text, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
         });
         y += rowHeight;
@@ -146,13 +146,7 @@ export class PdfService {
       columns.forEach((col, i) => {
         const x = doc.page.margins.left + i * colWidth;
         doc.rect(x, y, colWidth, rowHeight).stroke('#ddd');
-        const value = row[col];
-        const text =
-          value === null || value === undefined
-            ? ''
-            : typeof value === 'object'
-              ? JSON.stringify(value)
-              : String(value);
+        const text = cellText(row[col]);
         doc.fillColor('#000').text(text, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
       });
       y += rowHeight;
