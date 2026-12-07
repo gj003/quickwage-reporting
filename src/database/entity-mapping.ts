@@ -3,7 +3,7 @@
 import { EntitySchema } from 'typeorm';
 import * as fs from 'fs';
 import * as path from 'path';
-import { EntityClassOrSchema } from 'node_modules/@nestjs/typeorm/dist/interfaces/entity-class-or-schema.type.js';
+type EntityClassOrSchema = Function | EntitySchema;
 
 const entitiesDir = path.join(__dirname, 'entities');
 
@@ -29,7 +29,7 @@ const entityFiles = getEntityFiles(entitiesDir);
 
 // dynamically import all entities
 export const allEntities: EntityClassOrSchema[] = entityFiles.flatMap((file) => {
-  const moduleExports = require(file);
+  const moduleExports = require(file) as Record<string, EntityClassOrSchema>;
   return Object.values(moduleExports);
 });
 
