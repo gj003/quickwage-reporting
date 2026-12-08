@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-export function setupSwagger(app: INestApplication, path = '/'): void {
+export function setupSwagger(app: INestApplication, path = '/swagger'): void {
   const config = new DocumentBuilder()
     .setTitle(process.env.SWAGGER_TITLE ?? 'Report and Analysis')
     .setDescription(process.env.SWAGGER_DESCRIPTION ?? 'API for reports and analytics')

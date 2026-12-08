@@ -10,7 +10,7 @@ services:
     volumes:
       - .:/home/code
     ports:
-      - "3001:3000"
+      - "3000:3000"
       - "9229:9229"
     env_file:
       - .env
@@ -23,7 +23,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: "yarn start:dev"
+    command: "yarn start:dev --trace-deprecation"
 
   postgres:
     image: postgres:17-alpine
@@ -48,8 +48,9 @@ services:
     container_name: report_and_analysis_adminer
     restart: unless-stopped
     ports:
-      - "${ADMINER_PORT:-8080}:8080"
+      - "${ADMINER_PORT:-8081}:8080"
     environment:
       ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: nette
     depends_on:
       - postgres
