@@ -4,7 +4,7 @@ import { EntitySchema } from 'typeorm';
 
 type EntityClassOrSchema = Function | EntitySchema;
 import * as fs from 'fs';
-import * as path from 'path'; 
+import * as path from 'path';
 
 const entitiesDir = path.join(__dirname, 'entities');
 
