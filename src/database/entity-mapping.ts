@@ -30,7 +30,7 @@ const entityFiles = getEntityFiles(entitiesDir);
 
 // dynamically import all entities
 export const allEntities: EntityClassOrSchema[] = entityFiles.flatMap((file) => {
-  const moduleExports = require(file);
+  const moduleExports = require(file) as Record<string, EntityClassOrSchema>;
   return Object.values(moduleExports);
 });
 

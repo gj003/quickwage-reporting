@@ -3,8 +3,6 @@ import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
 const bool = (v: string | undefined, fallback: boolean) =>
   v === undefined ? fallback : v === 'true' || v === '1';
 
-console.info('process.env.DB_TYPE', process.env.DB_TYPE);
-
 export const databaseConfig = (): TypeOrmModuleOptions => ({
   type: 'postgres',
   host: process.env.DB_HOST ?? 'localhost',

@@ -14,6 +14,7 @@ async function bootstrap() {
   app.enableCors();
 
   setupSwagger(app);
+  setupSwagger(app, '/swagger');
 
   await app.listen(process.env.PORT ?? 3000);
 }
