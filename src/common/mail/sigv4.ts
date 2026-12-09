@@ -1,7 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
 
-const sha256 = (data: string | Buffer) =>
-  createHash('sha256').update(data).digest('hex');
+const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
 
 const hmac = (key: Buffer | string, data: string) =>
   createHmac('sha256', key).update(data).digest();
@@ -24,9 +23,7 @@ export function signRequest(i: SigV4Input): {
 } {
   const u = new URL(i.url);
   const now = new Date();
-  const amzDate = now
-    .toISOString()
-    .replace(/[:-]|\.\d{3}/g, '');
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
 
   const payloadHash = sha256(i.body);
@@ -43,9 +40,8 @@ export function signRequest(i: SigV4Input): {
     .map((k) => k.toLowerCase())
     .sort();
   const canonicalHeaders =
-    sortedKeys
-      .map((k) => `${k}:${headers[k].toString().trim().replace(/\s+/g, ' ')}`)
-      .join('\n') + '\n';
+    sortedKeys.map((k) => `${k}:${headers[k].toString().trim().replace(/\s+/g, ' ')}`).join('\n') +
+    '\n';
   const signedHeaders = sortedKeys.join(';');
 
   const canonicalRequest = [
@@ -69,9 +65,7 @@ export function signRequest(i: SigV4Input): {
   const kRegion = hmac(kDate, i.region);
   const kService = hmac(kRegion, i.service);
   const kSigning = hmac(kService, 'aws4_request');
-  const signature = createHmac('sha256', kSigning)
-    .update(stringToSign)
-    .digest('hex');
+  const signature = createHmac('sha256', kSigning).update(stringToSign).digest('hex');
 
   const authorization = `AWS4-HMAC-SHA256 Credential=${i.accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
 

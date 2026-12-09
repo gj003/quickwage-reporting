@@ -55,10 +55,7 @@ export async function buildMime(input: BuildMimeInput): Promise<Buffer> {
   const mixed = boundary('mix');
   const hasAttachments = !!input.attachments?.length;
 
-  const headers: string[] = [
-    `From: ${input.from}`,
-    `To: ${input.to.join(', ')}`,
-  ];
+  const headers: string[] = [`From: ${input.from}`, `To: ${input.to.join(', ')}`];
   if (input.cc?.length) headers.push(`Cc: ${input.cc.join(', ')}`);
   if (input.replyTo) {
     const rt = Array.isArray(input.replyTo) ? input.replyTo.join(', ') : input.replyTo;

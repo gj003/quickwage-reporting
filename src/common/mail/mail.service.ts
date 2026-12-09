@@ -9,21 +9,17 @@ export const MAIL_MODULE_OPTIONS = 'MAIL_MODULE_OPTIONS';
 
 interface SesSendResponse {
   MessageId: string;
-} 
+}
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
 
-  constructor(
-    @Inject(MAIL_MODULE_OPTIONS) private readonly options: MailModuleOptions,
-  ) {}
+  constructor(@Inject(MAIL_MODULE_OPTIONS) private readonly options: MailModuleOptions) {}
 
   async sendMail(opts: SendMailOptions): Promise<{ messageId: string }> {
-    const accessKeyId =
-      this.options.accessKeyId ?? process.env.AWS_ACCESS_KEY_ID;
-    const secretAccessKey =
-      this.options.secretAccessKey ?? process.env.AWS_SECRET_ACCESS_KEY;
+    const accessKeyId = this.options.accessKeyId ?? process.env.AWS_ACCESS_KEY_ID;
+    const secretAccessKey = this.options.secretAccessKey ?? process.env.AWS_SECRET_ACCESS_KEY;
     if (!accessKeyId || !secretAccessKey) {
       throw new Error('AWS SES credentials are not configured');
     }
@@ -52,9 +48,7 @@ export class MailService {
         CcAddresses: cc,
         BccAddresses: bcc,
       },
-      ReplyToAddresses: opts.replyTo
-        ? this.toArray(opts.replyTo)
-        : undefined,
+      ReplyToAddresses: opts.replyTo ? this.toArray(opts.replyTo) : undefined,
       Content: { Raw: { Data: mime.toString('base64') } },
     });
 
@@ -73,8 +67,7 @@ export class MailService {
 
     const res = await fetch(url, { method: 'POST', headers, body });
     const payload = (await res.json().catch(() => ({}))) as
-      | SesSendResponse
-      | { message?: string; Message?: string };
+      SesSendResponse | { message?: string; Message?: string };
 
     if (!res.ok) {
       const msg =
@@ -93,9 +86,7 @@ export class MailService {
     return Array.isArray(v) ? v : [v];
   }
 
-  private async resolveBody(
-    opts: SendMailOptions,
-  ): Promise<{ html?: string; text?: string }> {
+  private async resolveBody(opts: SendMailOptions): Promise<{ html?: string; text?: string }> {
     if (!opts.template) return { html: opts.html, text: opts.text };
     const dir = this.options.templatesDir ?? join(process.cwd(), 'templates');
     const path = join(dir, `${opts.template.name}.html`);
@@ -109,9 +100,7 @@ export class MailService {
         .split('.')
         .reduce<unknown>(
           (acc, k) =>
-            acc && typeof acc === 'object'
-              ? (acc as Record<string, unknown>)[k]
-              : undefined,
+            acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[k] : undefined,
           ctx,
         );
       return value == null ? '' : String(value);

@@ -8,18 +8,13 @@ export class MailModule {
   static forRoot(options: MailModuleOptions): DynamicModule {
     return {
       module: MailModule,
-      providers: [
-        { provide: MAIL_MODULE_OPTIONS, useValue: options },
-        MailService,
-      ],
+      providers: [{ provide: MAIL_MODULE_OPTIONS, useValue: options }, MailService],
       exports: [MailService],
     };
   }
 
   static forRootAsync(opts: {
-    useFactory: (
-      ...args: unknown[]
-    ) => Promise<MailModuleOptions> | MailModuleOptions;
+    useFactory: (...args: unknown[]) => Promise<MailModuleOptions> | MailModuleOptions;
     inject?: unknown[];
   }): DynamicModule {
     return {
