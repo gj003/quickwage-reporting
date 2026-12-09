@@ -21,7 +21,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Verify reporting build files
-        run: ls -l package.json package-lock.json Dockerfile.production
+        shell: bash
+        run: |
+          ls -l package.json Dockerfile.production
+          if ls yarn.lock package-lock.json pnpm-lock.yaml 2>/dev/null | grep -q .; then
+            ls -l yarn.lock package-lock.json pnpm-lock.yaml 2>/dev/null || true
+          else
+            echo "::error::No lockfile found (expected yarn.lock, package-lock.json, or pnpm-lock.yaml)."
+            exit 1
+          fi
       - name: Get package version
         id: get_version
         shell: bash
