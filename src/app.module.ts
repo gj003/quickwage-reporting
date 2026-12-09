@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LoggerModule } from 'nestjs-pino';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
-import { databaseConfig } from './config/database.config.js';
-import { ReportsModule } from './reports/reports.module.js';
-import { DatabaseModule } from './database/database.module.js';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { databaseConfig } from './config/database.config';
+import { mailConfig } from './config/mail.config';
+import { MailModule } from './common/mail/mail.module';
+import { PdfModule } from './common/pdf/pdf.module';
+import { XlsxModule } from './common/xlsx/xlsx.module';
+import { ReportsModule } from './reports/reports.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
@@ -20,6 +24,9 @@ import { DatabaseModule } from './database/database.module.js';
     TypeOrmModule.forRootAsync({
       useFactory: databaseConfig,
     }),
+    MailModule.forRoot(mailConfig()),
+    PdfModule,
+    XlsxModule,
     ReportsModule,
     DatabaseModule,
   ],

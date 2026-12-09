@@ -1,9 +1,10 @@
 // hrms-nestjs/src/database/entity-mapping.ts
 
 import { EntitySchema } from 'typeorm';
+
+type EntityClassOrSchema = Function | EntitySchema;
 import * as fs from 'fs';
 import * as path from 'path';
-type EntityClassOrSchema = Function | EntitySchema;
 
 const entitiesDir = path.join(__dirname, 'entities');
 

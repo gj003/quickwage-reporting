@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { nanoid } from 'nanoid';
 import type { Writable } from 'node:stream';
-import { XlsxService } from './xlsx.service.js';
-import { PdfService } from './pdf.service.js';
+import { XlsxService } from '../common/xlsx/xlsx.service';
+import { PdfService } from '../common/pdf/pdf.service';
 import { REPORT_MIME, type ReportOptions, type ReportResult } from './report.types.js';
 
 type Row = Record<string, unknown>;
