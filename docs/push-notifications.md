@@ -21,16 +21,7 @@ Mount the Firebase service-account JSON at that path, or use Google Application 
 
 The existing reporting schema must include its user and inbox entities. `reporting_push_devices` is the new device entity. Production should use `DB_SYNCHRONIZE=false`. No migration file was hand-written or production migration executed.
 
-Generate a single migration against your intended reporting schema after all pending entity changes are ready:
-
-```sh
-npm run notification:migration:generate
-# Review the generated SQL, commit it, rebuild, then apply at deployment:
-npm run build
-npm run notification:migration:run
-```
-
-This datasource manages only notification entities, uses reporting's DB_* configuration and has a separate migration history table. It creates the inbox too if absent. If you already have a complete reporting migration workflow, include these entities in that workflow instead of running two owners for the same schema.
+After building, run `npm run migration:prodrun` to apply additive changes from the single initial schema configuration. `npm run start:prod` runs it automatically before the API starts. No new migration files are generated. See the deployment policy below.
 
 ## Authenticated APIs
 
@@ -60,3 +51,9 @@ Existing `GET /reports/sample`, `POST /reports/generate` and `GET /reports/strea
 Delivery status is `disabled`, `no_devices`, `sent`, `partial`, or `failed`. Inbox records remain available when push is disabled or fails. Invalid device tokens are pruned; transient failures are retained. Delivery is single-attempt and not exactly-once. Failed report generation and cancelled streams do not notify. The generic completion notification opens `/admin/reports`; buffers are not stored by this utility, and no sensitive report contents or download URLs go into push messages.
 
 Tests use mocked Firebase and isolated PostgreSQL schemas. Actual Firebase delivery requires deployment credentials and a registered browser.
+
+## Deployment schema policy
+
+Only the initial schema definition is used. `npm run build` compiles entities; it does not connect to a database. `npm run migration:prodrun` discovers every built entity through `dist/config/initial-schema.js` and adds missing tables/columns in a locked transaction. `npm run start:prod` runs that step before starting the API. Custom pipelines that launch `node dist/main.js` directly must run `npm run migration:prodrun` first.
+
+`migration:generate` only rebuilds the compiled schema. No new timestamped migration file is generated. Runtime TypeORM synchronization is disabled. The deployment step never drops/renames columns, changes existing types/defaults, or deletes old data. A new non-null column on a populated table requires an entity default or an explicit backfill; otherwise deployment fails and rolls back. Existing-table constraint/index changes and data migrations need explicit reviewed handling; they are not inferred from entity edits. New tables receive their metadata indexes and foreign keys after all tables exist. Database credentials need DDL permissions for this deployment step.

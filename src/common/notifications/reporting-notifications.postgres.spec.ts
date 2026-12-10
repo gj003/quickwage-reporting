@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DataSource } from 'typeorm';
+import { applyAdditions } from '../../../scripts/apply-initial-schema.cjs';
 import { JwtService } from '@nestjs/jwt';
 import { ReportingPushDeviceEntity } from '../../database/entities/reporting-push-device.entity.js';
 import { UserNotificationEntity } from '../../database/entities/user-notification.entity.js';
@@ -27,8 +28,10 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')('reporting isolate
       url,
       schema,
       entities: [ReportingPushDeviceEntity, UserNotificationEntity],
-      synchronize: true,
+      synchronize: false,
     }).initialize();
+    await applyAdditions(db);
+    expect(await applyAdditions(db)).toEqual({ tables: 0, columns: 0 });
     const adapter = {
       transaction: db.transaction.bind(db),
       getRepository: (entity: any) =>
@@ -101,5 +104,32 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')('reporting isolate
       }),
     ).rejects.toThrow('Maximum');
     expect((await service.devices(other, 1, 100)).total).toBe(20);
+  });
+  it('adds missing nullable columns without removing legacy fields or rows', async () => {
+    await db.query(`ALTER TABLE "${schema}"."reporting_push_devices" DROP COLUMN label`);
+    await db.query(
+      `ALTER TABLE "${schema}"."reporting_push_devices" ADD legacy_data text DEFAULT 'preserve'`,
+    );
+    const result = await applyAdditions(db);
+    expect(result).toEqual({ tables: 0, columns: 1 });
+    const rows = await db.query(
+      `SELECT label,legacy_data FROM "${schema}"."reporting_push_devices" WHERE deleted_at IS NULL`,
+    );
+    expect(rows).toHaveLength(20);
+    expect(rows[0].legacy_data).toBe('preserve');
+    expect(await applyAdditions(db)).toEqual({ tables: 0, columns: 0 });
+  });
+  it('fails safely when a populated table needs a required column without a default', async () => {
+    await db.query(`ALTER TABLE "${schema}"."reporting_push_devices" DROP COLUMN label`);
+    const metadata = db.getMetadata(ReportingPushDeviceEntity);
+    const column = metadata.columns.find((column) => column.databaseName === 'label')!;
+    column.isNullable = false;
+    try {
+      await expect(applyAdditions(db)).rejects.toThrow('default or backfill');
+    } finally {
+      column.isNullable = true;
+    }
+    expect(await db.getRepository(ReportingPushDeviceEntity).count({ where: other })).toBe(20);
+    await applyAdditions(db);
   });
 });
