@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 
-docker exec report_and_analysis sh -c "yarn format && yarn lint" || exit 1
+docker exec report_and_analysis sh -c "npm run format && npm run lint" || exit 1
 git update-index --again
