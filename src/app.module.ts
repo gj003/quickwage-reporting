@@ -15,7 +15,7 @@ import { DatabaseModule } from './database/database.module';
   imports: [
     LoggerModule.forRoot({
       pinoHttp: {
-        redact: ['req.headers.authorization', 'req.headers["x-reporting-notification-token"]'],
+        redact: ['req.headers.authorization'],
         transport:
           process.env.NODE_ENV !== 'production'
             ? { target: 'pino-pretty', options: { singleLine: true } }

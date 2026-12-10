@@ -1,35 +1,62 @@
-# Reporting notifications
+# Standalone reporting notifications
 
-Reporting uses the HRMS notification inbox and Firebase device registry, so the same signed-in application receives HRMS and REPORTING notifications. Do not create another Firebase project or copy a service-account key into reporting. The existing frontend Firebase setup needs no additional values.
+Reporting uses Firebase Admin directly and keeps its device registry and notification inbox in its own PostgreSQL database. It makes no calls to HRMS and requires no HRMS URL or reporting-to-HRMS service credential. It can use the same Firebase project as the application, or a separate Firebase project when operated separately.
 
-## Configuration
+## Server setup
 
-Reporting `.env.example`, `.env.production.example` and `.env.production` define:
+Configure reporting's `.env.production` or secret store:
 
-- `REPORTING_PUSH_ENABLED=true` to enable the optional integration.
-- `HRMS_NOTIFICATIONS_BASE_URL=https://api-hrms.quickwage.in` (origin only).
-- `HRMS_NOTIFICATION_SERVICE_TOKEN`: a random server-only printable ASCII secret, 32–72 characters.
-
-In HRMS `.env.firebase.example` / deployment environment set:
-
-- `REPORTING_NOTIFICATIONS_ENABLED=true`.
-- `REPORTING_NOTIFICATION_TOKEN_HASH`: bcrypt hash of that same reporting secret.
-- Existing Firebase settings: `FIREBASE_PUSH_ENABLED=true`, `FIREBASE_PROJECT_ID` and `GOOGLE_APPLICATION_CREDENTIALS` pointing to the Admin credential file (or workload identity through Application Default Credentials).
-
-Use a password manager to generate the service secret. Hash it in the HRMS application directory, with the raw secret temporarily supplied as `HRMS_NOTIFICATION_SERVICE_TOKEN` in your shell environment:
-
-```sh
-node -e 'require("bcrypt").hash(process.env.HRMS_NOTIFICATION_SERVICE_TOKEN, 10).then(console.log)'
+```env
+FIREBASE_PUSH_ENABLED=true
+FIREBASE_PROJECT_ID=your-project-id
+GOOGLE_APPLICATION_CREDENTIALS=/run/secrets/firebase-service-account.json
+NOTIFICATIONS_JWT_SECRET=your-local-token-signing-secret-at-least-32-characters
 ```
 
-Store raw secret only in reporting's secret store; store its hash in HRMS. Never put either in VITE variables or browser requests. All enable flags default to false. No reporting database migration is required. Deploy the HRMS receiver before enabling reporting.
+Mount the Firebase service-account JSON at that path, or use Google Application Default Credentials through workload identity instead. Never put server credentials in VITE configuration. Node 24.12+ is required by Firebase's transitive dependencies.
 
-## APIs and utility
+`NOTIFICATIONS_JWT_SECRET` is the HS256 key used by your application's authentication issuer. Tokens must include `user_id` (UUID) and `exp`. Reporting verifies tokens locally, then resolves company membership from its own `user` table. Inactive, suspended, disabled and soft-deleted users cannot manage devices. No HRMS API or HRMS process is required. For compatibility with existing application tokens, use their issuer's signing secret; a standalone deployment may use its own issuer and secret. This feature does not introduce a login/password issuer or copy users from another database: reporting must have its own corresponding user and company records.
 
-New HRMS internal endpoint: `POST /internal/notifications/reporting`, authenticated by `x-reporting-notification-token`. Body: `{company_id,user_id,title?,body?,action_link?}`. The receiver fixes module to `REPORTING`, verifies active company membership and persists the inbox item before attempting push. It returns `notification_id`, `status`, `sent`, and `failed` in the normal HRMS response envelope. A disabled Firebase provider or unregistered browser still receives an inbox item.
+## Database preparation
 
-Reporting's existing `GET /reports/sample`, `POST /reports/generate`, and `GET /reports/stream` accept the existing HRMS bearer token for optional notification identity. Reporting resolves user/company via HRMS `GET /core-hr/employees/user/profile`; recipients supplied in request bodies are ignored. Anonymous or invalid-identity requests retain their existing report behavior but send no notification. This integration does not add dataset authorization to these existing demo endpoints.
+The existing reporting schema must include its user and inbox entities. `reporting_push_devices` is the new device entity. Production should use `DB_SYNCHRONIZE=false`. No migration file was hand-written or production migration executed.
 
-`ReportingNotificationsService.sendPushNotification(recipient, message)` is available to trusted server jobs; inject it through `ReportingNotificationsModule`. `reportReady(recipient)` sends the generic completion message. Do not include report contents, payroll values or download URLs in push payloads. The `/admin/reports` action opens the existing application route; generated buffers are not stored or made downloadable by this utility.
+Generate a single migration against your intended reporting schema after all pending entity changes are ready:
 
-Report failures and cancelled streams do not notify. Notification failures do not fail report generation. Delivery is single-attempt with a five-second timeout; do not blindly retry an ambiguous failure, since the inbox entry may already exist. `accepted` confirms the inbox response, while `push_status` describes provider delivery separately. No live Firebase delivery was tested without deployment credentials.
+```sh
+npm run notification:migration:generate
+# Review the generated SQL, commit it, rebuild, then apply at deployment:
+npm run build
+npm run notification:migration:run
+```
+
+This datasource manages only notification entities, uses reporting's DB_* configuration and has a separate migration history table. It creates the inbox too if absent. If you already have a complete reporting migration workflow, include these entities in that workflow instead of running two owners for the same schema.
+
+## Authenticated APIs
+
+Send `Authorization: Bearer <locally-issued-user-token>` to reporting's own base URL:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/me/notification-devices/status` | Read Firebase configuration availability (not a live provider test). |
+| POST | `/api/me/notification-devices` | Register `{device_id,token,platform,label?}`; device_id is a browser-generated UUID. |
+| GET | `/api/me/notification-devices?page=1&limit=20` | Read device metadata without FCM tokens. |
+| DELETE | `/api/me/notification-devices/{device_id}` | Revoke the current user's device; returns 204. |
+| GET | `/api/me/notifications?page=1&limit=20` | Read reporting's own paginated inbox. |
+| PATCH | `/api/me/notifications/{notification_id}/read` | Mark the current user's reporting notification read; returns 204. |
+
+Request bodies never specify a company or user for these self-service APIs. A token can belong to only one registered user at a time within reporting. Registrations are serialized, capped at 20 devices/user and repeat safely. Device listing never exposes FCM tokens. Revoke registration on logout and refresh it when the browser token changes. Registries in separately deployed services must each receive registration/revocation calls; registering only in HRMS will not register the browser here.
+
+## Frontend setup
+
+Use the Firebase web configuration and public VAPID key for the same Firebase project as reporting. The existing frontend worker understands reporting's data payload (`company_id`, `user_id`, `notification_id`, `title`, `body`, `module`, `action_link`). Register its FCM token with reporting's POST endpoint above, using the current user's token. Point the notification client at reporting for standalone mode; in a combined application register/revoke with both independent services and read each inbox. This backend change does not change frontend routing or automatically register HRMS devices in reporting.
+
+## Utility and events
+
+Inject `ReportingNotificationsService` from `ReportingNotificationsModule` and call `sendPushNotification({company_id,user_id}, {title,body?,action_link?})` from trusted backend code. The sender checks active local company membership, stores module REPORTING in its local inbox, then sends a data-only Firebase multicast. No public arbitrary-recipient send endpoint is exposed.
+
+Existing `GET /reports/sample`, `POST /reports/generate` and `GET /reports/stream` resolve optional bearer identity locally and notify after successful generation. Anonymous requests do not notify; body-supplied recipients are ignored. These existing demo report endpoints retain their prior dataset authorization behavior.
+
+Delivery status is `disabled`, `no_devices`, `sent`, `partial`, or `failed`. Inbox records remain available when push is disabled or fails. Invalid device tokens are pruned; transient failures are retained. Delivery is single-attempt and not exactly-once. Failed report generation and cancelled streams do not notify. The generic completion notification opens `/admin/reports`; buffers are not stored by this utility, and no sensitive report contents or download URLs go into push messages.
+
+Tests use mocked Firebase and isolated PostgreSQL schemas. Actual Firebase delivery requires deployment credentials and a registered browser.
