@@ -1,9 +1,10 @@
 import { faker } from '@faker-js/faker';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsNumber,
   IsOptional,
+  IsString,
   Matches,
   Min,
   Validate,
@@ -98,6 +99,9 @@ export class PaginationRequestDTO {
     default: 1,
     example: faker.number.int({ min: 1, max: 10 }),
   })
+  @Transform(({ value }) =>
+    value === undefined || value === null || value === '' ? 1 : Number(value),
+  )
   @Type(() => Number)
   @IsNumber()
   @Min(1)
@@ -108,10 +112,23 @@ export class PaginationRequestDTO {
     default: 10,
     example: faker.helpers.arrayElement([10, 20, 50, 100]),
   })
+  @Transform(({ value }) =>
+    value === undefined || value === null || value === '' ? 10 : Number(value),
+  )
   @Type(() => Number)
   @IsNumber()
   @Min(1)
   limit: number = 10;
+
+  @ApiPropertyOptional({
+    description:
+      'Free-text search term used to filter records by a human-readable field such as name, email, employee code or similar identifier. Case-insensitive partial match',
+    type: 'string',
+    example: faker.person.firstName(),
+  })
+  @IsOptional()
+  @IsString()
+  search?: string;
 
   /** Calculates number of records to skip */
   get skip(): number {
