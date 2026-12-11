@@ -1,8 +1,6 @@
 services:
   report_and_analysis:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: node26
     working_dir: /home/code
     container_name: report_and_analysis
     tty: true
@@ -14,9 +12,12 @@ services:
       - "9229:9229"
     env_file:
       - .env
+    dns:
+      - 8.8.8.8        # Google DNS
+      - 1.1.1.1        # Cloudflare DNS
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command: "yarn start:dev --trace-deprecation"
+    command: "npm run start:dev"
 
   adminer:
     image: adminer:5
