@@ -46,7 +46,7 @@ export class BaseAPIResponseDTO {
   timestamp: string;
 }
 
-export class APIResponseDTO extends BaseAPIResponseDTO {
+export class SuccessResponseDTO extends BaseAPIResponseDTO {
   @ApiProperty({
     description: 'HTTP status code of the successful response',
     example: faker.helpers.arrayElement([200, 201, 204]),
