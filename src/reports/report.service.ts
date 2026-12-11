@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { ReportingNotificationsService } from '../common/notifications/reporting-notifications.service.js';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { nanoid } from 'nanoid';
 import type { Writable } from 'node:stream';
 import { XlsxService } from '../common/xlsx/xlsx.service';
@@ -12,6 +13,7 @@ export class ReportService {
   constructor(
     private readonly xlsx: XlsxService,
     private readonly pdf: PdfService,
+    @Optional() private readonly notifications?: ReportingNotificationsService,
   ) {}
 
   async generate(data: Row | Row[], options: ReportOptions): Promise<ReportResult> {
@@ -31,6 +33,7 @@ export class ReportService {
         throw new BadRequestException(`Unsupported format: ${String(options.format)}`);
     }
 
+    await this.notify(options);
     return { buffer, mimeType: REPORT_MIME[options.format], filename };
   }
 
@@ -47,12 +50,23 @@ export class ReportService {
     switch (options.format) {
       case 'xlsx':
         await this.xlsx.streamReport(rows, out, options.sheetName ?? title);
-        return;
+        break;
       case 'pdf':
         await this.pdf.streamTable(title, rows, out);
-        return;
+        break;
       default:
         throw new BadRequestException(`Unsupported format: ${String(options.format)}`);
+    }
+    await this.notify(options);
+  }
+
+  private async notify(options: ReportOptions) {
+    if (options.notification && !options.signal?.aborted) {
+      try {
+        await this.notifications?.reportReady(options.notification);
+      } catch {
+        /* Report generation remains successful. */
+      }
     }
   }
 

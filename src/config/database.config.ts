@@ -17,6 +17,6 @@ export const databaseConfig = (): TypeOrmModuleOptions => ({
         ? { rejectUnauthorized: false }
         : false,
   autoLoadEntities: true,
-  synchronize: bool(process.env.DB_SYNCHRONIZE, process.env.NODE_ENV !== 'production'),
+  synchronize: false,
   logging: bool(process.env.DB_LOGGING, false),
 });
