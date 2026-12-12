@@ -136,7 +136,7 @@ export class PaginationRequestDTO {
   }
 }
 
-export class PaginatedResponseDTO {
+class PaginatedResponse {
   @ApiProperty({
     description: 'List of records for the current page',
     type: [Object],
@@ -166,6 +166,15 @@ export class PaginatedResponseDTO {
     example: faker.number.int({ min: 1, max: 100 }),
   })
   pages: number;
+}
+
+export class PaginatedResponseDTO extends SuccessResponseDTO {
+  @ApiProperty({
+    description: 'Response payload returned by the endpoint',
+    nullable: true,
+    type: PaginatedResponse,
+  })
+  declare response: PaginatedResponse;
 }
 
 @ValidatorConstraint({ name: 'ToDateNotBeforeFromDate', async: false })

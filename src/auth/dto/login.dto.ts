@@ -6,10 +6,12 @@ import { SuccessResponseDTO } from 'src/common/classes/pagination.dto';
 export class LoginRequestDTO {
   @ApiProperty({
     description: 'Registered email address or phone number of the user',
-    example: faker.helpers.arrayElement([
-      faker.internet.email().toLowerCase(),
-      faker.string.numeric(10),
-    ]),
+    example: 'gaurav@quickwage.in',
+
+    // faker.helpers.arrayElement([
+    //   faker.internet.email().toLowerCase(),
+    //   faker.string.numeric(10),
+    // ]),
   })
   @IsString()
   @IsNotEmpty()
@@ -17,7 +19,7 @@ export class LoginRequestDTO {
 
   @ApiProperty({
     description: 'Plain-text password for the account',
-    example: faker.internet.password({ length: 10 }),
+    example: 'development', //faker.internet.password({ length: 10 }),
   })
   @IsString()
   @MinLength(6)

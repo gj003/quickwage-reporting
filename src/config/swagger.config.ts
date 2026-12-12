@@ -3,7 +3,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 export const JWT_AUTH_NAME = 'JWT-auth';
 
-export function setupSwagger(app: INestApplication, path = '/swagger'): void {
+export function setupSwagger(app: INestApplication, path = '/'): void {
   const config = new DocumentBuilder()
     .setTitle(process.env.SWAGGER_TITLE ?? 'Report and Analysis')
     .setDescription(
