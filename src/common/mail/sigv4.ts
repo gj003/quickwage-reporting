@@ -33,7 +33,7 @@ export function signRequest(i: SigV4Input): {
     'x-amz-date': amzDate,
     'x-amz-content-sha256': payloadHash,
     ...(i.sessionToken ? { 'x-amz-security-token': i.sessionToken } : {}),
-    ...(i.extraHeaders ?? {}),
+    ...i.extraHeaders,
   };
 
   const sortedKeys = Object.keys(headers)

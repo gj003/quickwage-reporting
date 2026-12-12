@@ -17,7 +17,7 @@ services:
       - 1.1.1.1        # Cloudflare DNS
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command: "npm run start:dev"
+    command: "npm run start:dev --trace-deprecation"
 
   adminer:
     image: adminer:5

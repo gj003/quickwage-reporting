@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - ankit
       - 'release-hrms-report/*'
 
 permissions:

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DataSource } from 'typeorm';
 import { applyAdditions } from '../../../scripts/apply-initial-schema.cjs';
 import { JwtService } from '@nestjs/jwt';

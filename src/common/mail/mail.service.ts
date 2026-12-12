@@ -103,7 +103,12 @@ export class MailService {
             acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[k] : undefined,
           ctx,
         );
-      return value == null ? '' : String(value);
+      if (value == null) return '';
+      if (typeof value === 'object') return JSON.stringify(value);
+      if (typeof value === 'string') return value;
+      if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint')
+        return value.toString();
+      return '';
     });
   }
 }
