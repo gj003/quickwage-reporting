@@ -3,11 +3,12 @@ import { AuthModule } from 'src/auth/auth.module';
 import { LeaveReportController } from './leave-report.controller';
 import { DatabaseModule } from 'src/database/database.module';
 import { RejectedLeaveListService } from './services/rejected-leave-list.service';
+import { LeaveCarryoverListService } from './services/leave-carryover-list.service';
 
 @Module({
   imports: [AuthModule, DatabaseModule],
   controllers: [LeaveReportController],
-  providers: [RejectedLeaveListService],
+  providers: [RejectedLeaveListService, LeaveCarryoverListService],
   exports: [],
 })
 export class LeaveModule {}
