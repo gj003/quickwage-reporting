@@ -9,13 +9,18 @@ import {
   LeaveReportRowDTO,
 } from '../dto/leave-report.dto';
 import type { SelectQueryBuilder } from 'typeorm';
+import { applyHierarchyFilter } from '../filters/hierarchy.filter';
 
 @Injectable()
 export class RejectedLeaveListService {
   constructor(private readonly _dbService: DatabaseService) {}
 
-  async list(companyId: string, dto: LeaveReportRequestDTO): Promise<LeaveReportResponse> {
-    const qb = this.buildBaseQuery(companyId, dto)
+  async list(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveReportRequestDTO,
+  ): Promise<LeaveReportResponse> {
+    const qb = this.buildBaseQuery(companyId, loginUserId, dto)
       .orderBy('la.created_at', 'DESC')
       .skip(dto.skip)
       .take(dto.limit);
@@ -32,14 +37,19 @@ export class RejectedLeaveListService {
     };
   }
 
-  async listAll(companyId: string, dto: LeaveReportFiltersDTO): Promise<LeaveReportRowDTO[]> {
-    const qb = this.buildBaseQuery(companyId, dto).orderBy('la.created_at', 'DESC');
+  async listAll(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveReportFiltersDTO,
+  ): Promise<LeaveReportRowDTO[]> {
+    const qb = this.buildBaseQuery(companyId, loginUserId, dto).orderBy('la.created_at', 'DESC');
     const rows = (await qb.getMany()) as LeaveApplicationEntity[];
     return rows.map(mapRow);
   }
 
   private buildBaseQuery(
     companyId: string,
+    loginUserId: string,
     dto: LeaveReportFiltersDTO,
   ): SelectQueryBuilder<LeaveApplicationEntity> {
     const qb = this._dbService
@@ -78,6 +88,12 @@ export class RejectedLeaveListService {
         { search: `%${dto.search}%` },
       );
     }
+
+    applyHierarchyFilter(qb, {
+      jobDetailAlias: 'jd',
+      hierarchy: dto.hierarchy,
+      loginUserId,
+    });
 
     return qb as SelectQueryBuilder<LeaveApplicationEntity>;
   }

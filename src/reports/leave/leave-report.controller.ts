@@ -43,10 +43,17 @@ import {
   LeaveBalanceResponse,
   LeaveBalanceResponseDTO,
 } from './dto/leave-balance.dto';
+import {
+  LeaveRequestFiltersDTO,
+  LeaveRequestRequestDTO,
+  LeaveRequestResponse,
+  LeaveRequestResponseDTO,
+} from './dto/leave-request.dto';
 import type { Request, Response } from 'express';
 import { RejectedLeaveListService } from './services/rejected-leave-list.service';
 import { LeaveCarryoverListService } from './services/leave-carryover-list.service';
 import { LeaveBalanceListService } from './services/leave-balance-list.service';
+import { LeaveRequestListService } from './services/leave-request-list.service';
 import { ReportDownloadService } from '../services/report-download.service';
 import { ReportEmailService, type EmailReportResult } from '../services/report-email.service';
 import type { ReportFormat } from '../report.types';
@@ -57,13 +64,14 @@ export enum LeaveReportType {
   REJECTED = 'rejected',
   CARRYOVERS = 'carryovers',
   BALANCE = 'balance',
+  REQUESTS = 'requests',
 }
 
 interface ReportConfig<F extends object> {
   title: string;
   filenameBase: string;
   filtersDto: new () => F;
-  listAll: (companyId: string, dto: F) => Promise<Record<string, unknown>[]>;
+  listAll: (companyId: string, loginUserId: string, dto: F) => Promise<Record<string, unknown>[]>;
 }
 
 @ApiTags('reports >> leaves')
@@ -76,6 +84,7 @@ export class LeaveReportController {
     private readonly _rejectedService: RejectedLeaveListService,
     private readonly _carryoverService: LeaveCarryoverListService,
     private readonly _balanceService: LeaveBalanceListService,
+    private readonly _requestService: LeaveRequestListService,
     private readonly _download: ReportDownloadService,
     private readonly _email: ReportEmailService,
   ) {
@@ -84,8 +93,8 @@ export class LeaveReportController {
         title: 'Rejected Leave Applications',
         filenameBase: 'rejected-leaves',
         filtersDto: LeaveReportFiltersDTO,
-        listAll: (companyId, dto) =>
-          this._rejectedService.listAll(companyId, dto) as unknown as Promise<
+        listAll: (companyId, loginUserId, dto) =>
+          this._rejectedService.listAll(companyId, loginUserId, dto) as unknown as Promise<
             Record<string, unknown>[]
           >,
       },
@@ -93,8 +102,8 @@ export class LeaveReportController {
         title: 'Team Employees Leave Carryovers',
         filenameBase: 'leave-carryovers',
         filtersDto: LeaveCarryoverFiltersDTO,
-        listAll: (companyId, dto) =>
-          this._carryoverService.listAll(companyId, dto) as unknown as Promise<
+        listAll: (companyId, loginUserId, dto) =>
+          this._carryoverService.listAll(companyId, loginUserId, dto) as unknown as Promise<
             Record<string, unknown>[]
           >,
       },
@@ -102,8 +111,17 @@ export class LeaveReportController {
         title: 'Team Employees Leave Balance',
         filenameBase: 'leave-balance',
         filtersDto: LeaveBalanceFiltersDTO,
-        listAll: (companyId, dto) =>
-          this._balanceService.listAll(companyId, dto) as unknown as Promise<
+        listAll: (companyId, loginUserId, dto) =>
+          this._balanceService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.REQUESTS]: {
+        title: 'Team Employees Leave Requests',
+        filenameBase: 'leave-requests',
+        filtersDto: LeaveRequestFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._requestService.listAll(companyId, loginUserId, dto) as unknown as Promise<
             Record<string, unknown>[]
           >,
       },
@@ -124,7 +142,7 @@ export class LeaveReportController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<LeaveReportResponse> {
     res.locals.message = 'Record successfully found.';
-    return this._rejectedService.list(req.user.company_id, dto);
+    return this._rejectedService.list(req.user.company_id, req.user.user_id, dto);
   }
 
   @Get('carryovers')
@@ -142,7 +160,7 @@ export class LeaveReportController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<LeaveCarryoverResponse> {
     res.locals.message = 'Record successfully found.';
-    return this._carryoverService.list(req.user.company_id, dto);
+    return this._carryoverService.list(req.user.company_id, req.user.user_id, dto);
   }
 
   @Get('balance')
@@ -159,7 +177,25 @@ export class LeaveReportController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<LeaveBalanceResponse> {
     res.locals.message = 'Record successfully found.';
-    return this._balanceService.list(req.user.company_id, dto);
+    return this._balanceService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('requests')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Employees Leave Requests',
+    description:
+      'Leave applications of employees with their dates, duration, status and approval trail.',
+  })
+  @ApiOkResponse({ type: LeaveRequestResponseDTO })
+  async requests(
+    @Query() dto: LeaveRequestRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveRequestResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._requestService.list(req.user.company_id, req.user.user_id, dto);
   }
 
   @Get(':type/download')
@@ -181,7 +217,7 @@ export class LeaveReportController {
     const cfg = this.getConfig(type);
     this.assertFormat(format);
     const dto = await this.parseFilters(cfg, rawQuery);
-    const rows = await cfg.listAll(req.user.company_id, dto);
+    const rows = await cfg.listAll(req.user.company_id, req.user.user_id, dto);
     await this._download.send(res, rows, {
       format,
       title: cfg.title,
@@ -215,7 +251,7 @@ export class LeaveReportController {
     const cfg = this.getConfig(type);
     this.assertFormat(format);
     const dto = await this.parseFilters(cfg, rawQuery);
-    const rows = await cfg.listAll(req.user.company_id, dto);
+    const rows = await cfg.listAll(req.user.company_id, req.user.user_id, dto);
     res.locals.message = 'Report emailed successfully.';
     return this._email.send(req.user.email, rows, {
       format,

@@ -12,13 +12,18 @@ import {
   LeaveCarryoverResponse,
   LeaveCarryoverRowDTO,
 } from '../dto/leave-carryover.dto';
+import { applyHierarchyFilter } from '../filters/hierarchy.filter';
 
 @Injectable()
 export class LeaveCarryoverListService {
   constructor(private readonly _dbService: DatabaseService) {}
 
-  async list(companyId: string, dto: LeaveCarryoverRequestDTO): Promise<LeaveCarryoverResponse> {
-    const total = await this.countEmployees(companyId, dto);
+  async list(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveCarryoverRequestDTO,
+  ): Promise<LeaveCarryoverResponse> {
+    const total = await this.countEmployees(companyId, loginUserId, dto);
 
     if (total === 0) {
       return {
@@ -30,8 +35,8 @@ export class LeaveCarryoverListService {
       };
     }
 
-    const userIds = await this.pageUserIds(companyId, dto, dto.skip, dto.limit);
-    const list = userIds.length ? await this.buildRows(companyId, dto, userIds) : [];
+    const userIds = await this.pageUserIds(companyId, loginUserId, dto, dto.skip, dto.limit);
+    const list = userIds.length ? await this.buildRows(companyId, loginUserId, dto, userIds) : [];
 
     return {
       list,
@@ -42,25 +47,37 @@ export class LeaveCarryoverListService {
     };
   }
 
-  async listAll(companyId: string, dto: LeaveCarryoverFiltersDTO): Promise<LeaveCarryoverRowDTO[]> {
-    const userIds = await this.pageUserIds(companyId, dto);
+  async listAll(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveCarryoverFiltersDTO,
+  ): Promise<LeaveCarryoverRowDTO[]> {
+    const userIds = await this.pageUserIds(companyId, loginUserId, dto);
     if (!userIds.length) return [];
-    return this.buildRows(companyId, dto, userIds);
+    return this.buildRows(companyId, loginUserId, dto, userIds);
   }
 
-  private async countEmployees(companyId: string, dto: LeaveCarryoverFiltersDTO): Promise<number> {
-    const qb = this.baseLedgerQuery(companyId, dto).select('COUNT(DISTINCT ll.user_id)', 'cnt');
+  private async countEmployees(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveCarryoverFiltersDTO,
+  ): Promise<number> {
+    const qb = this.baseLedgerQuery(companyId, loginUserId, dto).select(
+      'COUNT(DISTINCT ll.user_id)',
+      'cnt',
+    );
     const raw = (await qb.getRawOne<{ cnt: string }>()) ?? { cnt: '0' };
     return Number(raw.cnt) || 0;
   }
 
   private async pageUserIds(
     companyId: string,
+    loginUserId: string,
     dto: LeaveCarryoverFiltersDTO,
     skip?: number,
     take?: number,
   ): Promise<string[]> {
-    const qb = this.baseLedgerQuery(companyId, dto)
+    const qb = this.baseLedgerQuery(companyId, loginUserId, dto)
       .select('ll.user_id', 'user_id')
       .addSelect('MAX(ll.transaction_date)', 'latest')
       .groupBy('ll.user_id')
@@ -75,10 +92,11 @@ export class LeaveCarryoverListService {
 
   private async buildRows(
     companyId: string,
+    loginUserId: string,
     dto: LeaveCarryoverFiltersDTO,
     userIds: string[],
   ): Promise<LeaveCarryoverRowDTO[]> {
-    const qb = this.baseLedgerQuery(companyId, dto)
+    const qb = this.baseLedgerQuery(companyId, loginUserId, dto)
       .leftJoinAndSelect('ll.leaveType', 'lplt')
       .leftJoinAndSelect('lplt.leaveType', 'clt')
       .leftJoinAndSelect('ll.user', 'ul')
@@ -110,6 +128,7 @@ export class LeaveCarryoverListService {
 
   private baseLedgerQuery(
     companyId: string,
+    loginUserId: string,
     dto: LeaveCarryoverFiltersDTO,
   ): SelectQueryBuilder<EmployeeLeaveLedgerEntity> {
     const qb = this._dbService
@@ -160,6 +179,12 @@ export class LeaveCarryoverListService {
         { search: `%${dto.search}%` },
       );
     }
+
+    applyHierarchyFilter(qb, {
+      jobDetailAlias: 'jd',
+      hierarchy: dto.hierarchy,
+      loginUserId,
+    });
 
     return qb as SelectQueryBuilder<EmployeeLeaveLedgerEntity>;
   }

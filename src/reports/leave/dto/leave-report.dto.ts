@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
-import { IsOptional, IsString, Matches } from 'class-validator';
+import { IsEnum, IsOptional, IsString, Matches } from 'class-validator';
 import { PaginatedResponseDTO, PaginationRequestDTO } from 'src/common/classes/pagination.dto';
+import { HierarchyFilter } from '../filters/hierarchy.filter';
 
 const CSV_IDS = /^\d+(,\d+)*$/;
 
@@ -29,6 +30,15 @@ export class LeaveReportFiltersDTO {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({
+    enum: HierarchyFilter,
+    description:
+      "DIRECT: employees whose reporting manager is the logged-in user. INDIRECT: employees whose reporting manager's manager is the logged-in user.",
+  })
+  @IsOptional()
+  @IsEnum(HierarchyFilter)
+  hierarchy?: HierarchyFilter;
 
   getDepartmentIds(): number[] {
     return this.departmentIds ? this.departmentIds.split(',').map((v) => Number(v)) : [];

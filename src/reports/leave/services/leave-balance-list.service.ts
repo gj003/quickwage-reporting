@@ -11,13 +11,18 @@ import {
   LeaveBalanceResponse,
   LeaveBalanceRowDTO,
 } from '../dto/leave-balance.dto';
+import { applyHierarchyFilter } from '../filters/hierarchy.filter';
 
 @Injectable()
 export class LeaveBalanceListService {
   constructor(private readonly _dbService: DatabaseService) {}
 
-  async list(companyId: string, dto: LeaveBalanceRequestDTO): Promise<LeaveBalanceResponse> {
-    const total = await this.countEmployees(companyId, dto);
+  async list(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveBalanceRequestDTO,
+  ): Promise<LeaveBalanceResponse> {
+    const total = await this.countEmployees(companyId, loginUserId, dto);
 
     if (total === 0) {
       return {
@@ -29,8 +34,8 @@ export class LeaveBalanceListService {
       };
     }
 
-    const userIds = await this.pageUserIds(companyId, dto, dto.skip, dto.limit);
-    const list = userIds.length ? await this.buildRows(companyId, dto, userIds) : [];
+    const userIds = await this.pageUserIds(companyId, loginUserId, dto, dto.skip, dto.limit);
+    const list = userIds.length ? await this.buildRows(companyId, loginUserId, dto, userIds) : [];
 
     return {
       list,
@@ -41,25 +46,37 @@ export class LeaveBalanceListService {
     };
   }
 
-  async listAll(companyId: string, dto: LeaveBalanceFiltersDTO): Promise<LeaveBalanceRowDTO[]> {
-    const userIds = await this.pageUserIds(companyId, dto);
+  async listAll(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveBalanceFiltersDTO,
+  ): Promise<LeaveBalanceRowDTO[]> {
+    const userIds = await this.pageUserIds(companyId, loginUserId, dto);
     if (!userIds.length) return [];
-    return this.buildRows(companyId, dto, userIds);
+    return this.buildRows(companyId, loginUserId, dto, userIds);
   }
 
-  private async countEmployees(companyId: string, dto: LeaveBalanceFiltersDTO): Promise<number> {
-    const qb = this.baseBalanceQuery(companyId, dto).select('COUNT(DISTINCT elb.user_id)', 'cnt');
+  private async countEmployees(
+    companyId: string,
+    loginUserId: string,
+    dto: LeaveBalanceFiltersDTO,
+  ): Promise<number> {
+    const qb = this.baseBalanceQuery(companyId, loginUserId, dto).select(
+      'COUNT(DISTINCT elb.user_id)',
+      'cnt',
+    );
     const raw = (await qb.getRawOne<{ cnt: string }>()) ?? { cnt: '0' };
     return Number(raw.cnt) || 0;
   }
 
   private async pageUserIds(
     companyId: string,
+    loginUserId: string,
     dto: LeaveBalanceFiltersDTO,
     skip?: number,
     take?: number,
   ): Promise<string[]> {
-    const qb = this.baseBalanceQuery(companyId, dto)
+    const qb = this.baseBalanceQuery(companyId, loginUserId, dto)
       .select('elb.user_id', 'user_id')
       .addSelect('MAX(elb.updated_at)', 'latest')
       .groupBy('elb.user_id')
@@ -74,10 +91,11 @@ export class LeaveBalanceListService {
 
   private async buildRows(
     companyId: string,
+    loginUserId: string,
     dto: LeaveBalanceFiltersDTO,
     userIds: string[],
   ): Promise<LeaveBalanceRowDTO[]> {
-    const qb = this.baseBalanceQuery(companyId, dto)
+    const qb = this.baseBalanceQuery(companyId, loginUserId, dto)
       .leftJoinAndSelect('elb.leavePlanLeaveType', 'lplt')
       .leftJoinAndSelect('lplt.leaveType', 'clt')
       .leftJoinAndSelect('elb.leaveCycle', 'lc')
@@ -110,6 +128,7 @@ export class LeaveBalanceListService {
 
   private baseBalanceQuery(
     companyId: string,
+    loginUserId: string,
     dto: LeaveBalanceFiltersDTO,
   ): SelectQueryBuilder<EmployeeLeaveBalanceEntity> {
     const qb = this._dbService
@@ -153,6 +172,12 @@ export class LeaveBalanceListService {
         { search: `%${dto.search}%` },
       );
     }
+
+    applyHierarchyFilter(qb, {
+      jobDetailAlias: 'jd',
+      hierarchy: dto.hierarchy,
+      loginUserId,
+    });
 
     return qb as SelectQueryBuilder<EmployeeLeaveBalanceEntity>;
   }
