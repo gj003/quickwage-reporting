@@ -37,9 +37,16 @@ import {
   LeaveCarryoverResponse,
   LeaveCarryoverResponseDTO,
 } from './dto/leave-carryover.dto';
+import {
+  LeaveBalanceFiltersDTO,
+  LeaveBalanceRequestDTO,
+  LeaveBalanceResponse,
+  LeaveBalanceResponseDTO,
+} from './dto/leave-balance.dto';
 import type { Request, Response } from 'express';
 import { RejectedLeaveListService } from './services/rejected-leave-list.service';
 import { LeaveCarryoverListService } from './services/leave-carryover-list.service';
+import { LeaveBalanceListService } from './services/leave-balance-list.service';
 import { ReportDownloadService } from '../services/report-download.service';
 import { ReportEmailService, type EmailReportResult } from '../services/report-email.service';
 import type { ReportFormat } from '../report.types';
@@ -49,6 +56,7 @@ const ALLOWED_FORMATS: ReportFormat[] = ['pdf', 'xlsx'];
 export enum LeaveReportType {
   REJECTED = 'rejected',
   CARRYOVERS = 'carryovers',
+  BALANCE = 'balance',
 }
 
 interface ReportConfig<F extends object> {
@@ -67,6 +75,7 @@ export class LeaveReportController {
   constructor(
     private readonly _rejectedService: RejectedLeaveListService,
     private readonly _carryoverService: LeaveCarryoverListService,
+    private readonly _balanceService: LeaveBalanceListService,
     private readonly _download: ReportDownloadService,
     private readonly _email: ReportEmailService,
   ) {
@@ -86,6 +95,15 @@ export class LeaveReportController {
         filtersDto: LeaveCarryoverFiltersDTO,
         listAll: (companyId, dto) =>
           this._carryoverService.listAll(companyId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.BALANCE]: {
+        title: 'Team Employees Leave Balance',
+        filenameBase: 'leave-balance',
+        filtersDto: LeaveBalanceFiltersDTO,
+        listAll: (companyId, dto) =>
+          this._balanceService.listAll(companyId, dto) as unknown as Promise<
             Record<string, unknown>[]
           >,
       },
@@ -125,6 +143,23 @@ export class LeaveReportController {
   ): Promise<LeaveCarryoverResponse> {
     res.locals.message = 'Record successfully found.';
     return this._carryoverService.list(req.user.company_id, dto);
+  }
+
+  @Get('balance')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Employees Leave Balance',
+    description: 'Leave balances of employees for the selected leave plan and year-to-date.',
+  })
+  @ApiOkResponse({ type: LeaveBalanceResponseDTO })
+  async balance(
+    @Query() dto: LeaveBalanceRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveBalanceResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._balanceService.list(req.user.company_id, dto);
   }
 
   @Get(':type/download')
