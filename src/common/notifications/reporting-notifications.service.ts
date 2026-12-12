@@ -55,7 +55,15 @@ export class ReportingNotificationsService {
         .execute();
       if ((await repo.count({ where: recipient })) >= 20)
         throw new BadRequestException('Maximum of 20 notification devices reached.');
-      await repo.save(repo.create({ ...recipient, ...dto }));
+      await repo.save(
+        repo.create({
+          ...recipient,
+          device_id: dto.device_id,
+          token: dto.token,
+          platform: dto.platform,
+          label: dto.label,
+        }),
+      );
     });
     return { device_id: dto.device_id, platform: dto.platform, label: dto.label };
   }
@@ -97,6 +105,7 @@ export class ReportingNotificationsService {
       message.title.length > 255 ||
       (message.body?.length ?? 0) > 1000 ||
       (message.action_link &&
+        // eslint-disable-next-line no-control-regex -- intentionally reject control characters in action_link
         (!/^\/(?!\/)[^\\\x00-\x1f]*$/.test(message.action_link) ||
           message.action_link.length > 255))
     )
