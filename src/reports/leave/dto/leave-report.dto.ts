@@ -1,10 +1,10 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
 import { IsOptional, IsString, Matches } from 'class-validator';
 import { PaginatedResponseDTO, PaginationRequestDTO } from 'src/common/classes/pagination.dto';
 
 const CSV_IDS = /^\d+(,\d+)*$/;
 
-export class LeaveReportRequestDTO extends PaginationRequestDTO {
+export class LeaveReportFiltersDTO {
   @ApiPropertyOptional({
     description: 'Comma-separated DepartmentEntity ids to filter by (e.g. "1,2,5").',
     example: '1,2,5',
@@ -23,6 +23,13 @@ export class LeaveReportRequestDTO extends PaginationRequestDTO {
   @Matches(CSV_IDS, { message: 'locationIds must be a comma-separated list of integers' })
   locationIds?: string;
 
+  @ApiPropertyOptional({
+    description: 'Free-text search over employee first/last name, emp_id or email.',
+  })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
   getDepartmentIds(): number[] {
     return this.departmentIds ? this.departmentIds.split(',').map((v) => Number(v)) : [];
   }
@@ -31,6 +38,11 @@ export class LeaveReportRequestDTO extends PaginationRequestDTO {
     return this.locationIds ? this.locationIds.split(',').map((v) => Number(v)) : [];
   }
 }
+
+export class LeaveReportRequestDTO extends IntersectionType(
+  PaginationRequestDTO,
+  LeaveReportFiltersDTO,
+) {}
 
 export class LeaveReportRowDTO {
   @ApiProperty() employee_name: string;
