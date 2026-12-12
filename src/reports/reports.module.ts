@@ -1,17 +1,13 @@
+import { ReportingNotificationsModule } from '../common/notifications/reporting-notifications.module';
 import { Module } from '@nestjs/common';
 import { ReportsController } from './reports.controller';
-import { ReportService } from './report.service';
-import { AuthModule } from '../auth/auth.module';
-import { DatabaseModule } from '../database/database.module';
-import { LeaveReportController } from './leave/leave-report.controller';
-import { RejectedLeaveListService } from './leave/services/rejected-leave-list.service';
-import { ReportDownloadService } from './services/report-download.service';
-import { ReportEmailService } from './services/report-email.service';
+import { LeaveModule } from './leave/leave.module';
+import { ReportsSharedModule } from './services/reports-shared.module';
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
-  controllers: [ReportsController, LeaveReportController],
-  providers: [ReportService, ReportDownloadService, ReportEmailService, RejectedLeaveListService],
-  exports: [ReportService, ReportDownloadService, ReportEmailService],
+  imports: [ReportsSharedModule, LeaveModule, ReportingNotificationsModule],
+  controllers: [ReportsController],
+  providers: [],
+  exports: [],
 })
 export class ReportsModule {}

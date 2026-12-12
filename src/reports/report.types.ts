@@ -1,7 +1,10 @@
+import type { NotificationRecipient } from '../common/notifications/reporting-notifications.service.js';
 export type ReportFormat = 'pdf' | 'xlsx';
 
 export interface ReportOptions {
   format: ReportFormat;
+  notification?: NotificationRecipient;
+  signal?: AbortSignal;
   title?: string;
   filename?: string;
   sheetName?: string;

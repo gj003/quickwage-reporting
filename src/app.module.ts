@@ -18,6 +18,7 @@ import { AuthModule } from './auth/auth.module';
   imports: [
     LoggerModule.forRoot({
       pinoHttp: {
+        redact: ['req.headers.authorization'],
         transport:
           process.env.NODE_ENV !== 'production'
             ? { target: 'pino-pretty', options: { singleLine: true } }
