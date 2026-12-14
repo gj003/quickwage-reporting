@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiBearerAuth,
   ApiOkResponse,
   ApiOperation,
   ApiProduces,
@@ -34,6 +35,7 @@ const sampleData = [
   { id: 4, name: 'Diana', department: 'Engineering', salary: 110000, joined: '2021-11-30' },
 ];
 
+@ApiBearerAuth()
 @ApiTags('reports')
 @Controller('reports')
 export class ReportsController {
