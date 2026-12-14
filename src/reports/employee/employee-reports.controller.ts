@@ -33,6 +33,12 @@ import {
   toLabelledRow,
 } from './employee-master.query.js';
 import { FORMATS, parseFilters, parseFormat } from './employee-report-params.js';
+import {
+  HEADCOUNT_GROUPS,
+  buildHeadcountQuery,
+  parseGroupBy,
+  toHeadcountRows,
+} from './employee-headcount.query.js';
 import { hasAnyScope, resolveEmployeeReportScope } from './employee-report-scope.js';
 
 /**
@@ -95,14 +101,7 @@ export class EmployeeReportsController {
     const format = parseFormat(query.format);
     const filters = parseFilters(query);
 
-    const scope = resolveEmployeeReportScope(
-      user,
-      MODULE_NAME.CORE_HR,
-      EMPLOYEE_REPORT_PERMISSION.action,
-    );
-    if (!hasAnyScope(scope))
-      throw new ForbiddenException('You do not have permission to access this report.');
-
+    const scope = viewerScope(user);
     const includeSensitive = true;
     const { sql, params } = buildEmployeeMasterQuery({
       companyId: user.company_id,
@@ -146,4 +145,91 @@ export class EmployeeReportsController {
       res.destroy(error as Error);
     }
   }
+
+  @Get('headcount')
+  @ApiOperation({
+    summary: 'Headcount',
+    description:
+      'Employee counts grouped by a dimension, split by status and gender, with a total row. ' +
+      'Needs the CORE_HR EXPORT permission (HR Manager and Admin roles).',
+  })
+  @ApiQuery({
+    name: 'group_by',
+    enum: Object.keys(HEADCOUNT_GROUPS),
+    required: false,
+    description: 'Dimension to group by. Default department.',
+  })
+  @ApiQuery({
+    name: 'format',
+    enum: FORMATS,
+    required: false,
+    description: 'json, xlsx or pdf. Default json.',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
+  })
+  @ApiQuery({ name: 'department_id', required: false, type: Number })
+  @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
+  @ApiQuery({ name: 'legal_entity_id', required: false, type: String })
+  @ApiQuery({ name: 'location_id', required: false, type: Number })
+  @ApiProduces(
+    'application/json',
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  @ApiOkResponse({ description: 'JSON rows, or a file download for xlsx/pdf.' })
+  @ApiForbiddenResponse({ description: 'Missing a required report permission.' })
+  async headcount(
+    @Query() query: Record<string, string | undefined>,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ) {
+    const user = req.user!;
+    const format = parseFormat(query.format);
+    const groupBy = parseGroupBy(query.group_by);
+    const filters = parseFilters(query);
+
+    const { sql, params } = buildHeadcountQuery({
+      companyId: user.company_id,
+      viewerUserId: user.user_id,
+      scope: viewerScope(user),
+      filters,
+      groupBy,
+    });
+    // One row per group, so a plain query is fine here (no cursor needed).
+    const rows = toHeadcountRows(groupBy, await this.dataSource.query(sql, params));
+
+    if (format === 'json') {
+      res.json({ rows, count: rows.length });
+      return;
+    }
+
+    const date = new Date().toISOString().slice(0, 10);
+    const options = {
+      format,
+      title: `Headcount by ${HEADCOUNT_GROUPS[groupBy].label}`,
+      filename: `headcount-${groupBy.replace('_', '-')}-${date}.${format}`,
+    };
+    res.set(this.reports.headersFor(options));
+    try {
+      await this.reports.stream(rows, res, options);
+    } catch (error) {
+      this.logger.error(`Headcount export failed: ${(error as Error).message}`);
+      res.destroy(error as Error);
+    }
+  }
+}
+
+/** Which employees the viewer may see, from the role that grants the report permission. */
+function viewerScope(user: NonNullable<AuthenticatedRequest['user']>) {
+  const scope = resolveEmployeeReportScope(
+    user,
+    MODULE_NAME.CORE_HR,
+    EMPLOYEE_REPORT_PERMISSION.action,
+  );
+  if (!hasAnyScope(scope))
+    throw new ForbiddenException('You do not have permission to access this report.');
+  return scope;
 }
