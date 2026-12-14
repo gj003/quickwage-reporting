@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Get,
   Logger,
+  Param,
   Query,
   Req,
   Res,
@@ -13,6 +14,7 @@ import {
   ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiProduces,
   ApiQuery,
   ApiTags,
@@ -44,6 +46,13 @@ import {
   buildReportingManagersQuery,
   toManagerRow,
 } from './employee-managers.query.js';
+import {
+  EMPLOYEE_INFO_MAX_PREVIEW_ROWS,
+  EMPLOYEE_INFO_REPORTS,
+  buildEmployeeInfoQuery,
+  parseInfoReport,
+  toInfoRow,
+} from './employee-info.reports.js';
 import { hasAnyScope, resolveEmployeeReportScope } from './employee-report-scope.js';
 
 /**
@@ -241,6 +250,74 @@ export class EmployeeReportsController {
       previewLimit: REPORTING_MANAGERS_MAX_PREVIEW_ROWS,
       title: 'Reporting Managers',
       filenameBase: 'reporting-managers',
+    });
+  }
+
+  @Get('info/:report')
+  @ApiOperation({
+    summary: 'Employee Info reports',
+    description:
+      'Keka Employee Info lists, one per report key: ' +
+      Object.entries(EMPLOYEE_INFO_REPORTS)
+        .map(([key, r]) => `${key} (${r.title})`)
+        .join(', ') +
+      '. Needs the CORE_HR EXPORT permission (HR Manager and Admin roles).',
+  })
+  @ApiParam({ name: 'report', enum: Object.keys(EMPLOYEE_INFO_REPORTS) })
+  @ApiQuery({
+    name: 'format',
+    enum: FORMATS,
+    required: false,
+    description: 'json (preview, max 500 rows), xlsx or pdf. Default json.',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
+  })
+  @ApiQuery({ name: 'department_id', required: false, type: Number })
+  @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
+  @ApiQuery({ name: 'legal_entity_id', required: false, type: String })
+  @ApiQuery({ name: 'location_id', required: false, type: Number })
+  @ApiQuery({
+    name: 'document_type_id',
+    required: false,
+    type: Number,
+    description: 'documents report only: one document type.',
+  })
+  @ApiProduces(
+    'application/json',
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  @ApiOkResponse({ description: 'JSON rows, or a file download for xlsx/pdf.' })
+  @ApiForbiddenResponse({ description: 'Missing a required report permission.' })
+  async info(
+    @Param('report') reportParam: string,
+    @Query() query: Record<string, string | undefined>,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ) {
+    const user = req.user!;
+    const report = parseInfoReport(reportParam);
+    const format = parseFormat(query.format);
+    const filters = parseFilters(query);
+    const { sql, params } = buildEmployeeInfoQuery({
+      companyId: user.company_id,
+      viewerUserId: user.user_id,
+      scope: viewerScope(user),
+      filters,
+      report,
+      query,
+      limit: format === 'json' ? EMPLOYEE_INFO_MAX_PREVIEW_ROWS : undefined,
+    });
+    await this.sendStreamed(req, res, format, {
+      sql,
+      params,
+      mapRow: toInfoRow(report),
+      previewLimit: EMPLOYEE_INFO_MAX_PREVIEW_ROWS,
+      title: EMPLOYEE_INFO_REPORTS[report].title,
+      filenameBase: `employee-${report}`,
     });
   }
 
