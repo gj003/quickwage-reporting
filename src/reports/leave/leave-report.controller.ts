@@ -49,11 +49,32 @@ import {
   LeaveRequestResponse,
   LeaveRequestResponseDTO,
 } from './dto/leave-request.dto';
+import {
+  HourlyLeaveRequestFiltersDTO,
+  HourlyLeaveRequestRequestDTO,
+  HourlyLeaveRequestResponse,
+  HourlyLeaveRequestResponseDTO,
+} from './dto/hourly-leave-request.dto';
+import {
+  LeaveExpiryFiltersDTO,
+  LeaveExpiryRequestDTO,
+  LeaveExpiryResponse,
+  LeaveExpiryResponseDTO,
+} from './dto/leave-expiry.dto';
+import {
+  CompOffRequestFiltersDTO,
+  CompOffRequestRequestDTO,
+  CompOffRequestResponse,
+  CompOffRequestResponseDTO,
+} from './dto/compoff-request.dto';
 import type { Request, Response } from 'express';
 import { RejectedLeaveListService } from './services/rejected-leave-list.service';
 import { LeaveCarryoverListService } from './services/leave-carryover-list.service';
 import { LeaveBalanceListService } from './services/leave-balance-list.service';
 import { LeaveRequestListService } from './services/leave-request-list.service';
+import { HourlyLeaveRequestListService } from './services/hourly-leave-request-list.service';
+import { LeaveExpiryListService } from './services/leave-expiry-list.service';
+import { CompOffRequestListService } from './services/compoff-request-list.service';
 import { ReportDownloadService } from '../services/report-download.service';
 import { ReportEmailService, type EmailReportResult } from '../services/report-email.service';
 import type { ReportFormat } from '../report.types';
@@ -65,6 +86,9 @@ export enum LeaveReportType {
   CARRYOVERS = 'carryovers',
   BALANCE = 'balance',
   REQUESTS = 'requests',
+  HOURLY_REQUESTS = 'hourly-requests',
+  EXPIRY = 'expiry',
+  COMPOFF_REQUESTS = 'compoff-requests',
 }
 
 interface ReportConfig<F extends object> {
@@ -85,6 +109,9 @@ export class LeaveReportController {
     private readonly _carryoverService: LeaveCarryoverListService,
     private readonly _balanceService: LeaveBalanceListService,
     private readonly _requestService: LeaveRequestListService,
+    private readonly _hourlyRequestService: HourlyLeaveRequestListService,
+    private readonly _expiryService: LeaveExpiryListService,
+    private readonly _compOffService: CompOffRequestListService,
     private readonly _download: ReportDownloadService,
     private readonly _email: ReportEmailService,
   ) {
@@ -122,6 +149,33 @@ export class LeaveReportController {
         filtersDto: LeaveRequestFiltersDTO,
         listAll: (companyId, loginUserId, dto) =>
           this._requestService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.HOURLY_REQUESTS]: {
+        title: 'Team Hourly Leave Detailed Requests',
+        filenameBase: 'hourly-leave-requests',
+        filtersDto: HourlyLeaveRequestFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._hourlyRequestService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.EXPIRY]: {
+        title: 'Team Leave/Compensatory-Off Expiry Report',
+        filenameBase: 'leave-expiry',
+        filtersDto: LeaveExpiryFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._expiryService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.COMPOFF_REQUESTS]: {
+        title: 'Team Employees Compensatory Off Requests',
+        filenameBase: 'compoff-requests',
+        filtersDto: CompOffRequestFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._compOffService.listAll(companyId, loginUserId, dto) as unknown as Promise<
             Record<string, unknown>[]
           >,
       },
@@ -196,6 +250,60 @@ export class LeaveReportController {
   ): Promise<LeaveRequestResponse> {
     res.locals.message = 'Record successfully found.';
     return this._requestService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('compoff-requests')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Employees Compensatory Off Requests',
+    description:
+      'Comp-off applications of employees with their dates, duration, status and last approval remark.',
+  })
+  @ApiOkResponse({ type: CompOffRequestResponseDTO })
+  async compOffRequests(
+    @Query() dto: CompOffRequestRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<CompOffRequestResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._compOffService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('expiry')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Leave/Compensatory-Off Expiry Report',
+    description:
+      'Leave and compensatory-off expiry summary for the selected leave plan and date range.',
+  })
+  @ApiOkResponse({ type: LeaveExpiryResponseDTO })
+  async expiry(
+    @Query() dto: LeaveExpiryRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveExpiryResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._expiryService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('hourly-requests')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Hourly Leave Detailed Requests',
+    description:
+      'Daily breakdown of employee hourly leave requests, with approval status, for the selected duration.',
+  })
+  @ApiOkResponse({ type: HourlyLeaveRequestResponseDTO })
+  async hourlyRequests(
+    @Query() dto: HourlyLeaveRequestRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<HourlyLeaveRequestResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._hourlyRequestService.list(req.user.company_id, req.user.user_id, dto);
   }
 
   @Get(':type/download')
