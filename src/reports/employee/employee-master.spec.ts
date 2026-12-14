@@ -5,7 +5,7 @@ import {
   resolveEmployeeReportScope,
   type EmployeeReportScope,
 } from './employee-report-scope.js';
-import { parseFilters } from './employee-reports.controller.js';
+import { parseFilters } from './employee-report-params.js';
 
 const RUN = 'RUN_EMPLOYEE_REPORTS';
 const grant = (role_code: string, extra: object = {}) => ({

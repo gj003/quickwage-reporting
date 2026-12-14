@@ -8,25 +8,24 @@ first-party package pointers); the README is the unmodified Nest starter.
 
 ## Commands
 
-Package manager is yarn (`yarn.lock`), but `package-lock.json` is also tracked and the release
-workflow checks for it — keep both in sync when changing dependencies.
+Package manager is npm (`package-lock.json`).
 
 | Task | Command |
 |---|---|
-| Dev server (watch) | `yarn start:dev` |
-| Build | `yarn build` |
-| Unit tests | `yarn test` (Vitest, `**/*.spec.ts`) |
-| Single test file | `yarn vitest run src/app.controller.spec.ts` |
-| Single test by name | `yarn vitest run -t "name"` |
-| E2E tests | `yarn test:e2e` (`test/*.e2e-spec.ts`, `vitest.config.e2e.ts`) |
-| Lint | `yarn lint` / `yarn lint:fix` (oxlint, type-aware) |
-| Format | `yarn format` / `yarn format:check` (prettier) |
+| Dev server (watch) | `npm run start:dev` |
+| Build | `npm run build` |
+| Unit tests | `npm test` (Vitest, `**/*.spec.ts`) |
+| Single test file | `npx vitest run src/app.controller.spec.ts` |
+| Single test by name | `npx vitest run -t "name"` |
+| E2E tests | `npm run test:e2e` (`test/*.e2e-spec.ts`, `vitest.config.e2e.ts`) |
+| Lint | `npm run lint` / `npm run lint:fix` (oxlint, type-aware) |
+| Format | `npm run format` / `npm run format:check` (prettier) |
 
 Tests use Vitest with globals: mocks are `vi.fn()`, not `jest.fn()`.
 
 ## Running locally
 
-`docker compose up` starts the app (`yarn start:dev`, host port **3001** → container 3000,
+`docker compose up` starts the app (`npm run start:dev`, host port **3001** → container 3000,
 debugger on 9229), Postgres 17, and Adminer (`ADMINER_PORT`, default 8080). Config comes from
 `.env` (copy `.env.example`). Swagger is served at both the default path and `/swagger`.
 
@@ -37,8 +36,15 @@ debugger on 9229), Postgres 17, and Adminer (`ADMINER_PORT`, default 8080). Conf
 Authorize), forces `DB_SYNCHRONIZE=false`, and keeps `node_modules` in a named volume.
 `sh ./scripts/dev-hrms.sh test` runs the tests in the container.
 
-Husky `pre-commit` and `pre-push` hooks run `yarn format && yarn lint` via
+Husky `pre-commit` and `pre-push` hooks run format and lint via
 `docker exec report_and_analysis`, so the compose container must be running to commit/push.
+
+## Auth
+
+Routes opt in to auth: `@UseGuards(JwtAuthGuard)` (`src/auth/jwt-auth.guard.ts`) verifies the bearer token
+with `JWT_SECRET` and loads the user. For HRMS role permissions add `PermissionGuard` after it with
+`@RequirePermissions({ module, action })` (all listed are required); it loads the user's roles
+onto `request.user`. Swagger bearer auth is named `JWT_AUTH_NAME`.
 
 ## Architecture
 

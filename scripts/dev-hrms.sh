@@ -25,7 +25,7 @@ case "${1:-up}" in
     echo "Reporting API: http://localhost:3001/swagger  (Authorize with an HRMS access token)"
     ;;
   test)
-    $COMPOSE exec -T report_and_analysis yarn test
+    $COMPOSE exec -T report_and_analysis npm test
     ;;
   logs)
     $COMPOSE logs -f report_and_analysis

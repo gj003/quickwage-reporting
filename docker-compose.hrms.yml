@@ -30,8 +30,8 @@ services:
         export DB_USER="$${DB_USERNAME:-$$DB_USER}" DB_SYNCHRONIZE=false NODE_ENV=development PORT=3000
         # Windows bind mounts send no file events; poll so watch mode sees edits.
         export TSC_WATCHFILE=DynamicPriorityPolling TSC_WATCHDIRECTORY=DynamicPriorityPolling
-        [ -d node_modules/.bin ] || yarn install --frozen-lockfile
-        yarn start:dev
+        [ -d node_modules/.bin ] || npm ci
+        npm run start:dev
 
 networks:
   hrms:

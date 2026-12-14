@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
+import { ReportingNotificationsService } from '../common/notifications/reporting-notifications.service.js';
+import { Body, Optional, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
-  ApiBearerAuth,
   ApiOkResponse,
   ApiOperation,
   ApiProduces,
@@ -35,11 +35,13 @@ const sampleData = [
   { id: 4, name: 'Diana', department: 'Engineering', salary: 110000, joined: '2021-11-30' },
 ];
 
-@ApiBearerAuth()
 @ApiTags('reports')
 @Controller('reports')
 export class ReportsController {
-  constructor(private readonly reports: ReportService) {}
+  constructor(
+    private readonly reports: ReportService,
+    @Optional() private readonly notifications?: ReportingNotificationsService,
+  ) {}
 
   @Get('sample')
   @ApiOperation({
@@ -77,10 +79,13 @@ export class ReportsController {
     @Query('format') format: ReportFormat,
     @Query('title') title: string | undefined,
     @Res() res: Response,
+    @Req() request?: Request,
   ) {
     const report = await this.reports.generate(sampleData, {
       format,
       title: title ?? 'Employee Report',
+      notification:
+        (await this.notifications?.resolveRecipient(request?.headers.authorization)) ?? undefined,
     });
     this.send(res, report);
   }
@@ -139,8 +144,14 @@ export class ReportsController {
     @Query('format') format: ReportFormat,
     @Body() body: { title?: string; rows: Record<string, unknown>[] },
     @Res() res: Response,
+    @Req() request?: Request,
   ) {
-    const report = await this.reports.generate(body.rows, { format, title: body.title });
+    const report = await this.reports.generate(body.rows, {
+      format,
+      title: body.title,
+      notification:
+        (await this.notifications?.resolveRecipient(request?.headers.authorization)) ?? undefined,
+    });
     this.send(res, report);
   }
 
@@ -183,11 +194,19 @@ export class ReportsController {
     @Res() res: Response,
   ) {
     const total = Math.min(Math.max(Number(count ?? 10000), 1), 1_000_000);
-    const options = { format, title: 'Large Report', filename: `large-${total}.${format}` };
-    res.set(this.reports.headersFor(options));
-
     const ac = new AbortController();
-    req.on('close', () => ac.abort());
+    res.once('close', () => {
+      if (!res.writableFinished) ac.abort();
+    });
+    const options = {
+      format,
+      title: 'Large Report',
+      filename: `large-${total}.${format}`,
+      signal: ac.signal,
+      notification:
+        (await this.notifications?.resolveRecipient(req.headers.authorization)) ?? undefined,
+    };
+    res.set(this.reports.headersFor(options));
 
     await this.reports.stream(fakeRows(total, ac.signal), res, options);
   }

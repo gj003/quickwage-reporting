@@ -37,3 +37,12 @@ When a task depends on how the app behaves in production - an error users hit, a
 
 - The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
 - Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+
+## Migration policy: single initial schema
+
+- Do not create or generate any new migration files, including timestamped or feature-specific migrations. Keep the existing single initial schema definition as the schema baseline.
+- Define new tables and columns in entities. Preserve the existing metadata-driven additive deployment workflow: build compiles entities; `migration:prodrun` discovers compiled entities and applies missing tables/columns before API startup. `migration:generate` rebuilds the schema and must not emit new migration files.
+- Keep runtime TypeORM synchronization disabled. Do not replace the additive deployment step with unrestricted `synchronize()` or reset/delete migration history to replay an initial migration.
+- Preserve existing data and schema objects. Renames, removals, type/default changes, existing-table constraint/index changes and data backfills require explicit reviewed handling; do not infer destructive changes from entity edits.
+- A new required column on a populated table needs an entity default or an explicit backfill. If neither exists, fail safely and roll back rather than deleting data or silently relaxing the schema.
+- Test schema additions, repeat-run idempotency, preservation of existing rows and rollback behavior. Do not execute schema changes against production unless explicitly authorized.
