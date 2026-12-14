@@ -39,7 +39,11 @@ import {
   parseGroupBy,
   toHeadcountRows,
 } from './employee-headcount.query.js';
-import { buildReportingManagersQuery, toManagerRow } from './employee-managers.query.js';
+import {
+  REPORTING_MANAGERS_MAX_PREVIEW_ROWS,
+  buildReportingManagersQuery,
+  toManagerRow,
+} from './employee-managers.query.js';
 import { hasAnyScope, resolveEmployeeReportScope } from './employee-report-scope.js';
 
 /**
@@ -112,39 +116,14 @@ export class EmployeeReportsController {
       includeSensitive,
       limit: format === 'json' ? EMPLOYEE_MASTER_MAX_PREVIEW_ROWS : undefined,
     });
-    const mapRow = toLabelledRow(includeSensitive);
-
-    if (format === 'json') {
-      const rows = (await this.dataSource.query(sql, params)).map(mapRow);
-      res.json({
-        rows,
-        count: rows.length,
-        truncated: rows.length === EMPLOYEE_MASTER_MAX_PREVIEW_ROWS,
-      });
-      return;
-    }
-
-    const date = new Date().toISOString().slice(0, 10);
-    const options = {
-      format,
+    await this.sendStreamed(req, res, format, {
+      sql,
+      params,
+      mapRow: toLabelledRow(includeSensitive),
+      previewLimit: EMPLOYEE_MASTER_MAX_PREVIEW_ROWS,
       title: 'Employee Master Details',
-      filename: `employee-master-${date}.${format}`,
-    };
-    const ac = new AbortController();
-    req.on('close', () => ac.abort());
-    // Opened before the headers, so a failing query is still a clean JSON error.
-    const rows = await openRawQueryCursor(this.dataSource, sql, params, {
-      mapRow,
-      signal: ac.signal,
+      filenameBase: 'employee-master',
     });
-    res.set(this.reports.headersFor(options));
-    try {
-      await this.reports.stream(rows, res, options);
-    } catch (error) {
-      // Headers are already sent: a JSON error can't follow, so cut the download.
-      this.logger.error(`Employee master export failed: ${(error as Error).message}`);
-      res.destroy(error as Error);
-    }
   }
 
   @Get('headcount')
@@ -215,20 +194,19 @@ export class EmployeeReportsController {
   @ApiOperation({
     summary: 'Reporting Managers',
     description:
-      'One row per reporting manager with their direct reports and total team (everyone below them). ' +
-      'Filters apply to the employees counted. Needs the CORE_HR EXPORT permission (HR Manager and Admin roles).',
+      "Each employee with their reporting manager and L2 manager (the reporting manager's manager). " +
+      'Needs the CORE_HR EXPORT permission (HR Manager and Admin roles).',
   })
   @ApiQuery({
     name: 'format',
     enum: FORMATS,
     required: false,
-    description: 'json, xlsx or pdf. Default json.',
+    description: 'json (preview, max 500 rows), xlsx or pdf. Default json.',
   })
   @ApiQuery({
     name: 'status',
     required: false,
-    description:
-      'Comma-separated statuses of the employees counted, or ALL. Default ACTIVE,PROBATION.',
+    description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
   @ApiQuery({ name: 'department_id', required: false, type: Number })
   @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
@@ -254,10 +232,61 @@ export class EmployeeReportsController {
       viewerUserId: user.user_id,
       scope: viewerScope(user),
       filters,
+      limit: format === 'json' ? REPORTING_MANAGERS_MAX_PREVIEW_ROWS : undefined,
     });
-    // One row per manager: small enough for a plain query.
-    const rows = (await this.dataSource.query(sql, params)).map(toManagerRow);
-    await this.sendRows(res, format, rows, 'Reporting Managers', 'reporting-managers');
+    await this.sendStreamed(req, res, format, {
+      sql,
+      params,
+      mapRow: toManagerRow,
+      previewLimit: REPORTING_MANAGERS_MAX_PREVIEW_ROWS,
+      title: 'Reporting Managers',
+      filenameBase: 'reporting-managers',
+    });
+  }
+
+  /**
+   * Per-employee reports: a capped JSON preview, or every row streamed from a
+   * Postgres cursor into the file (constant memory).
+   */
+  private async sendStreamed(
+    req: AuthenticatedRequest,
+    res: Response,
+    format: ReturnType<typeof parseFormat>,
+    report: {
+      sql: string;
+      params: unknown[];
+      mapRow: (raw: Record<string, unknown>) => Record<string, unknown>;
+      previewLimit: number;
+      title: string;
+      filenameBase: string;
+    },
+  ): Promise<void> {
+    if (format === 'json') {
+      const rows = (await this.dataSource.query(report.sql, report.params)).map(report.mapRow);
+      res.json({ rows, count: rows.length, truncated: rows.length === report.previewLimit });
+      return;
+    }
+    const date = new Date().toISOString().slice(0, 10);
+    const options = {
+      format,
+      title: report.title,
+      filename: `${report.filenameBase}-${date}.${format}`,
+    };
+    const ac = new AbortController();
+    req.on('close', () => ac.abort());
+    // Opened before the headers, so a failing query is still a clean JSON error.
+    const rows = await openRawQueryCursor(this.dataSource, report.sql, report.params, {
+      mapRow: report.mapRow,
+      signal: ac.signal,
+    });
+    res.set(this.reports.headersFor(options));
+    try {
+      await this.reports.stream(rows, res, options);
+    } catch (error) {
+      // Headers are already sent: a JSON error can't follow, so cut the download.
+      this.logger.error(`${report.title} export failed: ${(error as Error).message}`);
+      res.destroy(error as Error);
+    }
   }
 
   /** Sends small, fully loaded report rows as JSON or a file download. */

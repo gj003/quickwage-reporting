@@ -12,34 +12,31 @@ const SCOPE = {
   headedBusinessUnits: false,
 };
 
-const build = (scope = SCOPE, filters = {}) =>
+const build = (scope = SCOPE, filters = {}, limit?: number) =>
   buildReportingManagersQuery({
     companyId: 'company-1',
     viewerUserId: 'viewer-1',
     scope,
     filters,
+    limit,
   });
 
 describe('buildReportingManagersQuery', () => {
   it('binds every value and uses each placeholder', () => {
-    const { sql, params } = build(SCOPE, { statuses: ['ACTIVE'], businessUnitId: 3 });
-    expect(params).toEqual(['company-1', ['ACTIVE'], 3]);
+    const { sql, params } = build(SCOPE, { statuses: ['ACTIVE'], businessUnitId: 3 }, 500);
+    expect(params).toEqual(['company-1', ['ACTIVE'], 3, 500]);
     expect(new Set(sql.match(/\$\d+/g)).size).toBe(params.length);
+    expect(sql).toMatch(/LIMIT \$4$/);
   });
 
-  it('counts direct reports and the whole team through a recursive chain', () => {
+  it('joins the reporting manager and, through them, the L2 manager', () => {
     const { sql } = build();
-    expect(sql).toContain('in_scope AS');
-    expect(sql).toContain('chain AS');
-    expect(sql).toContain('JOIN in_scope s ON s.manager_id = c.user_id');
+    expect(sql).toContain('m.user_id = j.reporting_manager_user_id');
+    expect(sql).toContain('m2.user_id = mj.reporting_manager_user_id');
   });
 
-  it('combines the reporting-tree scope CTE with its own in one WITH clause', () => {
-    const { sql, params } = build({ ...SCOPE, companyWide: false, reportingTree: true });
-    expect(sql.match(/WITH RECURSIVE/g)).toHaveLength(1);
-    expect(sql).toContain('reporting_tree AS');
-    expect(sql).toContain('in_scope AS');
-    expect(params).toEqual(['company-1', 'viewer-1']);
+  it('has no limit unless asked (file downloads stream every row)', () => {
+    expect(build().sql).not.toContain('LIMIT');
   });
 
   it('returns nothing when the viewer has no scope', () => {
@@ -48,23 +45,13 @@ describe('buildReportingManagersQuery', () => {
 });
 
 describe('toManagerRow', () => {
-  it('labels every column and turns counts into numbers', () => {
-    const row = toManagerRow({
-      emp_id: 'E1',
-      name: 'Asha Rao',
-      designation: null,
-      department: 'Engineering',
-      email: 'asha@example.test',
-      status: 'ACTIVE',
-      direct_reports: '3',
-      total_team: '7',
-    });
+  it('labels every column in order and blanks missing values', () => {
+    const row = toManagerRow({ c0: 'E1', c8: 'M1', c11: null });
     expect(Object.keys(row)).toEqual(REPORTING_MANAGER_COLUMNS.map((c) => c.label));
     expect(row).toMatchObject({
-      'Manager ID': 'E1',
-      Designation: '',
-      'Direct Reports': 3,
-      'Total Team': 7,
+      'Employee ID': 'E1',
+      'Reporting Manager ID': 'M1',
+      'L2 Manager ID': '',
     });
   });
 });
