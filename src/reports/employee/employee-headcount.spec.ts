@@ -41,10 +41,13 @@ describe('parseGroupBy', () => {
 
 describe('buildHeadcountQuery', () => {
   it('groups by the chosen dimension and binds every value', () => {
-    const { sql, params } = build('business_unit', { statuses: ['ACTIVE'], departmentId: 4 });
+    const { sql, params } = build('business_unit', {
+      statuses: ['ACTIVE'],
+      departments: { ids: [4], unassigned: false },
+    });
     expect(sql).toContain('bu.name');
     expect(sql).toContain('GROUP BY');
-    expect(params).toEqual(['company-1', ['ACTIVE'], 4]);
+    expect(params).toEqual(['company-1', ['ACTIVE'], [4]]);
     const placeholders = new Set(sql.match(/\$\d+/g));
     expect(placeholders.size).toBe(params.length);
   });

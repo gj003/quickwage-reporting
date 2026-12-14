@@ -1,5 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
-import { buildEmployeeMasterQuery, toLabelledRow } from './employee-master.query.js';
+import {
+  buildEmployeeMasterQuery,
+  toLabelledRow,
+  type EmployeeMasterFilters,
+} from './employee-master.query.js';
 import {
   hasAnyScope,
   resolveEmployeeReportScope,
@@ -102,13 +106,13 @@ describe('buildEmployeeMasterQuery', () => {
     const { sql, params } = buildEmployeeMasterQuery({
       ...base,
       scope: { ...NONE, companyWide: true },
-      filters: { statuses: ['ACTIVE'], departmentId: 7 },
+      filters: { statuses: ['ACTIVE'], departments: { ids: [7], unassigned: false } },
       limit: 500,
     });
     expect(sql).toContain('u.active_status = ANY($2)');
-    expect(sql).toContain('j.department_id = $3');
+    expect(sql).toContain('j.department_id = ANY($3)');
     expect(sql).toContain('LIMIT $4');
-    expect(params).toEqual(['c1', ['ACTIVE'], 7, 500]);
+    expect(params).toEqual(['c1', ['ACTIVE'], [7], 500]);
   });
 });
 
@@ -136,8 +140,46 @@ describe('parseFilters', () => {
     [{ department_id: 'abc' }],
     [{ location_id: '-1' }],
     [{ legal_entity_id: 'not-a-uuid' }],
+    [{ department_id: '1,abc' }],
   ])('rejects invalid input %o', (query) => {
     expect(() => parseFilters(query)).toThrow(BadRequestException);
+  });
+
+  it('reads comma-separated ids and unassigned, without duplicates', () => {
+    const f = parseFilters({
+      department_id: '3, 1,3,Unassigned',
+      legal_entity_id: 'AAAAAAAA-0000-4000-8000-000000000001',
+      location_id: '',
+    });
+    expect(f.departments).toEqual({ ids: [3, 1], unassigned: true });
+    expect(f.legalEntities).toEqual({
+      ids: ['aaaaaaaa-0000-4000-8000-000000000001'],
+      unassigned: false,
+    });
+    expect(f.locations).toBeUndefined();
+  });
+});
+
+describe('multi-select filter SQL', () => {
+  const sqlFor = (filters: EmployeeMasterFilters) =>
+    buildEmployeeMasterQuery({
+      companyId: 'c1',
+      viewerUserId: 'u1',
+      scope: { ...NONE, companyWide: true },
+      filters,
+      includeSensitive: false,
+    });
+
+  it('matches chosen ids or no value at all', () => {
+    const { sql, params } = sqlFor({ departments: { ids: [1, 2], unassigned: true } });
+    expect(sql).toContain('(j.department_id = ANY($2) OR j.department_id IS NULL)');
+    expect(params).toEqual(['c1', [1, 2]]);
+  });
+
+  it('can ask for unassigned only, with nothing bound', () => {
+    const { sql, params } = sqlFor({ locations: { ids: [], unassigned: true } });
+    expect(sql).toContain('j.work_location_id IS NULL');
+    expect(params).toEqual(['c1']);
   });
 });
 

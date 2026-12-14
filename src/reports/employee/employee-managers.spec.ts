@@ -23,8 +23,12 @@ const build = (scope = SCOPE, filters = {}, limit?: number) =>
 
 describe('buildReportingManagersQuery', () => {
   it('binds every value and uses each placeholder', () => {
-    const { sql, params } = build(SCOPE, { statuses: ['ACTIVE'], businessUnitId: 3 }, 500);
-    expect(params).toEqual(['company-1', ['ACTIVE'], 3, 500]);
+    const { sql, params } = build(
+      SCOPE,
+      { statuses: ['ACTIVE'], businessUnits: { ids: [3], unassigned: false } },
+      500,
+    );
+    expect(params).toEqual(['company-1', ['ACTIVE'], [3], 500]);
     expect(new Set(sql.match(/\$\d+/g)).size).toBe(params.length);
     expect(sql).toMatch(/LIMIT \$4$/);
   });

@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { UserStatus } from '../../common/enum/index.js';
 import type { EmployeeMasterFilters } from './employee-master.query.js';
+import type { IdFilter } from './employee-query-base.js';
 
 export const FORMATS = ['json', 'xlsx', 'pdf'] as const;
 export type EmployeeReportFormat = (typeof FORMATS)[number];
@@ -15,13 +16,45 @@ export function parseFormat(value: string | undefined): EmployeeReportFormat {
   return format as EmployeeReportFormat;
 }
 
-function parseId(name: string, value: string | undefined): number | undefined {
-  if (value === undefined || value === '') return undefined;
-  const id = Number(value);
-  if (!Number.isInteger(id) || id <= 0)
-    throw new BadRequestException(`${name} must be a positive integer`);
-  return id;
+export const UNASSIGNED = 'unassigned';
+
+/**
+ * A comma-separated multi-select filter: ids, and/or `unassigned` for
+ * employees with no value. Undefined when the parameter is absent or empty.
+ */
+function parseIdList<T extends number | string>(
+  name: string,
+  value: string | undefined,
+  parse: (raw: string) => T | undefined,
+  expected: string,
+): IdFilter<T> | undefined {
+  const items = (value ?? '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+  if (!items.length) return undefined;
+  const ids: T[] = [];
+  let unassigned = false;
+  for (const item of items) {
+    if (item.toLowerCase() === UNASSIGNED) {
+      unassigned = true;
+      continue;
+    }
+    const id = parse(item);
+    if (id === undefined)
+      throw new BadRequestException(
+        `${name} must be a comma-separated list of ${expected} or ${UNASSIGNED}`,
+      );
+    ids.push(id);
+  }
+  return { ids: [...new Set(ids)], unassigned };
 }
+
+const positiveInt = (raw: string) => {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : undefined;
+};
+const uuid = (raw: string) => (UUID.test(raw) ? raw.toLowerCase() : undefined);
 
 export function parseFilters(query: Record<string, string | undefined>): EmployeeMasterFilters {
   const requested = (query.status || DEFAULT_STATUSES.join(','))
@@ -33,15 +66,11 @@ export function parseFilters(query: Record<string, string | undefined>): Employe
   if (unknown.length) {
     throw new BadRequestException(`status must be ALL or any of: ${known.join(', ')}`);
   }
-  const legalEntityId = query.legal_entity_id || undefined;
-  if (legalEntityId && !UUID.test(legalEntityId))
-    throw new BadRequestException('legal_entity_id must be a UUID');
-
   return {
     statuses: requested.includes('ALL') ? undefined : requested,
-    departmentId: parseId('department_id', query.department_id),
-    businessUnitId: parseId('business_unit_id', query.business_unit_id),
-    legalEntityId,
-    locationId: parseId('location_id', query.location_id),
+    departments: parseIdList('department_id', query.department_id, positiveInt, 'integers'),
+    businessUnits: parseIdList('business_unit_id', query.business_unit_id, positiveInt, 'integers'),
+    legalEntities: parseIdList('legal_entity_id', query.legal_entity_id, uuid, 'UUIDs'),
+    locations: parseIdList('location_id', query.location_id, positiveInt, 'integers'),
   };
 }

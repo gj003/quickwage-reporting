@@ -53,6 +53,7 @@ import {
   parseInfoReport,
   toInfoRow,
 } from './employee-info.reports.js';
+import { FILTER_OPTIONS_SQL, toFilterOptions } from './employee-filter-options.query.js';
 import { hasAnyScope, resolveEmployeeReportScope } from './employee-report-scope.js';
 
 /**
@@ -63,6 +64,8 @@ export const EMPLOYEE_REPORT_PERMISSION = {
   module: MODULE_NAME.CORE_HR,
   action: 'EXPORT',
 } as const;
+
+const MULTI_SELECT = 'Comma-separated ids from GET /reports/employees/filters, and/or unassigned.';
 
 @ApiTags('reports >> employees')
 @ApiBearerAuth(JWT_AUTH_NAME)
@@ -76,6 +79,22 @@ export class EmployeeReportsController {
     private readonly reports: ReportService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
+
+  @Get('filters')
+  @ApiOperation({
+    summary: 'Report filter options',
+    description:
+      'Business units, departments, locations and legal entities for the report filter dropdowns. ' +
+      'Pass the chosen ids (comma-separated, or unassigned) to any employee report.',
+  })
+  @ApiOkResponse({
+    description: '{ businessUnits, departments, locations, legalEntities }: [{ id, label }]',
+  })
+  async filters(@Req() req: AuthenticatedRequest) {
+    const user = req.user!;
+    viewerScope(user);
+    return toFilterOptions(await this.dataSource.query(FILTER_OPTIONS_SQL, [user.company_id]));
+  }
 
   @Get('master')
   @ApiOperation({
@@ -95,10 +114,10 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, type: Number })
-  @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
-  @ApiQuery({ name: 'legal_entity_id', required: false, type: String })
-  @ApiQuery({ name: 'location_id', required: false, type: Number })
+  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
   @ApiProduces(
     'application/json',
     'application/pdf',
@@ -159,10 +178,10 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, type: Number })
-  @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
-  @ApiQuery({ name: 'legal_entity_id', required: false, type: String })
-  @ApiQuery({ name: 'location_id', required: false, type: Number })
+  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
   @ApiProduces(
     'application/json',
     'application/pdf',
@@ -217,10 +236,10 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, type: Number })
-  @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
-  @ApiQuery({ name: 'legal_entity_id', required: false, type: String })
-  @ApiQuery({ name: 'location_id', required: false, type: Number })
+  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
   @ApiProduces(
     'application/json',
     'application/pdf',
@@ -275,10 +294,10 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, type: Number })
-  @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
-  @ApiQuery({ name: 'legal_entity_id', required: false, type: String })
-  @ApiQuery({ name: 'location_id', required: false, type: Number })
+  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
   @ApiQuery({
     name: 'document_type_id',
     required: false,

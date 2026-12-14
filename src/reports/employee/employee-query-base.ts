@@ -3,10 +3,16 @@ import type { EmployeeReportScope } from './employee-report-scope.js';
 export interface EmployeeFilters {
   /** Employee statuses to include; empty or undefined means all. */
   statuses?: string[];
-  departmentId?: number;
-  businessUnitId?: number;
-  legalEntityId?: string;
-  locationId?: number;
+  departments?: IdFilter<number>;
+  businessUnits?: IdFilter<number>;
+  legalEntities?: IdFilter<string>;
+  locations?: IdFilter<number>;
+}
+
+/** A multi-select filter (as in Keka): chosen ids, plus employees with none set. */
+export interface IdFilter<T extends number | string> {
+  ids: T[];
+  unassigned: boolean;
 }
 
 export interface EmployeeQueryContext {
@@ -51,14 +57,16 @@ export function buildEmployeeWhere(
   const { filters } = ctx;
   if (filters.statuses?.length)
     where.push(`u.active_status = ANY(${binder.bind(filters.statuses)})`);
-  if (filters.departmentId !== undefined)
-    where.push(`j.department_id = ${binder.bind(filters.departmentId)}`);
-  if (filters.businessUnitId !== undefined)
-    where.push(`j.business_unit_id = ${binder.bind(filters.businessUnitId)}`);
-  if (filters.legalEntityId)
-    where.push(`j.legal_entity_id = ${binder.bind(filters.legalEntityId)}`);
-  if (filters.locationId !== undefined)
-    where.push(`j.work_location_id = ${binder.bind(filters.locationId)}`);
+  const idFilters = [
+    ['j.department_id', filters.departments],
+    ['j.business_unit_id', filters.businessUnits],
+    ['j.legal_entity_id', filters.legalEntities],
+    ['j.work_location_id', filters.locations],
+  ] as const;
+  for (const [column, filter] of idFilters) {
+    const condition = idFilterSql(column, filter, binder);
+    if (condition) where.push(condition);
+  }
 
   const ctes: string[] = [];
   if (!ctx.scope.companyWide) {
@@ -96,4 +104,18 @@ export function buildEmployeeWhere(
 /** Joins CTE definitions (`name AS (...)`) into one `WITH RECURSIVE` prefix, or ''. */
 export function withClause(ctes: string[]): string {
   return ctes.length ? `WITH RECURSIVE ${ctes.join(',\n')}\n` : '';
+}
+
+/** `col = ANY(ids)`, `col IS NULL`, or both ORed; null when the filter is not set. */
+function idFilterSql(
+  column: string,
+  filter: IdFilter<number | string> | undefined,
+  binder: ParamBinder,
+): string | null {
+  if (!filter) return null;
+  const parts: string[] = [];
+  if (filter.ids.length) parts.push(`${column} = ANY(${binder.bind(filter.ids)})`);
+  if (filter.unassigned) parts.push(`${column} IS NULL`);
+  if (!parts.length) return null;
+  return parts.length === 1 ? parts[0] : `(${parts.join(' OR ')})`;
 }
