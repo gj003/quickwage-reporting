@@ -43,7 +43,7 @@ export class ParamBinder {
 export function buildEmployeeWhere(
   ctx: EmployeeQueryContext,
   binder: ParamBinder,
-): { cte: string; where: string[] } {
+): { ctes: string[]; cte: string; where: string[] } {
   // $1 is always the company; scope subqueries reuse it.
   const company = binder.bind(ctx.companyId);
   const where = [`u.company_id = ${company}`, 'u.deleted_at IS NULL'];
@@ -60,22 +60,21 @@ export function buildEmployeeWhere(
   if (filters.locationId !== undefined)
     where.push(`j.work_location_id = ${binder.bind(filters.locationId)}`);
 
-  let cte = '';
+  const ctes: string[] = [];
   if (!ctx.scope.companyWide) {
     // Bound only when a scope uses it: Postgres rejects parameters it can't type.
     let viewer: string | undefined;
     const me = () => (viewer ??= binder.bind(ctx.viewerUserId));
     const allowed: string[] = [];
     if (ctx.scope.reportingTree) {
-      cte = `WITH RECURSIVE reporting_tree AS (
+      ctes.push(`reporting_tree AS (
     SELECT jd.user_id FROM job_details jd
     WHERE jd.reporting_manager_user_id = ${me()} AND jd.deleted_at IS NULL
   UNION
     SELECT jd.user_id FROM job_details jd
     JOIN reporting_tree rt ON jd.reporting_manager_user_id = rt.user_id
     WHERE jd.deleted_at IS NULL
-)
-`;
+)`);
       allowed.push('u.user_id IN (SELECT user_id FROM reporting_tree)');
     }
     if (ctx.scope.headedDepartments) {
@@ -91,5 +90,10 @@ export function buildEmployeeWhere(
     // No scope at all must return nothing, never everything.
     where.push(allowed.length ? `(${allowed.join(' OR ')})` : 'FALSE');
   }
-  return { cte, where };
+  return { ctes, cte: withClause(ctes), where };
+}
+
+/** Joins CTE definitions (`name AS (...)`) into one `WITH RECURSIVE` prefix, or ''. */
+export function withClause(ctes: string[]): string {
+  return ctes.length ? `WITH RECURSIVE ${ctes.join(',\n')}\n` : '';
 }

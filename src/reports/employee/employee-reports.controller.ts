@@ -39,6 +39,7 @@ import {
   parseGroupBy,
   toHeadcountRows,
 } from './employee-headcount.query.js';
+import { buildReportingManagersQuery, toManagerRow } from './employee-managers.query.js';
 import { hasAnyScope, resolveEmployeeReportScope } from './employee-report-scope.js';
 
 /**
@@ -201,22 +202,84 @@ export class EmployeeReportsController {
     // One row per group, so a plain query is fine here (no cursor needed).
     const rows = toHeadcountRows(groupBy, await this.dataSource.query(sql, params));
 
+    await this.sendRows(
+      res,
+      format,
+      rows,
+      `Headcount by ${HEADCOUNT_GROUPS[groupBy].label}`,
+      `headcount-${groupBy.replace('_', '-')}`,
+    );
+  }
+
+  @Get('managers')
+  @ApiOperation({
+    summary: 'Reporting Managers',
+    description:
+      'One row per reporting manager with their direct reports and total team (everyone below them). ' +
+      'Filters apply to the employees counted. Needs the CORE_HR EXPORT permission (HR Manager and Admin roles).',
+  })
+  @ApiQuery({
+    name: 'format',
+    enum: FORMATS,
+    required: false,
+    description: 'json, xlsx or pdf. Default json.',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    description:
+      'Comma-separated statuses of the employees counted, or ALL. Default ACTIVE,PROBATION.',
+  })
+  @ApiQuery({ name: 'department_id', required: false, type: Number })
+  @ApiQuery({ name: 'business_unit_id', required: false, type: Number })
+  @ApiQuery({ name: 'legal_entity_id', required: false, type: String })
+  @ApiQuery({ name: 'location_id', required: false, type: Number })
+  @ApiProduces(
+    'application/json',
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  @ApiOkResponse({ description: 'JSON rows, or a file download for xlsx/pdf.' })
+  @ApiForbiddenResponse({ description: 'Missing a required report permission.' })
+  async managers(
+    @Query() query: Record<string, string | undefined>,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ) {
+    const user = req.user!;
+    const format = parseFormat(query.format);
+    const filters = parseFilters(query);
+    const { sql, params } = buildReportingManagersQuery({
+      companyId: user.company_id,
+      viewerUserId: user.user_id,
+      scope: viewerScope(user),
+      filters,
+    });
+    // One row per manager: small enough for a plain query.
+    const rows = (await this.dataSource.query(sql, params)).map(toManagerRow);
+    await this.sendRows(res, format, rows, 'Reporting Managers', 'reporting-managers');
+  }
+
+  /** Sends small, fully loaded report rows as JSON or a file download. */
+  private async sendRows(
+    res: Response,
+    format: ReturnType<typeof parseFormat>,
+    rows: Record<string, unknown>[],
+    title: string,
+    filenameBase: string,
+  ): Promise<void> {
     if (format === 'json') {
       res.json({ rows, count: rows.length });
       return;
     }
-
     const date = new Date().toISOString().slice(0, 10);
-    const options = {
-      format,
-      title: `Headcount by ${HEADCOUNT_GROUPS[groupBy].label}`,
-      filename: `headcount-${groupBy.replace('_', '-')}-${date}.${format}`,
-    };
+    const options = { format, title, filename: `${filenameBase}-${date}.${format}` };
     res.set(this.reports.headersFor(options));
     try {
       await this.reports.stream(rows, res, options);
     } catch (error) {
-      this.logger.error(`Headcount export failed: ${(error as Error).message}`);
+      // Headers are already sent: a JSON error can't follow, so cut the download.
+      this.logger.error(`${title} export failed: ${(error as Error).message}`);
       res.destroy(error as Error);
     }
   }
