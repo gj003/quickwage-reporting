@@ -9,6 +9,13 @@ import { LeaveRequestListService } from './services/leave-request-list.service';
 import { HourlyLeaveRequestListService } from './services/hourly-leave-request-list.service';
 import { LeaveExpiryListService } from './services/leave-expiry-list.service';
 import { CompOffRequestListService } from './services/compoff-request-list.service';
+import { LeaveAccruedListService } from './services/leave-accrued-list.service';
+import { LeaveConsumedListService } from './services/leave-consumed-list.service';
+import { LeaveOpeningClosingListService } from './services/leave-opening-closing-list.service';
+import { LeaveBalanceYtdListService } from './services/leave-balance-ytd-list.service';
+import { LeaveNegativeBalanceListService } from './services/leave-negative-balance-list.service';
+import { TeamLeaveBalancesListService } from './services/team-leave-balances-list.service';
+import { LeaveUnplannedRequestListService } from './services/leave-unplanned-request-list.service';
 
 @Module({
   imports: [AuthModule, DatabaseModule],
@@ -21,6 +28,13 @@ import { CompOffRequestListService } from './services/compoff-request-list.servi
     HourlyLeaveRequestListService,
     LeaveExpiryListService,
     CompOffRequestListService,
+    LeaveAccruedListService,
+    LeaveConsumedListService,
+    LeaveOpeningClosingListService,
+    LeaveBalanceYtdListService,
+    LeaveNegativeBalanceListService,
+    TeamLeaveBalancesListService,
+    LeaveUnplannedRequestListService,
   ],
   exports: [],
 })

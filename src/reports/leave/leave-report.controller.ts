@@ -67,6 +67,48 @@ import {
   CompOffRequestResponse,
   CompOffRequestResponseDTO,
 } from './dto/compoff-request.dto';
+import {
+  LeaveAccruedFiltersDTO,
+  LeaveAccruedRequestDTO,
+  LeaveAccruedResponse,
+  LeaveAccruedResponseDTO,
+} from './dto/leave-accrued.dto';
+import {
+  LeaveConsumedFiltersDTO,
+  LeaveConsumedRequestDTO,
+  LeaveConsumedResponse,
+  LeaveConsumedResponseDTO,
+} from './dto/leave-consumed.dto';
+import {
+  LeaveOpeningClosingFiltersDTO,
+  LeaveOpeningClosingRequestDTO,
+  LeaveOpeningClosingResponse,
+  LeaveOpeningClosingResponseDTO,
+} from './dto/leave-opening-closing.dto';
+import {
+  LeaveBalanceYtdFiltersDTO,
+  LeaveBalanceYtdRequestDTO,
+  LeaveBalanceYtdResponse,
+  LeaveBalanceYtdResponseDTO,
+} from './dto/leave-balance-ytd.dto';
+import {
+  LeaveNegativeBalanceFiltersDTO,
+  LeaveNegativeBalanceRequestDTO,
+  LeaveNegativeBalanceResponse,
+  LeaveNegativeBalanceResponseDTO,
+} from './dto/leave-negative-balance.dto';
+import {
+  TeamLeaveBalancesFiltersDTO,
+  TeamLeaveBalancesRequestDTO,
+  TeamLeaveBalancesResponse,
+  TeamLeaveBalancesResponseDTO,
+} from './dto/team-leave-balances.dto';
+import {
+  LeaveUnplannedRequestFiltersDTO,
+  LeaveUnplannedRequestRequestDTO,
+  LeaveUnplannedRequestResponse,
+  LeaveUnplannedRequestResponseDTO,
+} from './dto/leave-unplanned-request.dto';
 import type { Request, Response } from 'express';
 import { RejectedLeaveListService } from './services/rejected-leave-list.service';
 import { LeaveCarryoverListService } from './services/leave-carryover-list.service';
@@ -75,6 +117,13 @@ import { LeaveRequestListService } from './services/leave-request-list.service';
 import { HourlyLeaveRequestListService } from './services/hourly-leave-request-list.service';
 import { LeaveExpiryListService } from './services/leave-expiry-list.service';
 import { CompOffRequestListService } from './services/compoff-request-list.service';
+import { LeaveAccruedListService } from './services/leave-accrued-list.service';
+import { LeaveConsumedListService } from './services/leave-consumed-list.service';
+import { LeaveOpeningClosingListService } from './services/leave-opening-closing-list.service';
+import { LeaveBalanceYtdListService } from './services/leave-balance-ytd-list.service';
+import { LeaveNegativeBalanceListService } from './services/leave-negative-balance-list.service';
+import { TeamLeaveBalancesListService } from './services/team-leave-balances-list.service';
+import { LeaveUnplannedRequestListService } from './services/leave-unplanned-request-list.service';
 import { ReportDownloadService } from '../services/report-download.service';
 import { ReportEmailService, type EmailReportResult } from '../services/report-email.service';
 import type { ReportFormat } from '../report.types';
@@ -89,6 +138,13 @@ export enum LeaveReportType {
   HOURLY_REQUESTS = 'hourly-requests',
   EXPIRY = 'expiry',
   COMPOFF_REQUESTS = 'compoff-requests',
+  ACCRUED = 'accrued',
+  CONSUMED = 'consumed',
+  OPENING_CLOSING = 'opening-closing',
+  BALANCE_YTD = 'balance-ytd',
+  NEGATIVE_BALANCE = 'negative-balance',
+  TEAM_BALANCES = 'team-balances',
+  UNPLANNED_REQUESTS = 'unplanned-requests',
 }
 
 interface ReportConfig<F extends object> {
@@ -112,6 +168,13 @@ export class LeaveReportController {
     private readonly _hourlyRequestService: HourlyLeaveRequestListService,
     private readonly _expiryService: LeaveExpiryListService,
     private readonly _compOffService: CompOffRequestListService,
+    private readonly _accruedService: LeaveAccruedListService,
+    private readonly _consumedService: LeaveConsumedListService,
+    private readonly _openingClosingService: LeaveOpeningClosingListService,
+    private readonly _balanceYtdService: LeaveBalanceYtdListService,
+    private readonly _negativeBalanceService: LeaveNegativeBalanceListService,
+    private readonly _teamBalancesService: TeamLeaveBalancesListService,
+    private readonly _unplannedRequestService: LeaveUnplannedRequestListService,
     private readonly _download: ReportDownloadService,
     private readonly _email: ReportEmailService,
   ) {
@@ -176,6 +239,69 @@ export class LeaveReportController {
         filtersDto: CompOffRequestFiltersDTO,
         listAll: (companyId, loginUserId, dto) =>
           this._compOffService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.ACCRUED]: {
+        title: 'Leave Accrued By Team Employees',
+        filenameBase: 'leave-accrued',
+        filtersDto: LeaveAccruedFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._accruedService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.CONSUMED]: {
+        title: 'Leave Consumed By Team Employees',
+        filenameBase: 'leave-consumed',
+        filtersDto: LeaveConsumedFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._consumedService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.OPENING_CLOSING]: {
+        title: 'Opening and Closing Leave Balances Of Team Employees',
+        filenameBase: 'leave-opening-closing',
+        filtersDto: LeaveOpeningClosingFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._openingClosingService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.BALANCE_YTD]: {
+        title: 'Team Employees Leave Balance YTD',
+        filenameBase: 'leave-balance-ytd',
+        filtersDto: LeaveBalanceYtdFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._balanceYtdService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.NEGATIVE_BALANCE]: {
+        title: 'Team Employees With Negative Leave Balance',
+        filenameBase: 'leave-negative-balance',
+        filtersDto: LeaveNegativeBalanceFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._negativeBalanceService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.TEAM_BALANCES]: {
+        title: 'Team Leave Balances',
+        filenameBase: 'team-leave-balances',
+        filtersDto: TeamLeaveBalancesFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._teamBalancesService.listAll(companyId, loginUserId, dto) as unknown as Promise<
+            Record<string, unknown>[]
+          >,
+      },
+      [LeaveReportType.UNPLANNED_REQUESTS]: {
+        title: 'Team Unplanned Leave Requests',
+        filenameBase: 'unplanned-leave-requests',
+        filtersDto: LeaveUnplannedRequestFiltersDTO,
+        listAll: (companyId, loginUserId, dto) =>
+          this._unplannedRequestService.listAll(companyId, loginUserId, dto) as unknown as Promise<
             Record<string, unknown>[]
           >,
       },
@@ -286,6 +412,132 @@ export class LeaveReportController {
   ): Promise<LeaveExpiryResponse> {
     res.locals.message = 'Record successfully found.';
     return this._expiryService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('accrued')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Leave Accrued By Team Employees',
+    description:
+      'This report shows the leave accrued for the employees for the selected leave type and date range.',
+  })
+  @ApiOkResponse({ type: LeaveAccruedResponseDTO })
+  async accrued(
+    @Query() dto: LeaveAccruedRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveAccruedResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._accruedService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('unplanned-requests')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Unplanned Leave Requests',
+    description:
+      'Unplanned (same-day or back-dated) leave requests of employees with approval status, for the selected duration.',
+  })
+  @ApiOkResponse({ type: LeaveUnplannedRequestResponseDTO })
+  async unplannedRequests(
+    @Query() dto: LeaveUnplannedRequestRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveUnplannedRequestResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._unplannedRequestService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('team-balances')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Leave Balances',
+    description:
+      'Leave balances of employees for the selected leave plan and calendar year, including the annual quota per leave type.',
+  })
+  @ApiOkResponse({ type: TeamLeaveBalancesResponseDTO })
+  async teamBalances(
+    @Query() dto: TeamLeaveBalancesRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<TeamLeaveBalancesResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._teamBalancesService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('negative-balance')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Employees With Negative Leave Balance',
+    description:
+      'Employees with any negative leave balance in the selected leave plan, with accrued and consumed totals in the window.',
+  })
+  @ApiOkResponse({ type: LeaveNegativeBalanceResponseDTO })
+  async negativeBalance(
+    @Query() dto: LeaveNegativeBalanceRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveNegativeBalanceResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._negativeBalanceService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('balance-ytd')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Team Employees Leave Balance YTD',
+    description:
+      'Leave balances of employees for the selected leave plan with accrued and consumed totals for the year-to-date window.',
+  })
+  @ApiOkResponse({ type: LeaveBalanceYtdResponseDTO })
+  async balanceYtd(
+    @Query() dto: LeaveBalanceYtdRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveBalanceYtdResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._balanceYtdService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('opening-closing')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Opening and Closing Leave Balances Of Team Employees',
+    description:
+      'Opening and closing leave balances of employees for the selected leave plan and date range, with accrued, credit and consumed totals per leave type.',
+  })
+  @ApiOkResponse({ type: LeaveOpeningClosingResponseDTO })
+  async openingClosing(
+    @Query() dto: LeaveOpeningClosingRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveOpeningClosingResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._openingClosingService.list(req.user.company_id, req.user.user_id, dto);
+  }
+
+  @Get('consumed')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @ApiOperation({
+    summary: 'Leave Consumed By Team Employees',
+    description:
+      'This report shows the consumed leave of employees for the selected leave type and date range.',
+  })
+  @ApiOkResponse({ type: LeaveConsumedResponseDTO })
+  async consumed(
+    @Query() dto: LeaveConsumedRequestDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveConsumedResponse> {
+    res.locals.message = 'Record successfully found.';
+    return this._consumedService.list(req.user.company_id, req.user.user_id, dto);
   }
 
   @Get('hourly-requests')
