@@ -114,10 +114,34 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({
+    name: 'department_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'business_unit_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'legal_entity_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: 'unassigned',
+  })
+  @ApiQuery({
+    name: 'location_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
   @ApiProduces(
     'application/json',
     'application/pdf',
@@ -178,10 +202,34 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({
+    name: 'department_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'business_unit_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'legal_entity_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: 'unassigned',
+  })
+  @ApiQuery({
+    name: 'location_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
   @ApiProduces(
     'application/json',
     'application/pdf',
@@ -236,10 +284,34 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({
+    name: 'department_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'business_unit_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'legal_entity_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: 'unassigned',
+  })
+  @ApiQuery({
+    name: 'location_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
   @ApiProduces(
     'application/json',
     'application/pdf',
@@ -294,10 +366,34 @@ export class EmployeeReportsController {
     required: false,
     description: 'Comma-separated statuses, or ALL. Default ACTIVE,PROBATION.',
   })
-  @ApiQuery({ name: 'department_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'business_unit_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'legal_entity_id', required: false, description: MULTI_SELECT })
-  @ApiQuery({ name: 'location_id', required: false, description: MULTI_SELECT })
+  @ApiQuery({
+    name: 'department_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'business_unit_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
+  @ApiQuery({
+    name: 'legal_entity_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: 'unassigned',
+  })
+  @ApiQuery({
+    name: 'location_id',
+    required: false,
+    type: String,
+    description: MULTI_SELECT,
+    example: '2,unassigned',
+  })
   @ApiQuery({
     name: 'document_type_id',
     required: false,
