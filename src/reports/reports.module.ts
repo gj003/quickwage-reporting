@@ -4,9 +4,16 @@ import { ReportsController } from './reports.controller';
 import { LeaveModule } from './leave/leave.module';
 import { EmployeeReportsModule } from './employee/employee-reports.module.js';
 import { ReportsSharedModule } from './services/reports-shared.module';
+import { ExpenseReportsModule } from './expense/expense-reports.module';
 
 @Module({
-  imports: [ReportsSharedModule, LeaveModule, EmployeeReportsModule, ReportingNotificationsModule],
+  imports: [
+    ReportsSharedModule,
+    LeaveModule,
+    EmployeeReportsModule,
+    ExpenseReportsModule,
+    ReportingNotificationsModule,
+  ],
   controllers: [ReportsController],
   providers: [],
   exports: [],
