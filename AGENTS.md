@@ -1,5 +1,78 @@
 # AGENTS.md
 
+## Repository coding instructions
+
+Apply these instructions in every session and to all added or updated code.
+
+- Generate human-readable entity codes (for example GOAL_0001) in database entities using the existing generatePrefixedCode utility. Do not create another number/code generator.
+- Do not use the crypto library; replace it with bcrypt wherever hashing is required, using the existing helpers. Do not substitute irreversible bcrypt hashes for required credential encryption or provider signatures; explain any such conflict.
+- Goals and performance-review primary keys must use entity-specific names such as performance_review_template_id, rather than id.
+- Define request/response DTOs and contracts in the relevant DTO files. Do not define interfaces or DTOs in controllers, services, or interface files. Move affected goals/performance-review contracts into their respective DTOs.
+- created_at, updated_at and deleted_at are readonly entity columns managed by the database/ORM. Do not assign these values in controllers or services; add database defaults/triggers where needed.
+- Extend the existing pagination DTOs for paginated requests/responses. Collection GET APIs must support filters and pagination; test filter/search results.
+- Store database entity enum-like values as varchar, not database enums.
+- Reuse centralized error handling (the registered global AllExceptionsFilter); do not duplicate generic handleError handlers per service. Provider reconciliation may catch failures to persist its explicit synchronization state.
+- Add ApiOperation and ApiOkResponse to API handlers, including goals and performance-review APIs; document created responses where applicable.
+- Use the existing HasPermission decorator on every API. Do not implement a new permission helper or decorator.
+- Add useful structured service logs without secrets or sensitive message contents.
+- Use DatabaseService wrappers for entity CRUD and transactions.
+- Delete APIs must soft-delete records unless hard deletion is explicitly requested.
+- Put entity files directly in src/database/entities, not subdirectories.
+- Every entity must have an indexed company_id relation for tenancy. Take company_id from the authenticated user when creating records and scope reads/writes to that company.
+- Add required entity relations and explicit entity-specific primary key column names.
+- Add request/response DTO Swagger schemas with faker examples, including valid object and array examples.
+- Add tests for every added/updated scenario, including valid/invalid requests, response contracts, tenancy, filters/search, pagination, and migrations when applicable.
+
+Apply these rules to the requested scope. Do not silently expand a feature task into a repository-wide legacy schema refactor.
+
+### How these rules map to this repository
+
+Some names above come from the HRMS backend. In this reporting service:
+
+- The permission decorator is `@RequirePermissions({ module, action })` from `src/auth/auth.decorators.ts`, enforced by `PermissionGuard` after `JwtAuthGuard` (`@UseGuards(JwtAuthGuard, PermissionGuard)`). It requires ALL listed permissions, where HRMS's `@HasPermission` is any-of. Use it as the existing decorator; do not add another.
+- No global `AllExceptionsFilter` is registered here yet. Throw Nest `HttpException`s and let Nest's default handling respond; do not add per-service `handleError` wrappers.
+- The pagination DTOs are `PaginationRequestDTO` and `PaginatedResponseDTO` in `src/common/classes/pagination.dto.ts`.
+- Successful responses are wrapped by `SuccessResponseInterceptor`; set `res.locals.message` for the message.
+
+## Compliance checks for generated changes
+
+- Before reporting completion, audit every added or changed API against these rules. Follow the existing `paginationRequestDTO` and `PaginatedResponseDTO` names; do not introduce a duplicate PaginationDTO abstraction.
+- Keep internal contracts, including permission payload types and uploaded-document shapes, in the appropriate `*.dto.ts` files as well as public request/response DTOs.
+- For new PostgreSQL tables, use the single initial schema and additive deployment workflow described below; add tests proving database-managed timestamp defaults and update triggers work for direct SQL, not just ORM writes. `deleted_at` stays nullable until an explicit soft delete; do not set it at creation.
+- Rules apply to new and modified code in this repository. Report untouched legacy violations separately rather than claiming the entire repository complies. A broader legacy schema refactor must be explicitly in scope.
+
+## Report features required for every new report
+
+Every new report (in any module, not only expenses) must ship with the same capabilities as the
+expense reports in `src/reports/expense/`. Reuse that implementation; do not build parallel
+versions per module.
+
+- **Run**: a paginated JSON endpoint (extend `PaginationRequestDTO` / `PaginatedResponseDTO`) with the
+  report's filters and `search`. Rows come from a report definition (columns with key, label, kind),
+  never from ad-hoc shaping in controllers. Reject filters the report does not support.
+- **Columns**: expose `GET …/{type}/columns` (key, label, kind, position, default_visible) and accept
+  a `columns` selection (choose and order) on run, export and schedule. Validate keys against the
+  definition.
+- **Download**: export through `ReportExportService` (`report_export_jobs`): return the file when it is
+  ready quickly, otherwise an in-progress message, then notify the requester (inbox + push, no file URL
+  or report data in the message) when it is ready or failed.
+- **Saved views**: support Save As New, Save, **Rename** and set/clear **Default** through
+  `ReportSavedViewService` (`report_saved_views`): filters, visible columns in order,
+  `show_column_filters`, `is_default`. Views are per user and report, names unique per user and report
+  (case-insensitive, 409 on clash), one default per user and report, soft delete.
+- **Scheduling**: register the report so it appears in the schedule options
+  (`GET …/schedules/options`) and can be scheduled through `ReportScheduleService`
+  (`report_schedules`, `report_schedule_runs`): Daily/Weekly/Monthly, time and IANA time zone,
+  recipients and CC (active employees of the same company), email subject (max 50) and note (max 250),
+  format, filters/columns or a saved view, pause/resume, edit, soft delete, and View Logs (next
+  trigger, last modified by, created, delivery history). The scheduler re-checks the owner's access
+  before each send.
+- Every report, view and schedule API uses `@RequirePermissions` with the report's permission and takes
+  company/user from the token. Add tests for run, columns, export, views (including rename and
+  default) and scheduling of the new report, plus a PostgreSQL integration test of its SQL.
+- The report's Swagger row DTO must list exactly the definition's column keys (see the contract test
+  in `src/reports/expense/dto/expense-report.dto.spec.ts`).
+
 ## NestJS
 
 This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.

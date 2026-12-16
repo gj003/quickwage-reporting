@@ -2,6 +2,26 @@ const { Table, TableColumn } = require('typeorm');
 const { TableUtils } = require('typeorm/schema-builder/util/TableUtils');
 const path = require('node:path');
 
+/**
+ * Keeps `updated_at` database-managed for direct SQL updates, not only ORM
+ * saves. Applied to NEW tables only; existing tables need reviewed handling.
+ */
+async function addUpdatedAtTrigger(runner, source, metadata) {
+  const column = metadata.columns.find(c => c.databaseName === 'updated_at');
+  if (!column || !/^timestamp/.test(String(column.type))) return;
+  const tableName = metadata.tableName;
+  const schema = metadata.schema || source.driver.options.schema;
+  const schemaPrefix = schema ? `${source.driver.escape(schema)}.` : '';
+  const fn = `${schemaPrefix}quickwage_set_updated_at`;
+  const escapedTable = `${schemaPrefix}${source.driver.escape(tableName)}`;
+  const trigger = source.driver.escape(`trg_${tableName}_updated_at`.slice(0, 63));
+  await runner.query(
+    `CREATE OR REPLACE FUNCTION ${fn}() RETURNS trigger AS $$ BEGIN NEW.updated_at = clock_timestamp(); RETURN NEW; END $$ LANGUAGE plpgsql`,
+  );
+  await runner.query(`DROP TRIGGER IF EXISTS ${trigger} ON ${escapedTable}`);
+  await runner.query(`CREATE TRIGGER ${trigger} BEFORE UPDATE ON ${escapedTable} FOR EACH ROW EXECUTE FUNCTION ${fn}()`);
+}
+
 /** Additive deployment: never drops, renames or changes an existing column. */
 async function applyAdditions(source) {
   const runner = source.createQueryRunner();
@@ -17,7 +37,7 @@ async function applyAdditions(source) {
       const existing = await runner.getTable(metadata.tablePath);
       if (!existing) {
         await runner.createTable(desired, true, false, false);
-        created.push(desired);
+        created.push({ table: desired, metadata });
         continue;
       }
       for (const column of metadata.columns) {
@@ -35,9 +55,10 @@ async function applyAdditions(source) {
       }
     }
     // All referenced tables now exist. Constraints/indexes are only created for NEW tables.
-    for (const table of created) {
+    for (const { table, metadata } of created) {
       if (table.indices.length) await runner.createIndices(table, [...table.indices]);
       if (table.foreignKeys.length) await runner.createForeignKeys(table, [...table.foreignKeys]);
+      await addUpdatedAtTrigger(runner, source, metadata);
     }
     await runner.commitTransaction();
     return { tables: created.length, columns };
