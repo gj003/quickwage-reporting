@@ -2,27 +2,23 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from 'src/auth/auth.module';
 import { PermissionGuard } from 'src/auth/permission.guard';
 import { DatabaseModule } from 'src/database/database.module';
-import { ReportingNotificationsModule } from 'src/common/notifications/reporting-notifications.module';
-import { ExpenseReportsController } from './expense-reports.controller';
+import { createReportPlatformController } from '../platform/report-platform.controller';
+import { ReportPlatformModule } from '../platform/report-platform.module';
+import { EXPENSE_REPORT_PERMISSION, REPORT_MODULE_EXPENSE } from './dto/expense-report.dto';
 import { ExpenseReportService } from './expense-report.service';
-import { ReportExportService } from './report-export.service';
-import { ReportSavedViewService } from './report-saved-view.service';
-import { ReportSavedViewsController } from './report-saved-views.controller';
-import { ReportScheduleService } from './report-schedule.service';
-import { ReportScheduleRunnerService } from './report-schedule-runner.service';
-import { ReportSchedulesController } from './report-schedules.controller';
+import { ExpenseReportsController } from './expense-reports.controller';
+
+export const ExpenseReportPlatformController = createReportPlatformController({
+  module: REPORT_MODULE_EXPENSE,
+  basePath: 'reports/expenses',
+  permission: EXPENSE_REPORT_PERMISSION,
+  tag: 'reports >> expenses',
+  name: 'Expense',
+});
 
 @Module({
-  imports: [AuthModule, DatabaseModule, ReportingNotificationsModule],
-  // Views and schedules first: their static paths must win over /:type/... routes.
-  controllers: [ReportSavedViewsController, ReportSchedulesController, ExpenseReportsController],
-  providers: [
-    PermissionGuard,
-    ExpenseReportService,
-    ReportExportService,
-    ReportSavedViewService,
-    ReportScheduleService,
-    ReportScheduleRunnerService,
-  ],
+  imports: [AuthModule, DatabaseModule, ReportPlatformModule],
+  controllers: [ExpenseReportPlatformController, ExpenseReportsController],
+  providers: [PermissionGuard, ExpenseReportService],
 })
 export class ExpenseReportsModule {}

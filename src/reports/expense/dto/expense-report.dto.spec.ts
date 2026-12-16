@@ -18,11 +18,11 @@ import {
   TravelDeskBookingHistoryRowDTO,
 } from './expense-report.dto';
 import {
-  ExpenseReportExportRequestDTO,
+  CreateReportExportDTO,
   ReportExportJobListRequestDTO,
-} from './report-export-job.dto';
-import { CreateReportSavedViewDTO, UpdateReportSavedViewDTO } from './report-saved-view.dto';
-import { CreateReportScheduleDTO, UpdateReportScheduleDTO } from './report-schedule.dto';
+} from '../../platform/dto/report-export-job.dto';
+import { CreateReportSavedViewDTO, UpdateReportSavedViewDTO } from '../../platform/dto/report-saved-view.dto';
+import { CreateReportScheduleDTO, UpdateReportScheduleDTO } from '../../platform/dto/report-schedule.dto';
 
 const ROW_DTOS: Record<ExpenseReportType, new () => object> = {
   [ExpenseReportType.TRAVEL_DESK_BOOKING_HISTORY]: TravelDeskBookingHistoryRowDTO,
@@ -121,9 +121,9 @@ describe('ExpenseReportRequestDTO validation', () => {
 
 describe('export DTO validation', () => {
   it('requires a pdf or xlsx format', async () => {
-    expect(await errorsFor(ExpenseReportExportRequestDTO, { format: 'xlsx' })).toEqual([]);
-    expect(await errorsFor(ExpenseReportExportRequestDTO, { format: 'csv' })).toEqual(['format']);
-    expect(await errorsFor(ExpenseReportExportRequestDTO, {})).toEqual(['format']);
+    expect(await errorsFor(CreateReportExportDTO, { format: 'xlsx' })).toEqual([]);
+    expect(await errorsFor(CreateReportExportDTO, { format: 'csv' })).toEqual(['format']);
+    expect(await errorsFor(CreateReportExportDTO, {})).toEqual(['format']);
   });
 
   it('validates export list filters', async () => {
@@ -137,7 +137,7 @@ describe('export DTO validation', () => {
     expect(
       await errorsFor(ReportExportJobListRequestDTO, {
         status: 'DONE',
-        report_type: 'payroll',
+        report_type: 'x'.repeat(81),
         format: 'csv',
       }),
     ).toEqual(['format', 'report_type', 'status']);
@@ -172,7 +172,7 @@ describe('saved view and schedule DTO validation', () => {
         columns: ['Claim Number'],
         company_id: 'x',
       }),
-    ).toEqual(['columns', 'company_id', 'filters', 'name']);
+    ).toEqual(['columns', 'company_id', 'name']);
     expect(await errorsFor(UpdateReportSavedViewDTO, { name: 'Renamed' })).toEqual([]);
     expect(await errorsFor(UpdateReportSavedViewDTO, { report_type: 'expense-claims' })).toEqual([
       'report_type',

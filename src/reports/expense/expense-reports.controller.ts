@@ -1,12 +1,6 @@
 import {
-  Body,
   Controller,
-  Delete,
   Get,
-  Param,
-  ParseEnumPipe,
-  ParseUUIDPipe,
-  Post,
   Query,
   Req,
   Res,
@@ -16,15 +10,9 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
-  ApiConflictResponse,
-  ApiCreatedResponse,
   ApiForbiddenResponse,
-  ApiGoneResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
-  ApiParam,
-  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -44,23 +32,13 @@ import {
   ExpenseReportCatalogRequestDTO,
   EXPENSE_REPORT_PERMISSION,
   ExpenseReportCatalogResponseDTO,
-  ExpenseReportColumnsResponseDTO,
   ExpenseReportFilterOptionsResponseDTO,
   ExpenseReportRequestDTO,
   ExpenseReportType,
   ProjectWiseExpenseResponseDTO,
   TravelDeskBookingHistoryResponseDTO,
 } from './dto/expense-report.dto';
-import {
-  ExpenseReportExportRequestDTO,
-  ReportExportJobCreatedResponseDTO,
-  ReportExportJobDeletedResponseDTO,
-  ReportExportJobListRequestDTO,
-  ReportExportJobListResponseDTO,
-  ReportExportJobResponseDTO,
-} from './dto/report-export-job.dto';
 import { ExpenseReportService } from './expense-report.service';
-import { ReportExportService } from './report-export.service';
 
 const FOUND = 'Record successfully found.';
 
@@ -72,10 +50,7 @@ const FOUND = 'Record successfully found.';
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
 @ApiForbiddenResponse({ description: 'Missing the EXPENSE VIEW_EXPENSE_DASHBOARD permission.' })
 export class ExpenseReportsController {
-  constructor(
-    private readonly reports: ExpenseReportService,
-    private readonly exports: ReportExportService,
-  ) {}
+  constructor(private readonly reports: ExpenseReportService) {}
 
   // --- catalog & filters ----------------------------------------------------------
 
@@ -100,123 +75,6 @@ export class ExpenseReportsController {
   filters(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
     res.locals.message = FOUND;
     return this.reports.filterOptions(req.user!.company_id);
-  }
-
-  @Get(':type/columns')
-  @ApiOperation({
-    summary: 'Report columns',
-    description:
-      'Every column the report can show, in default order, for Customise Columns, saved views, exports and schedules.',
-  })
-  @ApiParam({ name: 'type', enum: ExpenseReportType, enumName: 'ExpenseReportType' })
-  @ApiOkResponse({ type: ExpenseReportColumnsResponseDTO })
-  columns(
-    @Param('type', new ParseEnumPipe(ExpenseReportType)) type: ExpenseReportType,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    res.locals.message = FOUND;
-    return this.reports.columns(type);
-  }
-
-  // --- exports (download, in-progress status, history) ----------------------------
-
-  @Post(':type/exports')
-  @ApiOperation({
-    summary: 'Download a report (start an export)',
-    description:
-      'Generates the full report as a pdf or xlsx file. If it is ready within a few seconds the job is returned as COMPLETED with a download_path. ' +
-      'Otherwise it is returned as PROCESSING with an in-progress message; generation continues in the background and the user is notified (inbox + push) when the file is ready.',
-  })
-  @ApiParam({ name: 'type', enum: ExpenseReportType, enumName: 'ExpenseReportType' })
-  @ApiCreatedResponse({ type: ReportExportJobCreatedResponseDTO })
-  async createExport(
-    @Param('type', new ParseEnumPipe(ExpenseReportType)) type: ExpenseReportType,
-    @Body() dto: ExpenseReportExportRequestDTO,
-    @Req() req: AuthenticatedRequest,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const user = req.user!;
-    const { format, columns, ...filters } = dto;
-    const request = this.reports.exportRequest(type, user.company_id, format, filters, columns);
-    const job = await this.exports.start(
-      { company_id: user.company_id, user_id: user.user_id },
-      request,
-    );
-    res.locals.message = job.message;
-    return job;
-  }
-
-  @Get('exports')
-  @ApiOperation({
-    summary: 'My report downloads',
-    description: 'Report exports requested by the logged-in user, newest first.',
-  })
-  @ApiOkResponse({ type: ReportExportJobListResponseDTO })
-  listExports(
-    @Query() dto: ReportExportJobListRequestDTO,
-    @Req() req: AuthenticatedRequest,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    res.locals.message = FOUND;
-    return this.exports.list(requester(req), dto);
-  }
-
-  @Get('exports/:report_export_job_id')
-  @ApiOperation({
-    summary: 'Report export status',
-    description: 'Poll this until status is COMPLETED (download_ready) or FAILED.',
-  })
-  @ApiOkResponse({ type: ReportExportJobResponseDTO })
-  @ApiNotFoundResponse({ description: 'No such export for this user.' })
-  async getExport(
-    @Param('report_export_job_id', ParseUUIDPipe) id: string,
-    @Req() req: AuthenticatedRequest,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const job = await this.exports.get(requester(req), id);
-    res.locals.message = job.message;
-    return job;
-  }
-
-  @Get('exports/:report_export_job_id/download')
-  @ApiOperation({ summary: 'Download a finished report file' })
-  @ApiProduces(
-    'application/pdf',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  )
-  @ApiOkResponse({ description: 'The report file as an attachment.' })
-  @ApiConflictResponse({ description: 'The report is still being generated, or it failed.' })
-  @ApiGoneResponse({ description: 'The download has expired.' })
-  @ApiNotFoundResponse({ description: 'No such export for this user.' })
-  async download(
-    @Param('report_export_job_id', ParseUUIDPipe) id: string,
-    @Req() req: AuthenticatedRequest,
-    @Res() res: Response,
-  ): Promise<void> {
-    const file = await this.exports.download(requester(req), id);
-    const asciiName = file.file_name.replace(/[^\w.-]/g, '_');
-    res
-      .set({
-        'Content-Type': file.mime_type,
-        'Content-Disposition': `attachment; filename="${asciiName}"`,
-        'Content-Length': String(file.content.length),
-        'Cache-Control': 'private, no-store',
-      })
-      .send(file.content);
-  }
-
-  @Delete('exports/:report_export_job_id')
-  @ApiOperation({ summary: 'Remove a report download from my list (soft delete)' })
-  @ApiOkResponse({ type: ReportExportJobDeletedResponseDTO })
-  @ApiNotFoundResponse({ description: 'No such export for this user.' })
-  async removeExport(
-    @Param('report_export_job_id', ParseUUIDPipe) id: string,
-    @Req() req: AuthenticatedRequest,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const result = await this.exports.remove(requester(req), id);
-    res.locals.message = 'Report export deleted successfully.';
-    return result;
   }
 
   // --- run reports (paginated JSON) -------------------------------------------------
@@ -379,9 +237,4 @@ export class ExpenseReportsController {
     res.locals.message = FOUND;
     return this.reports.run(type, req.user!.company_id, dto);
   }
-}
-
-/** Tenancy and ownership always come from the verified token, never the request. */
-function requester(req: AuthenticatedRequest) {
-  return { company_id: req.user!.company_id, user_id: req.user!.user_id };
 }

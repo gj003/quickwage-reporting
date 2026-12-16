@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Logger } from '@nestjs/common';
-import { ExpenseReportType } from './dto/expense-report.dto';
-import { ExpenseReportService } from './expense-report.service';
+import { ExpenseReportType } from '../expense/dto/expense-report.dto';
+import { ExpenseReportService } from '../expense/expense-report.service';
 import { fakeDatabase, type FakeDatabase } from './fake-database.testspec';
 import { ReportSavedViewService } from './report-saved-view.service';
 
@@ -11,6 +11,7 @@ const OWNER = {
   company_id: '22222222-2222-4222-8222-222222222222',
   user_id: '11111111-1111-4111-8111-111111111111',
 };
+const reports = new ExpenseReportService({} as never);
 const TABLE = 'ReportSavedViewEntity';
 
 describe('ReportSavedViewService', () => {
@@ -20,11 +21,11 @@ describe('ReportSavedViewService', () => {
   beforeAll(() => Logger.overrideLogger(false));
   beforeEach(() => {
     db = fakeDatabase();
-    service = new ReportSavedViewService(db as never, new ExpenseReportService({} as never));
+    service = new ReportSavedViewService(db as never);
   });
 
   const create = (overrides: Record<string, unknown> = {}, owner = OWNER) =>
-    service.create(owner, {
+    service.create(reports, owner, {
       report_type: ExpenseReportType.EXPENSE_CLAIMS,
       name: 'Paid claims',
       filters: { status: 'PAID' },
@@ -70,7 +71,7 @@ describe('ReportSavedViewService', () => {
   it('renames, re-saves and keeps a single default view per report', async () => {
     const first = await create({ is_default: true });
     const second = await create({ name: 'Second' });
-    const renamed = await service.update(OWNER, second.report_saved_view_id, {
+    const renamed = await service.update(reports, OWNER, second.report_saved_view_id, {
       name: 'Test Travel desk report',
       columns: ['employee_name'],
       is_default: true,
@@ -81,9 +82,9 @@ describe('ReportSavedViewService', () => {
       filters: { status: 'PAID' },
       is_default: true,
     });
-    expect((await service.get(OWNER, first.report_saved_view_id)).is_default).toBe(false);
+    expect((await service.get(reports, OWNER, first.report_saved_view_id)).is_default).toBe(false);
     await expect(
-      service.update(OWNER, second.report_saved_view_id, { name: 'paid claims' }),
+      service.update(reports, OWNER, second.report_saved_view_id, { name: 'paid claims' }),
     ).rejects.toMatchObject({ status: 409 });
   });
 
@@ -98,7 +99,7 @@ describe('ReportSavedViewService', () => {
     });
     await create({}, { ...OWNER, company_id: '44444444-4444-4444-8444-444444444444' });
 
-    const page = await service.list(OWNER, {
+    const page = await service.list(reports, OWNER, {
       report_type: ExpenseReportType.EXPENSE_CLAIMS,
       search: 'view',
       page: 1,
@@ -111,15 +112,15 @@ describe('ReportSavedViewService', () => {
   it('hides other users’ views and soft-deletes', async () => {
     const view = await create();
     const stranger = { ...OWNER, user_id: '99999999-9999-4999-8999-999999999999' };
-    await expect(service.get(stranger, view.report_saved_view_id)).rejects.toMatchObject({
+    await expect(service.get(reports, stranger, view.report_saved_view_id)).rejects.toMatchObject({
       status: 404,
     });
-    await expect(service.remove(stranger, view.report_saved_view_id)).rejects.toMatchObject({
+    await expect(service.remove(reports, stranger, view.report_saved_view_id)).rejects.toMatchObject({
       status: 404,
     });
-    await service.remove(OWNER, view.report_saved_view_id);
+    await service.remove(reports, OWNER, view.report_saved_view_id);
     expect(db.tables[TABLE][0].deleted_at).toBeInstanceOf(Date);
-    await expect(service.get(OWNER, view.report_saved_view_id)).rejects.toMatchObject({
+    await expect(service.get(reports, OWNER, view.report_saved_view_id)).rejects.toMatchObject({
       status: 404,
     });
   });

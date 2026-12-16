@@ -100,7 +100,7 @@ function request(
 /** Waits for background work: the job reaching a final status. */
 async function settle(service: ReportExportService, id: string) {
   await vi.waitFor(async () => {
-    const job = await service.get(OWNER, id);
+    const job = await service.get('EXPENSE', OWNER, id);
     expect([ReportExportJobStatus.COMPLETED, ReportExportJobStatus.FAILED]).toContain(job.status);
   });
 }
@@ -121,6 +121,7 @@ describe('ReportExportService', () => {
       db as never,
       new ReportService(new XlsxService(), new PdfService()),
       notifications as never,
+      { get: () => ({ basePath: 'reports/expenses' }) } as never,
     );
   });
 
@@ -139,7 +140,7 @@ describe('ReportExportService', () => {
     expect(job.file_name).toMatch(/^expense-claims-\d{4}-\d{2}-\d{2}\.xlsx$/);
     expect(db.rows[0]).toMatchObject({ company_id: OWNER.company_id, user_id: OWNER.user_id });
 
-    const file = await service.download(OWNER, job.report_export_job_id);
+    const file = await service.download('EXPENSE', OWNER, job.report_export_job_id);
     expect(file.content.subarray(0, 2).toString()).toBe('PK'); // xlsx zip
     expect(file.mime_type).toContain('spreadsheetml');
     expect(notifications.sendPushNotification).not.toHaveBeenCalled();
@@ -163,7 +164,7 @@ describe('ReportExportService', () => {
       download_path: null,
       message: EXPORT_MESSAGES.PROCESSING,
     });
-    await expect(service.download(OWNER, job.report_export_job_id)).rejects.toMatchObject({
+    await expect(service.download('EXPENSE', OWNER, job.report_export_job_id)).rejects.toMatchObject({
       status: 409,
     });
 
@@ -181,7 +182,7 @@ describe('ReportExportService', () => {
     // No download URL or report contents in the push payload.
     expect(JSON.stringify(message)).not.toMatch(/\/exports\/|EXPCLM|INR/);
 
-    const file = await service.download(OWNER, job.report_export_job_id);
+    const file = await service.download('EXPENSE', OWNER, job.report_export_job_id);
     expect(file.content.subarray(0, 4).toString()).toBe('%PDF');
   });
 
@@ -197,14 +198,14 @@ describe('ReportExportService', () => {
     expect(job.status).toBe(ReportExportJobStatus.PROCESSING);
     await settle(service, job.report_export_job_id);
 
-    const failed = await service.get(OWNER, job.report_export_job_id);
+    const failed = await service.get('EXPENSE', OWNER, job.report_export_job_id);
     expect(failed).toMatchObject({ status: ReportExportJobStatus.FAILED, download_ready: false });
     expect(failed.error_message).not.toContain('secret_table');
     await vi.waitFor(() => expect(notifications.sendPushNotification).toHaveBeenCalledTimes(1));
     expect(notifications.sendPushNotification.mock.calls[0][1].title).toContain(
       'could not be generated',
     );
-    await expect(service.download(OWNER, job.report_export_job_id)).rejects.toMatchObject({
+    await expect(service.download('EXPENSE', OWNER, job.report_export_job_id)).rejects.toMatchObject({
       status: 409,
       message: EXPORT_MESSAGES.FAILED,
     });
@@ -227,7 +228,7 @@ describe('ReportExportService', () => {
     await settle(service, job.report_export_job_id);
     await vi.waitFor(() => expect(db.rows[0].notification_status).toBe('failed'));
     expect(
-      (await service.download(OWNER, job.report_export_job_id)).content.length,
+      (await service.download('EXPENSE', OWNER, job.report_export_job_id)).content.length,
     ).toBeGreaterThan(0);
   });
 
@@ -238,23 +239,24 @@ describe('ReportExportService', () => {
       { ...OWNER, company_id: '44444444-4444-4444-8444-444444444444' },
     ];
     for (const stranger of strangers) {
-      await expect(service.get(stranger, job.report_export_job_id)).rejects.toMatchObject({
+      await expect(service.get('EXPENSE', stranger, job.report_export_job_id)).rejects.toMatchObject({
         status: 404,
       });
-      await expect(service.download(stranger, job.report_export_job_id)).rejects.toMatchObject({
+      await expect(service.download('EXPENSE', stranger, job.report_export_job_id)).rejects.toMatchObject({
         status: 404,
       });
-      await expect(service.remove(stranger, job.report_export_job_id)).rejects.toMatchObject({
+      await expect(service.remove('EXPENSE', stranger, job.report_export_job_id)).rejects.toMatchObject({
         status: 404,
       });
     }
     expect(db.softDelete).not.toHaveBeenCalled();
 
-    expect(await service.remove(OWNER, job.report_export_job_id)).toEqual({
+    expect(await service.remove('EXPENSE', OWNER, job.report_export_job_id)).toEqual({
       report_export_job_id: job.report_export_job_id,
       deleted: true,
     });
     expect(db.softDelete).toHaveBeenCalledWith('ReportExportJobEntity', {
+      module: 'EXPENSE',
       report_export_job_id: job.report_export_job_id,
       ...OWNER,
     });
@@ -264,9 +266,9 @@ describe('ReportExportService', () => {
   it('refuses expired downloads', async () => {
     const job = await service.start(OWNER, request());
     db.rows[0].expires_at = new Date(Date.now() - 1000);
-    const dto = await service.get(OWNER, job.report_export_job_id);
+    const dto = await service.get('EXPENSE', OWNER, job.report_export_job_id);
     expect(dto).toMatchObject({ download_ready: false, message: EXPORT_MESSAGES.EXPIRED });
-    await expect(service.download(OWNER, job.report_export_job_id)).rejects.toMatchObject({
+    await expect(service.download('EXPENSE', OWNER, job.report_export_job_id)).rejects.toMatchObject({
       status: 410,
     });
   });
@@ -291,7 +293,7 @@ describe('ReportExportService', () => {
     first.resolve();
     await settle(service, a.report_export_job_id);
     await settle(service, b.report_export_job_id);
-    expect((await service.get(OWNER, b.report_export_job_id)).status).toBe(
+    expect((await service.get('EXPENSE', OWNER, b.report_export_job_id)).status).toBe(
       ReportExportJobStatus.COMPLETED,
     );
   });
@@ -301,7 +303,7 @@ describe('ReportExportService', () => {
       { ...db.rows[0], report_export_job_id: 'x', status: 'COMPLETED', created_at: new Date() },
     ]);
     db.count.mockResolvedValue(21);
-    const page = await service.list(OWNER, {
+    const page = await service.list('EXPENSE', OWNER, {
       page: 3,
       limit: 10,
       search: '50%',

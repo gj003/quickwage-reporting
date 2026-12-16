@@ -10,17 +10,18 @@ import { PdfService } from '../../common/pdf/pdf.service';
 import { XlsxService } from '../../common/xlsx/xlsx.service';
 import { ReportService } from '../report.service';
 import { ExpenseReportType, type ExpenseReportRequestDTO } from './dto/expense-report.dto';
-import { ReportExportFormat, ReportExportJobStatus } from './dto/report-export-job.dto';
+import { ReportExportFormat, ReportExportJobStatus } from '../platform/dto/report-export-job.dto';
+import { ReportProviderRegistry } from '../platform/report-provider.registry';
 import { ExpenseReportService } from './expense-report.service';
-import { ReportExportService } from './report-export.service';
+import { ReportExportService } from '../platform/report-export.service';
 import { ReportSavedViewEntity } from '../../database/entities/report-saved-view.entity';
 import { ReportScheduleEntity } from '../../database/entities/report-schedule.entity';
 import { ReportScheduleRunEntity } from '../../database/entities/report-schedule-run.entity';
 import { UserEntity } from '../../database/entities/user.entity';
-import { ReportSavedViewService } from './report-saved-view.service';
-import { ReportScheduleService } from './report-schedule.service';
-import { ReportScheduleRunnerService } from './report-schedule-runner.service';
-import { ReportScheduleFrequency } from './dto/report-schedule.dto';
+import { ReportSavedViewService } from '../platform/report-saved-view.service';
+import { ReportScheduleService } from '../platform/report-schedule.service';
+import { ReportScheduleRunnerService } from '../platform/report-schedule-runner.service';
+import { ReportScheduleFrequency } from '../platform/dto/report-schedule.dto';
 
 // entity-mapping require()s TS entity files, which Vitest cannot; entities are
 // imported below instead.
@@ -613,7 +614,7 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
       const requester = { company_id: COMPANY, user_id: EMPLOYEE };
       const xlsxJob = await exports.start(
         requester,
-        reports.exportRequest(ExpenseReportType.EXPENSE_CLAIMS, COMPANY, ReportExportFormat.XLSX, {
+        await reports.exportRequest(ExpenseReportType.EXPENSE_CLAIMS, requester, ReportExportFormat.XLSX, {
           status: 'PAID,APPROVED',
         }),
       );
@@ -623,7 +624,7 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
         download_ready: true,
         filters: { status: 'PAID,APPROVED' },
       });
-      const xlsx = await exports.download(requester, xlsxJob.report_export_job_id);
+      const xlsx = await exports.download(reports.module, requester, xlsxJob.report_export_job_id);
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(xlsx.content as never);
       const sheet = workbook.worksheets[0];
@@ -637,26 +638,27 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
 
       const pdfJob = await exports.start(
         requester,
-        reports.exportRequest(
+        await reports.exportRequest(
           ExpenseReportType.EXPENSE_CLAIMS,
-          COMPANY,
+          requester,
           ReportExportFormat.PDF,
           { status: 'REJECTED' }, // no rows: still a valid file
         ),
       );
       expect(pdfJob).toMatchObject({ status: ReportExportJobStatus.COMPLETED, row_count: 0 });
-      const pdf = await exports.download(requester, pdfJob.report_export_job_id);
+      const pdf = await exports.download(reports.module, requester, pdfJob.report_export_job_id);
       expect(pdf.content.subarray(0, 4).toString()).toBe('%PDF');
 
       await expect(
         exports.download(
+          reports.module,
           { company_id: OTHER_COMPANY, user_id: OTHER_EMPLOYEE },
           pdfJob.report_export_job_id,
         ),
       ).rejects.toMatchObject({ status: 404 });
       expect(notifications.sendPushNotification).not.toHaveBeenCalled(); // finished in time
 
-      const listed = await exports.list(requester, {
+      const listed = await exports.list(reports.module, requester, {
         page: 1,
         limit: 1,
         search: 'claim',
@@ -665,8 +667,8 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
       expect(listed).toMatchObject({ total: 2, pages: 2 });
       expect(listed.list).toHaveLength(1);
 
-      await exports.remove(requester, pdfJob.report_export_job_id);
-      await expect(exports.get(requester, pdfJob.report_export_job_id)).rejects.toMatchObject({
+      await exports.remove(reports.module, requester, pdfJob.report_export_job_id);
+      await expect(exports.get(reports.module, requester, pdfJob.report_export_job_id)).rejects.toMatchObject({
         status: 404,
       });
       const [deleted] = await db.query(
@@ -701,20 +703,20 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
 
     it('saves views and sends due schedules exactly once across concurrent runners', async () => {
       const owner = { company_id: COMPANY, user_id: EMPLOYEE };
-      const views = new ReportSavedViewService(databaseService, reports);
-      const view = await views.create(owner, {
+      const views = new ReportSavedViewService(databaseService);
+      const view = await views.create(reports, owner, {
         report_type: ExpenseReportType.EXPENSE_CLAIMS,
         name: 'Paid claims',
         filters: { status: 'PAID' },
         columns: ['claim_number', 'total_amount'],
         is_default: true,
       } as never);
-      const renamed = await views.update(owner, view.report_saved_view_id, {
+      const renamed = await views.update(reports, owner, view.report_saved_view_id, {
         name: 'Paid (renamed)',
       });
       expect(renamed).toMatchObject({ name: 'Paid (renamed)', is_default: true });
 
-      const schedules = new ReportScheduleService(databaseService, reports, views);
+      const schedules = new ReportScheduleService(databaseService, views);
       const recipients = await schedules.recipients(COMPANY, {
         page: 1,
         limit: 10,
@@ -727,7 +729,7 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
           email: 'Nene@test.local',
         }),
       ]);
-      const created = await schedules.create(owner, {
+      const created = await schedules.create(reports, owner, {
         report_type: ExpenseReportType.EXPENSE_CLAIMS,
         name: 'Paid claims - Daily',
         frequency: ReportScheduleFrequency.DAILY,
@@ -739,7 +741,7 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
       } as never);
       expect(created.filters).toEqual({ status: 'PAID' });
       await expect(
-        schedules.create(owner, {
+        schedules.create(reports, owner, {
           report_type: ExpenseReportType.EXPENSE_CLAIMS,
           name: 'Cross-company recipient',
           frequency: ReportScheduleFrequency.DAILY,
@@ -756,10 +758,12 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
         [created.report_schedule_id],
       );
       const mail = { sendMail: vi.fn().mockResolvedValue({ messageId: 'm' }) };
+      const registry = new ReportProviderRegistry();
+      registry.register(reports);
       const runner = () =>
         new ReportScheduleRunnerService(
           databaseService,
-          reports,
+          registry,
           exports,
           schedules,
           mail as never,
@@ -774,7 +778,7 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
         ],
       });
 
-      const logs = await schedules.logs(owner, created.report_schedule_id, {
+      const logs = await schedules.logs(reports, owner, created.report_schedule_id, {
         page: 1,
         limit: 10,
       } as never);

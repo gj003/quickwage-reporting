@@ -1,13 +1,14 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Logger } from '@nestjs/common';
-import { ExpenseReportType } from './dto/expense-report.dto';
+import { ExpenseReportType } from '../expense/dto/expense-report.dto';
 import {
   ReportScheduleFrequency,
   ReportScheduleRunStatus,
   ReportScheduleStatus,
 } from './dto/report-schedule.dto';
-import { ExpenseReportService } from './expense-report.service';
+import { ExpenseReportService } from '../expense/expense-report.service';
 import { fakeDatabase, type FakeDatabase } from './fake-database.testspec';
+import { ReportProviderRegistry } from './report-provider.registry';
 import { ReportSavedViewService } from './report-saved-view.service';
 import { ReportScheduleRunnerService } from './report-schedule-runner.service';
 import { ReportScheduleService } from './report-schedule.service';
@@ -62,6 +63,8 @@ const createDto = (overrides: Record<string, unknown> = {}) =>
     ...overrides,
   }) as never;
 
+const reports = new ExpenseReportService({} as never);
+
 describe('ReportScheduleService', () => {
   let db: FakeDatabase;
   let service: ReportScheduleService;
@@ -72,14 +75,13 @@ describe('ReportScheduleService', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-16T08:45:00Z')); // 16 Dec 14:15 IST
     db = seed();
-    const reports = new ExpenseReportService({} as never);
-    views = new ReportSavedViewService(db as never, reports);
-    service = new ReportScheduleService(db as never, reports, views);
+    views = new ReportSavedViewService(db as never);
+    service = new ReportScheduleService(db as never, views);
   });
   afterEach(() => vi.useRealTimers());
 
   it('offers the reports, frequencies, times, zones, days, formats, limits and defaults', () => {
-    const options = service.options();
+    const options = service.options(reports);
     expect(options.reports).toHaveLength(10);
     expect(options.reports.find((r) => r.report_type === 'expense-claims')).toMatchObject({
       title: 'Expense Claim Report',
@@ -99,7 +101,7 @@ describe('ReportScheduleService', () => {
   });
 
   it('creates a schedule with the next trigger, summary and recipients', async () => {
-    const schedule = await service.create(OWNER, createDto({ cc_user_ids: [NENE] }));
+    const schedule = await service.create(reports, OWNER, createDto({ cc_user_ids: [NENE] }));
     expect(schedule).toMatchObject({
       report_title: 'Expense Claim Report',
       status: ReportScheduleStatus.ACTIVE,
@@ -121,29 +123,29 @@ describe('ReportScheduleService', () => {
 
   it('validates frequency fields, recipients and report filters', async () => {
     await expect(
-      service.create(OWNER, createDto({ frequency: ReportScheduleFrequency.WEEKLY })),
+      service.create(reports, OWNER, createDto({ frequency: ReportScheduleFrequency.WEEKLY })),
     ).rejects.toThrow('day_of_week');
     await expect(
-      service.create(OWNER, createDto({ frequency: ReportScheduleFrequency.MONTHLY })),
+      service.create(reports, OWNER, createDto({ frequency: ReportScheduleFrequency.MONTHLY })),
     ).rejects.toThrow('day_of_month');
     await expect(
-      service.create(OWNER, createDto({ recipient_user_ids: [OUTSIDER] })),
+      service.create(reports, OWNER, createDto({ recipient_user_ids: [OUTSIDER] })),
     ).rejects.toThrow('not active employees');
     await expect(
-      service.create(OWNER, createDto({ filters: { currency: 'INR' } })),
+      service.create(reports, OWNER, createDto({ filters: { currency: 'INR' } })),
     ).rejects.toMatchObject({ status: 400 });
     expect(db.tables.ReportScheduleEntity ?? []).toHaveLength(0);
   });
 
   it('copies filters and columns from a saved view of the same report', async () => {
-    const view = await views.create(OWNER, {
+    const view = await views.create(reports, OWNER, {
       report_type: ExpenseReportType.EXPENSE_CLAIMS,
       name: 'Paid',
       filters: { status: 'PAID,APPROVED' },
       columns: ['claim_number', 'total_amount'],
     } as never);
     const schedule = await service.create(
-      OWNER,
+      reports, OWNER,
       createDto({ filters: undefined, report_saved_view_id: view.report_saved_view_id }),
     );
     expect(schedule).toMatchObject({
@@ -153,7 +155,7 @@ describe('ReportScheduleService', () => {
     });
     await expect(
       service.create(
-        OWNER,
+        reports, OWNER,
         createDto({
           report_type: ExpenseReportType.ADVANCE_REQUESTS,
           filters: undefined,
@@ -164,8 +166,8 @@ describe('ReportScheduleService', () => {
   });
 
   it('edits timing (recomputing the next trigger), pauses and resumes', async () => {
-    const { report_schedule_id: id } = await service.create(OWNER, createDto());
-    const weekly = await service.update(OWNER, id, {
+    const { report_schedule_id: id } = await service.create(reports, OWNER, createDto());
+    const weekly = await service.update(reports, OWNER, id, {
       frequency: ReportScheduleFrequency.WEEKLY,
       day_of_week: 1,
       run_time: '09:30',
@@ -175,17 +177,17 @@ describe('ReportScheduleService', () => {
       day_of_week: 1,
       next_run_at: new Date('2026-12-21T04:00:00Z'),
     });
-    const paused = await service.update(OWNER, id, { status: ReportScheduleStatus.PAUSED });
+    const paused = await service.update(reports, OWNER, id, { status: ReportScheduleStatus.PAUSED });
     expect(paused).toMatchObject({ next_run_at: null, summary: 'This schedule is paused.' });
-    const resumed = await service.update(OWNER, id, { status: ReportScheduleStatus.ACTIVE });
+    const resumed = await service.update(reports, OWNER, id, { status: ReportScheduleStatus.ACTIVE });
     expect(resumed.next_run_at).toEqual(new Date('2026-12-21T04:00:00Z'));
     expect(db.tables.ReportScheduleEntity[0].updated_by).toBe(OWNER.user_id);
   });
 
   it('scopes list, logs and delete to the creator in their company', async () => {
-    const mine = await service.create(OWNER, createDto());
+    const mine = await service.create(reports, OWNER, createDto());
     await service.create(
-      OWNER,
+      reports, OWNER,
       createDto({
         name: 'Advance weekly',
         report_type: ExpenseReportType.ADVANCE_REQUESTS,
@@ -196,17 +198,17 @@ describe('ReportScheduleService', () => {
     );
     const someoneElse = { company_id: COMPANY, user_id: TARUN };
 
-    const page = await service.list(OWNER, { search: 'daily', page: 1, limit: 10 } as never);
+    const page = await service.list(reports, OWNER, { search: 'daily', page: 1, limit: 10 } as never);
     expect(page.list.map((s) => s.name)).toEqual(['Expense Claim Report - Daily']);
     expect(
-      (await service.list(OWNER, { frequency: 'WEEKLY', page: 1, limit: 10 } as never)).total,
+      (await service.list(reports, OWNER, { frequency: 'WEEKLY', page: 1, limit: 10 } as never)).total,
     ).toBe(1);
-    expect((await service.list(someoneElse, { page: 1, limit: 10 } as never)).total).toBe(0);
-    await expect(service.get(someoneElse, mine.report_schedule_id)).rejects.toMatchObject({
+    expect((await service.list(reports, someoneElse, { page: 1, limit: 10 } as never)).total).toBe(0);
+    await expect(service.get(reports, someoneElse, mine.report_schedule_id)).rejects.toMatchObject({
       status: 404,
     });
 
-    const logs = await service.logs(OWNER, mine.report_schedule_id, {
+    const logs = await service.logs(reports, OWNER, mine.report_schedule_id, {
       page: 1,
       limit: 10,
     } as never);
@@ -218,10 +220,10 @@ describe('ReportScheduleService', () => {
       total: 0,
     });
 
-    await expect(service.remove(someoneElse, mine.report_schedule_id)).rejects.toMatchObject({
+    await expect(service.remove(reports, someoneElse, mine.report_schedule_id)).rejects.toMatchObject({
       status: 404,
     });
-    await service.remove(OWNER, mine.report_schedule_id);
+    await service.remove(reports, OWNER, mine.report_schedule_id);
     expect(db.tables.ReportScheduleEntity[0].deleted_at).toBeInstanceOf(Date);
   });
 });
@@ -236,11 +238,9 @@ describe('ReportScheduleRunnerService.execute', () => {
   beforeAll(() => Logger.overrideLogger(false));
   beforeEach(() => {
     db = seed();
-    const reports = new ExpenseReportService({} as never);
     service = new ReportScheduleService(
       db as never,
-      reports,
-      new ReportSavedViewService(db as never, reports),
+      new ReportSavedViewService(db as never),
     );
     mail = { sendMail: vi.fn().mockResolvedValue({ messageId: 'm-1' }) };
     exportsService = {
@@ -251,9 +251,11 @@ describe('ReportScheduleRunnerService.execute', () => {
         mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       }),
     };
+    const registry = new ReportProviderRegistry();
+    registry.register(reports);
     runner = new ReportScheduleRunnerService(
       db as never,
-      reports,
+      registry,
       exportsService as never,
       service,
       mail as never,
@@ -262,7 +264,7 @@ describe('ReportScheduleRunnerService.execute', () => {
 
   async function scheduleAndRun(overrides: Record<string, unknown> = {}) {
     const dto = await service.create(
-      OWNER,
+      reports, OWNER,
       createDto({ cc_user_ids: [NENE], email_note: 'FYI', ...overrides }),
     );
     const schedule = db.tables.ReportScheduleEntity.find(
@@ -313,7 +315,7 @@ describe('ReportScheduleRunnerService.execute', () => {
   });
 
   it('skips when no recipient is still active', async () => {
-    const dto = await service.create(OWNER, createDto());
+    const dto = await service.create(reports, OWNER, createDto());
     db.tables.UserEntity.find((u) => u.user_id === TARUN)!.isActive = false;
     const schedule = db.tables.ReportScheduleEntity.find(
       (s) => s.report_schedule_id === dto.report_schedule_id,
