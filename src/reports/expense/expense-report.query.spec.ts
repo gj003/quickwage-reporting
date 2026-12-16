@@ -35,12 +35,11 @@ describe('expense report definitions', () => {
       expect(sql, definition.type).toContain('$1');
       const keys = definition.columns.map((c) => c.key);
       expect(new Set(keys).size, `${definition.type} duplicate keys`).toBe(keys.length);
-      expect(keys.slice(0, 6)).toEqual([
+      expect(keys.slice(0, 5)).toEqual([
         'employee_number',
         'employee_name',
         'business_unit',
         'department',
-        'sub_department',
         'location',
       ]);
     }
@@ -188,7 +187,6 @@ describe('row shaping', () => {
   it('normalises JSON values with Keka labels and fallbacks', () => {
     expect(toJsonRow(claims, raw)).toMatchObject({
       business_unit: 'Not Available',
-      sub_department: 'Not Available',
       location: 'Not Available',
       status: 'In Approval Process',
       total_amount: 1250.5,
@@ -249,6 +247,8 @@ describe('row shaping', () => {
 describe('column selection', () => {
   it('validates chosen columns and defaults to every selectable column', () => {
     expect(resolveColumnKeys(claims, undefined)).not.toContain('currency');
+    expect(resolveColumnKeys(claims, undefined)).not.toContain('sub_department');
+    expect(toJsonRow(claims, {})).not.toHaveProperty('sub_department');
     expect(resolveColumnKeys(claims, undefined)[0]).toBe('employee_number');
     expect(resolveColumnKeys(claims, ['status', 'claim_number', 'status'])).toEqual([
       'status',

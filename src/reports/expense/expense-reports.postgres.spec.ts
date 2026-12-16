@@ -394,7 +394,6 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
         employee_name: 'Shin Chan',
         business_unit: 'Bengal Unit',
         department: 'HR',
-        sub_department: 'Not Available',
         location: 'TechNova Solutions',
         status: 'Paid',
         submitted_on: '2026-12-16',

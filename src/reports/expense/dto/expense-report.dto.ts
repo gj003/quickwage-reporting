@@ -214,7 +214,6 @@ export class ExpenseReportEmployeeRowDTO {
   @ApiProperty({ example: personName() }) employee_name: string;
   @ApiProperty({ example: faker.company.name() }) business_unit: string;
   @ApiProperty({ example: 'HR' }) department: string;
-  @ApiProperty({ example: NA }) sub_department: string;
   @ApiProperty({ example: faker.location.city() }) location: string;
 }
 

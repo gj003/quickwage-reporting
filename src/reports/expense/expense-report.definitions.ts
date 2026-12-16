@@ -48,13 +48,6 @@ const EMPLOYEE_COLUMNS: ExpenseReportColumn[] = [
   },
   { key: 'department', label: 'Department', kind: 'text', sql: 'd.name', fallback: NOT_AVAILABLE },
   {
-    key: 'sub_department',
-    label: 'Sub Department',
-    kind: 'text',
-    sql: 'NULL',
-    fallback: NOT_AVAILABLE,
-  },
-  {
     key: 'location',
     label: 'Location',
     kind: 'text',
