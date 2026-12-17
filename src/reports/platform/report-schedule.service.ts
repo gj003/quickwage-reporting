@@ -63,6 +63,7 @@ export class ReportScheduleService {
     return {
       reports: provider
         .reports()
+        .filter((report) => report.schedulable !== false)
         .map((report) => ({
           report_type: report.type,
           title: report.title,
@@ -189,6 +190,8 @@ export class ReportScheduleService {
     dto: CreateReportScheduleDTO,
   ): Promise<ReportScheduleDTO> {
     const report = reportInfo(provider, dto.report_type);
+    if (report.schedulable === false)
+      throw new BadRequestException(`${report.title} cannot be scheduled; download it instead.`);
     let filters = dto.filters;
     let columns = dto.columns;
     if (dto.report_saved_view_id) {

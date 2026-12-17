@@ -137,6 +137,19 @@ describe('ReportScheduleService', () => {
     expect(db.tables.ReportScheduleEntity ?? []).toHaveLength(0);
   });
 
+  it('hides and refuses reports that are not schedulable (download-only)', async () => {
+    const exportOnly = Object.assign(Object.create(reports), {
+      reports: () => [
+        ...reports.reports(),
+        { type: 'archive', title: 'Archive', description: '', schedulable: false },
+      ],
+    });
+    expect(service.options(exportOnly).reports.map((r) => r.report_type)).not.toContain('archive');
+    await expect(
+      service.create(exportOnly, OWNER, createDto({ report_type: 'archive' })),
+    ).rejects.toThrow('cannot be scheduled');
+  });
+
   it('copies filters and columns from a saved view of the same report', async () => {
     const view = await views.create(reports, OWNER, {
       report_type: ExpenseReportType.EXPENSE_CLAIMS,
