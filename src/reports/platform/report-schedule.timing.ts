@@ -94,6 +94,25 @@ export function zonedTimeToUtc(
 const daysInMonth = (year: number, month: number) =>
   new Date(Date.UTC(year, month, 0)).getUTCDate();
 
+/** The weekdays a weekly schedule sends on, sorted (days_of_week, else day_of_week). */
+export function weeklyDays(timing: ReportScheduleTiming): number[] {
+  const days = timing.days_of_week?.length ? timing.days_of_week : [timing.day_of_week ?? 0];
+  return [...new Set(days)].sort((a, b) => a - b);
+}
+
+/** MONTHLY: the nth (5 = last) day_of_week when week_of_month is set, else day_of_month. */
+function isMonthlyDay(timing: ReportScheduleTiming, year: number, month: number, date: number) {
+  const last = daysInMonth(year, month);
+  if (timing.week_of_month) {
+    if (new Date(Date.UTC(year, month - 1, date)).getUTCDay() !== (timing.day_of_week ?? 0))
+      return false;
+    return timing.week_of_month >= 5
+      ? date + 7 > last
+      : Math.ceil(date / 7) === timing.week_of_month;
+  }
+  return date === Math.min(timing.day_of_month ?? 1, last);
+}
+
 /** The first run strictly after `after`. */
 export function nextRunAt(timing: ReportScheduleTiming, after: Date): Date {
   const [hour, minute] = timing.run_time.split(':').map(Number);
@@ -105,12 +124,12 @@ export function nextRunAt(timing: ReportScheduleTiming, after: Date): Date {
     const date = day.getUTCDate();
     if (
       timing.frequency === ReportScheduleFrequency.WEEKLY &&
-      day.getUTCDay() !== timing.day_of_week
+      !weeklyDays(timing).includes(day.getUTCDay())
     )
       continue;
     if (
       timing.frequency === ReportScheduleFrequency.MONTHLY &&
-      date !== Math.min(timing.day_of_month ?? 1, daysInMonth(year, month))
+      !isMonthlyDay(timing, year, month, date)
     )
       continue;
     const candidate = zonedTimeToUtc(year, month, date, hour, minute, timing.time_zone);
@@ -137,6 +156,19 @@ export function timeOptions() {
 
 const ordinal = (n: number) =>
   `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
+
+/** Monthly "Send on": week_of_month values 1-5. */
+export const WEEKS_OF_MONTH = ['First', 'Second', 'Third', 'Fourth', 'Last'];
+
+export function weekOfMonthOptions() {
+  return WEEKS_OF_MONTH.map((label, i) => ({ value: i + 1, label }));
+}
+
+/** "Monday", "Monday and Friday", "Monday, Wednesday and Friday" */
+const listLabel = (items: string[]) =>
+  items.length <= 1
+    ? (items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
 export function dayOfMonthOptions() {
   return Array.from({ length: 31 }, (_, i) => ({
@@ -182,9 +214,11 @@ export function scheduleSummary(
 ): string {
   const when =
     timing.frequency === ReportScheduleFrequency.WEEKLY
-      ? `every ${WEEKDAYS[timing.day_of_week ?? 0]}`
+      ? `every ${listLabel(weeklyDays(timing).map((day) => WEEKDAYS[day]))}`
       : timing.frequency === ReportScheduleFrequency.MONTHLY
-        ? `on the ${ordinal(timing.day_of_month ?? 1)} of every month${(timing.day_of_month ?? 1) > 28 ? ' (or its last day)' : ''}`
+        ? timing.week_of_month
+          ? `on the ${WEEKS_OF_MONTH[Math.min(timing.week_of_month, 5) - 1].toLowerCase()} ${WEEKDAYS[timing.day_of_week ?? 0]} of every month`
+          : `on the ${ordinal(timing.day_of_month ?? 1)} of every month${(timing.day_of_month ?? 1) > 28 ? ' (or its last day)' : ''}`
         : 'every day';
   const base = `This report will be sent ${when} at ${timeLabel(timing.run_time)} (${timing.time_zone})`;
   if (!next) return base;

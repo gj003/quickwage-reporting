@@ -50,22 +50,25 @@ import {
 /** Expense-specific dropdown options; all bound to the company ($1). */
 const EXPENSE_FILTER_OPTIONS_SQL = `
 SELECT 'costCenters' AS kind, id::text AS id, name AS label FROM cost_centers
-  WHERE company_id::text = $1 AND deleted_at IS NULL
+  WHERE company_id = $1::uuid AND deleted_at IS NULL
 UNION ALL
-SELECT DISTINCT 'projects', i.project_id::text, COALESCE(
-    (SELECT cf.field_value FROM expense_claim_custom_field_values cf
-     WHERE cf.expense_claim_item_id = i.expense_claim_item_id AND cf.deleted_at IS NULL
-       AND lower(cf.field_name) IN ('project', 'project name', 'project_name')
-       AND NULLIF(TRIM(cf.field_value), '') IS NOT NULL
-     LIMIT 1),
-    i.project_id::text)
+SELECT DISTINCT 'projects', i.project_id::text, COALESCE(pn.field_value, i.project_id::text)
   FROM expense_claim_items i
-  WHERE i.company_id::text = $1 AND i.deleted_at IS NULL AND i.project_id IS NOT NULL
+  -- One pass over the custom fields, hash-joined: HRMS has no index on expense_claim_item_id.
+  LEFT JOIN (
+    SELECT DISTINCT ON (cf.expense_claim_item_id) cf.expense_claim_item_id, cf.field_value
+    FROM expense_claim_custom_field_values cf
+    WHERE cf.company_id = $1::uuid AND cf.deleted_at IS NULL
+      AND lower(cf.field_name) IN ('project', 'project name', 'project_name')
+      AND NULLIF(TRIM(cf.field_value), '') IS NOT NULL
+    ORDER BY cf.expense_claim_item_id
+  ) pn ON pn.expense_claim_item_id = i.expense_claim_item_id
+  WHERE i.company_id = $1::uuid AND i.deleted_at IS NULL AND i.project_id IS NOT NULL
 UNION
 SELECT 'currencies', UPPER(currency), UPPER(currency) FROM (
-  SELECT claim_currency AS currency FROM expense_claims WHERE company_id::text = $1 AND deleted_at IS NULL
-  UNION SELECT currency FROM expense_claim_items WHERE company_id::text = $1 AND deleted_at IS NULL
-  UNION SELECT currency FROM expense_advance_requests WHERE company_id::text = $1 AND deleted_at IS NULL
+  SELECT claim_currency AS currency FROM expense_claims WHERE company_id = $1::uuid AND deleted_at IS NULL
+  UNION SELECT currency FROM expense_claim_items WHERE company_id = $1::uuid AND deleted_at IS NULL
+  UNION SELECT currency FROM expense_advance_requests WHERE company_id = $1::uuid AND deleted_at IS NULL
 ) currencies WHERE NULLIF(TRIM(currency), '') IS NOT NULL
 ORDER BY 1, 3`;
 

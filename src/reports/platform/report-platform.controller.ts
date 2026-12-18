@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -16,6 +17,7 @@ import {
   type Type,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -131,7 +133,10 @@ export function createReportPlatformController(
     // --- downloads -----------------------------------------------------------------
 
     @Get('exports')
-    @ApiOperation({ summary: 'My report downloads', description: 'Newest first; filter by status, report_type, format; search by code or title.' })
+    @ApiOperation({
+      summary: 'My report downloads',
+      description: 'Newest first; filter by status, report_type, format; search by code or title.',
+    })
     @ApiOkResponse({ type: ReportExportJobListResponseDTO })
     listExports(
       @Query() dto: ReportExportJobListRequestDTO,
@@ -143,7 +148,10 @@ export function createReportPlatformController(
     }
 
     @Get('exports/:report_export_job_id')
-    @ApiOperation({ summary: 'Report download status', description: 'Poll until COMPLETED (download_ready) or FAILED.' })
+    @ApiOperation({
+      summary: 'Report download status',
+      description: 'Poll until COMPLETED (download_ready) or FAILED.',
+    })
     @ApiOkResponse({ type: ReportExportJobResponseDTO })
     @ApiNotFoundResponse({ description: 'No such download for this user.' })
     async getExport(
@@ -158,7 +166,10 @@ export function createReportPlatformController(
 
     @Get('exports/:report_export_job_id/download')
     @ApiOperation({ summary: 'Download a finished report file' })
-    @ApiProduces('application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    @ApiProduces(
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    )
     @ApiOkResponse({ description: 'The report file as an attachment.' })
     @ApiConflictResponse({ description: 'Still being generated, or failed.' })
     @ApiGoneResponse({ description: 'The download has expired.' })
@@ -196,7 +207,10 @@ export function createReportPlatformController(
     // --- saved views ----------------------------------------------------------------
 
     @Get('views')
-    @ApiOperation({ summary: 'My saved report views', description: 'Default view first; filter by report_type; search by name.' })
+    @ApiOperation({
+      summary: 'My saved report views',
+      description: 'Default view first; filter by report_type; search by name.',
+    })
     @ApiOkResponse({ type: ReportSavedViewListResponseDTO })
     listViews(
       @Query() dto: ReportSavedViewListRequestDTO,
@@ -208,7 +222,10 @@ export function createReportPlatformController(
     }
 
     @Post('views')
-    @ApiOperation({ summary: 'Save As New', description: 'Saves filters, columns and table options as a named view.' })
+    @ApiOperation({
+      summary: 'Save As New',
+      description: 'Saves filters, columns and table options as a named view.',
+    })
     @ApiCreatedResponse({ type: ReportSavedViewCreatedResponseDTO })
     @ApiConflictResponse({ description: 'A view with this name already exists for the report.' })
     createView(
@@ -234,7 +251,11 @@ export function createReportPlatformController(
     }
 
     @Patch('views/:report_saved_view_id')
-    @ApiOperation({ summary: 'Save, Rename or set as default', description: 'Any of name (Rename), filters/columns/show_column_filters (Save) and is_default.' })
+    @ApiOperation({
+      summary: 'Save, Rename or set as default',
+      description:
+        'Any of name (Rename), filters/columns/show_column_filters (Save) and is_default.',
+    })
     @ApiOkResponse({ type: ReportSavedViewResponseDTO })
     @ApiNotFoundResponse({ description: 'No such view for this user.' })
     @ApiConflictResponse({ description: 'A view with this name already exists for the report.' })
@@ -266,7 +287,8 @@ export function createReportPlatformController(
     @Get('schedules/options')
     @ApiOperation({
       summary: 'Create a Schedule: form options',
-      description: 'Reports available for scheduling, frequencies, times, time zones, days, formats, limits and defaults.',
+      description:
+        'Reports available for scheduling, frequencies, times, time zones, days, formats, limits and defaults.',
     })
     @ApiOkResponse({ type: ReportScheduleOptionsResponseDTO })
     scheduleOptions(@Res({ passthrough: true }) res: Response) {
@@ -275,7 +297,10 @@ export function createReportPlatformController(
     }
 
     @Get('schedules/recipients')
-    @ApiOperation({ summary: 'Search employees for Recipients / CC', description: 'Active employees of your company.' })
+    @ApiOperation({
+      summary: 'Search employees for Recipients / CC',
+      description: 'Active employees of your company.',
+    })
     @ApiOkResponse({ type: ReportScheduleRecipientListResponseDTO })
     scheduleRecipients(
       @Query() dto: ReportScheduleRecipientRequestDTO,
@@ -287,7 +312,10 @@ export function createReportPlatformController(
     }
 
     @Get('schedules')
-    @ApiOperation({ summary: 'Scheduled reports', description: 'Your schedules; filter by report, frequency or status; search by name.' })
+    @ApiOperation({
+      summary: 'Scheduled reports',
+      description: 'Your schedules; filter by report, frequency or status; search by name.',
+    })
     @ApiOkResponse({ type: ReportScheduleListResponseDTO })
     listSchedules(
       @Query() dto: ReportScheduleListRequestDTO,
@@ -301,7 +329,8 @@ export function createReportPlatformController(
     @Post('schedules')
     @ApiOperation({
       summary: 'Schedule a report',
-      description: 'Emails the report on the chosen frequency. Recipients get the data regardless of their own access (confirm in the UI).',
+      description:
+        'Emails the report on the chosen frequency. Recipients get the data regardless of their own access (confirm in the UI).',
     })
     @ApiCreatedResponse({ type: ReportScheduleCreatedResponseDTO })
     createSchedule(
@@ -327,7 +356,10 @@ export function createReportPlatformController(
     }
 
     @Patch('schedules/:report_schedule_id')
-    @ApiOperation({ summary: 'Edit Schedule', description: 'Any field; status pauses or resumes it.' })
+    @ApiOperation({
+      summary: 'Edit Schedule',
+      description: 'Any field; status pauses or resumes it.',
+    })
     @ApiOkResponse({ type: ReportScheduleResponseDTO })
     @ApiNotFoundResponse({ description: 'No such schedule for this user.' })
     updateSchedule(
@@ -341,7 +373,10 @@ export function createReportPlatformController(
     }
 
     @Get('schedules/:report_schedule_id/logs')
-    @ApiOperation({ summary: 'View Logs', description: 'Next trigger, last modified (by), created, and the delivery history.' })
+    @ApiOperation({
+      summary: 'View Logs',
+      description: 'Next trigger, last modified (by), created, and the delivery history.',
+    })
     @ApiOkResponse({ type: ReportScheduleLogsResponseDTO })
     @ApiNotFoundResponse({ description: 'No such schedule for this user.' })
     scheduleLogs(
@@ -372,7 +407,8 @@ export function createReportPlatformController(
     @Get(':type/columns')
     @ApiOperation({
       summary: 'Report columns',
-      description: 'Every column the report can show, in default order, for Customise Columns, views, downloads and schedules.',
+      description:
+        'Every column the report can show, in default order, for Customise Columns, views, downloads and schedules.',
     })
     @ApiParam({ name: 'type', description: 'Report type of this module.' })
     @ApiOkResponse({ type: ReportColumnsResponseDTO })
@@ -402,15 +438,28 @@ export function createReportPlatformController(
     @ApiParam({ name: 'type', description: 'Report type of this module.' })
     @ApiCreatedResponse({ type: ReportExportJobCreatedResponseDTO })
     @ApiNotFoundResponse({ description: 'Unknown report type.' })
+    @ApiBadRequestResponse({
+      description: 'Invalid filters, or a format the report does not offer.',
+    })
     async createExport(
       @Param('type') type: string,
       @Body() dto: CreateReportExportDTO,
       @Req() req: AuthenticatedRequest,
       @Res({ passthrough: true }) res: Response,
     ) {
-      reportInfo(this.provider, type);
+      const report = reportInfo(this.provider, type);
+      if (report.formats && !report.formats.includes(dto.format))
+        throw new BadRequestException(
+          `${report.title} can be downloaded as: ${report.formats.join(', ')}.`,
+        );
       const who = requester(req);
-      const request = await this.provider.exportRequest(type, who, dto.format, dto.filters ?? {}, dto.columns);
+      const request = await this.provider.exportRequest(
+        type,
+        who,
+        dto.format,
+        dto.filters ?? {},
+        dto.columns,
+      );
       const job = await this.exports.start(who, request);
       res.locals.message = job.message;
       return job;

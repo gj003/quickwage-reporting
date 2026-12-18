@@ -53,12 +53,12 @@ const HELPDESK_FILTER_OPTIONS_SQL = `
 SELECT 'categories' AS kind, helpdesk_category_id::text AS id,
   CONCAT(name, CASE WHEN is_active THEN '' ELSE ' (inactive)' END) AS label
   FROM helpdesk_categories
-  WHERE organization_id::text = $1 AND deleted_at IS NULL
+  WHERE organization_id = $1::uuid AND deleted_at IS NULL
 UNION ALL
 SELECT 'closingReasons', helpdesk_closing_reason_id::text,
   CONCAT(reason, CASE WHEN is_active THEN '' ELSE ' (inactive)' END)
   FROM helpdesk_closing_reasons
-  WHERE organization_id::text = $1 AND deleted_at IS NULL
+  WHERE organization_id = $1::uuid AND deleted_at IS NULL
 ORDER BY 1, 3`;
 
 /** Helpdesk reports; also the module's ReportProvider for the shared platform. */

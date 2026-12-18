@@ -94,11 +94,14 @@ export class CreateReportScheduleDTO {
     example: 1,
     minimum: 0,
     maximum: 6,
-    description: 'Required for WEEKLY: 0 = Sunday ... 6 = Saturday.',
+    description:
+      '0 = Sunday ... 6 = Saturday. WEEKLY: the day to send (or use days_of_week). MONTHLY with week_of_month: the weekday, e.g. the first Monday.',
   })
   @ValidateIf(
     (o: CreateReportScheduleDTO) =>
-      o.frequency === ReportScheduleFrequency.WEEKLY || o.day_of_week !== undefined,
+      o.day_of_week !== undefined ||
+      (o.frequency === ReportScheduleFrequency.WEEKLY && !o.days_of_week?.length) ||
+      (o.frequency === ReportScheduleFrequency.MONTHLY && o.week_of_month !== undefined),
   )
   @IsInt()
   @Min(0)
@@ -106,14 +109,44 @@ export class CreateReportScheduleDTO {
   day_of_week?: number;
 
   @ApiPropertyOptional({
+    type: [Number],
+    example: [1, 3, 5],
+    description:
+      'WEEKLY: the days to send (M T W T F S S picker), 0 = Sunday ... 6 = Saturday. Takes precedence over day_of_week.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(7)
+  @IsInt({ each: true })
+  @Min(0, { each: true })
+  @Max(6, { each: true })
+  days_of_week?: number[];
+
+  @ApiPropertyOptional({
+    example: 1,
+    minimum: 1,
+    maximum: 5,
+    description:
+      'MONTHLY "Send on": 1 = First, 2 = Second, 3 = Third, 4 = Fourth, 5 = Last, with day_of_week as the Day. Omit for "Custom Date" (day_of_month).',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  week_of_month?: number;
+
+  @ApiPropertyOptional({
     example: 1,
     minimum: 1,
     maximum: 31,
-    description: 'Required for MONTHLY. Months shorter than this use their last day.',
+    description:
+      'MONTHLY "Custom Date" (required unless week_of_month is given). Months shorter than this use their last day.',
   })
   @ValidateIf(
     (o: CreateReportScheduleDTO) =>
-      o.frequency === ReportScheduleFrequency.MONTHLY || o.day_of_month !== undefined,
+      o.day_of_month !== undefined ||
+      (o.frequency === ReportScheduleFrequency.MONTHLY && o.week_of_month === undefined),
   )
   @IsInt()
   @Min(1)
@@ -260,6 +293,12 @@ export class ReportScheduleReportOptionDTO {
   @ApiProperty({ example: 'Claims that are submitted by employees in a given time range.' })
   description: string;
   @ApiProperty({ example: 'Expense Claim Report - Daily' }) default_schedule_name: string;
+  @ApiProperty({
+    type: [String],
+    example: ['xlsx', 'pdf'],
+    description: 'Formats this report can be sent in.',
+  })
+  formats: string[];
 }
 
 export class ReportScheduleDefaultsDTO {
@@ -269,6 +308,8 @@ export class ReportScheduleDefaultsDTO {
   @ApiProperty({ example: 'xlsx' }) format: string;
   @ApiProperty({ example: 'Email report scheduled' }) email_subject: string;
   @ApiProperty({ example: 1 }) day_of_week: number;
+  @ApiProperty({ type: [Number], example: [1] }) days_of_week: number[];
+  @ApiProperty({ example: 1 }) week_of_month: number;
   @ApiProperty({ example: 1 }) day_of_month: number;
 }
 
@@ -310,6 +351,15 @@ export class ReportScheduleOptionsDTO {
     ],
   })
   days_of_month: ReportScheduleNumberOptionDTO[];
+  @ApiProperty({
+    type: [ReportScheduleNumberOptionDTO],
+    description: 'Monthly "Send on" (week_of_month); "Custom Date" uses days_of_month instead.',
+    example: [
+      { value: 1, label: 'First' },
+      { value: 5, label: 'Last' },
+    ],
+  })
+  weeks_of_month: ReportScheduleNumberOptionDTO[];
   @ApiProperty({
     type: [ReportScheduleOptionDTO],
     example: [
@@ -358,6 +408,9 @@ export class ReportScheduleDTO {
   @ApiProperty({ example: '00:00' }) run_time: string;
   @ApiProperty({ example: 'Asia/Kolkata' }) time_zone: string;
   @ApiProperty({ example: null, nullable: true }) day_of_week: number | null;
+  @ApiProperty({ type: [Number], example: null, nullable: true }) days_of_week: number[] | null;
+  @ApiProperty({ example: null, nullable: true, description: '1-4, or 5 = Last.' })
+  week_of_month: number | null;
   @ApiProperty({ example: null, nullable: true }) day_of_month: number | null;
   @ApiProperty({
     example: 'This report will be sent every day at 12:00 AM (Asia/Kolkata) starting December 17',
@@ -453,5 +506,9 @@ export interface ReportScheduleTiming {
   run_time: string;
   time_zone: string;
   day_of_week?: number | null;
+  /** WEEKLY on several days; falls back to day_of_week. */
+  days_of_week?: number[] | null;
+  /** MONTHLY on the nth (5 = last) day_of_week instead of day_of_month. */
+  week_of_month?: number | null;
   day_of_month?: number | null;
 }

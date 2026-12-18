@@ -27,6 +27,8 @@ export interface ReportTypeInfo {
   description: string;
   /** False for export-only reports that cannot be scheduled (default true). */
   schedulable?: boolean;
+  /** Download/schedule formats the report offers (default: all). */
+  formats?: ReportFormat[];
 }
 
 /** A column a report can show; `key` is used by views, exports and schedules. */
@@ -92,8 +94,20 @@ export class ReportColumnsDTO {
   @ApiProperty({
     type: [ReportColumnDTO],
     example: [
-      { key: 'employee_number', label: 'Employee Number', kind: 'text', position: 1, default_visible: true },
-      { key: 'total_amount', label: 'Total Amount', kind: 'money', position: 11, default_visible: true },
+      {
+        key: 'employee_number',
+        label: 'Employee Number',
+        kind: 'text',
+        position: 1,
+        default_visible: true,
+      },
+      {
+        key: 'total_amount',
+        label: 'Total Amount',
+        kind: 'money',
+        position: 11,
+        default_visible: true,
+      },
     ],
   })
   columns: ReportColumnDTO[];

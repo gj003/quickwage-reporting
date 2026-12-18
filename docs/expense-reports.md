@@ -54,9 +54,10 @@ columns; keys come from `GET …/{type}/columns`. A saved view stores filters, c
 
 ## Schedules
 
-A schedule emails the report (xlsx or pdf) to recipients and CC on a daily, weekly (`day_of_week`
-0-6) or monthly (`day_of_month` 1-31; short months use their last day) basis at `run_time` in
-`time_zone`. It can be created from a saved view (`report_saved_view_id`), whose filters and columns
+A schedule emails the report (xlsx or pdf) to recipients and CC on a daily, weekly (`days_of_week`
+such as `[1, 3, 5]`, or a single `day_of_week`; 0 = Sunday) or monthly basis at `run_time` in
+`time_zone`. Monthly is either a date (`day_of_month` 1-31; short months use their last day) or
+the First…Fourth/Last weekday (`week_of_month` 1-5, 5 = Last, with `day_of_week`). It can be created from a saved view (`report_saved_view_id`), whose filters and columns
 are copied. Recipients must be active employees of the company. As in Keka, the data goes to every
 recipient regardless of their own access, so the UI should confirm before saving. Schedules are
 listed and edited by their creator.

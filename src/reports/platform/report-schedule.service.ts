@@ -5,7 +5,7 @@ import type { ReportScheduleEntity } from 'src/database/entities/report-schedule
 import type { ReportScheduleRunEntity } from 'src/database/entities/report-schedule-run.entity';
 import type { UserEntity } from 'src/database/entities/user.entity';
 import { ReportExportFormat } from './dto/report-export-job.dto';
-import type { ReportProvider, ReportRequester } from './dto/report-platform.dto';
+import type { ReportProvider, ReportRequester, ReportTypeInfo } from './dto/report-platform.dto';
 import {
   REPORT_SCHEDULE_LIMITS,
   ReportScheduleFrequency,
@@ -31,6 +31,7 @@ import {
   scheduleSummary,
   timeOptions,
   timeZoneOptions,
+  weekOfMonthOptions,
 } from './report-schedule.timing';
 
 const SCHEDULES = 'ReportScheduleEntity';
@@ -44,6 +45,15 @@ const FREQUENCY_LABELS: Record<ReportScheduleFrequency, string> = {
   WEEKLY: 'Weekly',
   MONTHLY: 'Monthly',
 };
+
+const ALL_FORMATS = [ReportExportFormat.XLSX, ReportExportFormat.PDF] as string[];
+const FORMAT_LABELS: Record<string, string> = { xlsx: 'Excel (XLSX)', pdf: 'PDF' };
+
+/** 400 unless the report offers the format (reports without a list offer all). */
+function assertFormat(report: ReportTypeInfo, format: string) {
+  if (report.formats && !(report.formats as string[]).includes(format))
+    throw new BadRequestException(`${report.title} can be sent as: ${report.formats.join(', ')}.`);
+}
 
 const fullName = (user?: { user_info?: { first_name?: string; last_name?: string } | null }) =>
   `${user?.user_info?.first_name ?? ''} ${user?.user_info?.last_name ?? ''}`.trim();
@@ -69,6 +79,7 @@ export class ReportScheduleService {
           title: report.title,
           description: report.description,
           default_schedule_name: `${report.title} - Daily`,
+          formats: [...(report.formats ?? ALL_FORMATS)],
         }))
         .sort((a, b) => a.title.localeCompare(b.title)),
       frequencies: Object.values(ReportScheduleFrequency).map((value) => ({
@@ -79,10 +90,16 @@ export class ReportScheduleService {
       time_zones: timeZoneOptions(),
       days_of_week: WEEKDAYS.map((label, value) => ({ value, label })),
       days_of_month: dayOfMonthOptions(),
-      formats: [
-        { value: ReportExportFormat.XLSX, label: 'Excel (XLSX)' },
-        { value: ReportExportFormat.PDF, label: 'PDF' },
-      ],
+      weeks_of_month: weekOfMonthOptions(),
+      // Every format a schedulable report offers; each report lists its own.
+      formats: ALL_FORMATS.filter((format) =>
+        provider
+          .reports()
+          .some(
+            (report) =>
+              report.schedulable !== false && (report.formats ?? ALL_FORMATS).includes(format),
+          ),
+      ).map((value) => ({ value, label: FORMAT_LABELS[value] })),
       limits: REPORT_SCHEDULE_LIMITS,
       defaults: {
         frequency: ReportScheduleFrequency.DAILY,
@@ -91,6 +108,8 @@ export class ReportScheduleService {
         format: ReportExportFormat.XLSX,
         email_subject: DEFAULT_SUBJECT,
         day_of_week: 1,
+        days_of_week: [1],
+        week_of_month: 1,
         day_of_month: 1,
       },
     };
@@ -143,7 +162,11 @@ export class ReportScheduleService {
     };
   }
 
-  async list(provider: ReportProvider, requester: ReportRequester, dto: ReportScheduleListRequestDTO) {
+  async list(
+    provider: ReportProvider,
+    requester: ReportRequester,
+    dto: ReportScheduleListRequestDTO,
+  ) {
     const base: FindOptionsWhere<ReportScheduleEntity> = {
       ...this.ownerWhere(provider, requester),
       ...(dto.report_type ? { report_type: dto.report_type } : {}),
@@ -180,7 +203,11 @@ export class ReportScheduleService {
     };
   }
 
-  async get(provider: ReportProvider, requester: ReportRequester, id: string): Promise<ReportScheduleDTO> {
+  async get(
+    provider: ReportProvider,
+    requester: ReportRequester,
+    id: string,
+  ): Promise<ReportScheduleDTO> {
     return this.withPeople(requester.company_id, await this.findOwned(provider, requester, id));
   }
 
@@ -192,6 +219,7 @@ export class ReportScheduleService {
     const report = reportInfo(provider, dto.report_type);
     if (report.schedulable === false)
       throw new BadRequestException(`${report.title} cannot be scheduled; download it instead.`);
+    assertFormat(report, dto.format ?? ReportExportFormat.XLSX);
     let filters = dto.filters;
     let columns = dto.columns;
     if (dto.report_saved_view_id) {
@@ -244,7 +272,10 @@ export class ReportScheduleService {
     if (dto.name !== undefined) patch.name = dto.name.trim();
     if (dto.email_subject !== undefined) patch.email_subject = dto.email_subject.trim();
     if (dto.email_note !== undefined) patch.email_note = dto.email_note.trim() || null;
-    if (dto.format !== undefined) patch.format = dto.format;
+    if (dto.format !== undefined) {
+      assertFormat(reportInfo(provider, type), dto.format);
+      patch.format = dto.format;
+    }
 
     let filters = dto.filters;
     let columns = dto.columns;
@@ -279,18 +310,32 @@ export class ReportScheduleService {
       'run_time',
       'time_zone',
       'day_of_week',
+      'days_of_week',
+      'week_of_month',
       'day_of_month',
     ].some((key) => dto[key as keyof UpdateReportScheduleDTO] !== undefined);
     const resumed =
       dto.status === ReportScheduleStatus.ACTIVE && current.status !== ReportScheduleStatus.ACTIVE;
     if (dto.status !== undefined) patch.status = dto.status;
     if (timingChanged || resumed) {
+      // A monthly "Custom Date" replaces "First … Last <day>" and vice versa.
+      const monthlyByDate = dto.day_of_month !== undefined && dto.week_of_month === undefined;
+      const monthlyByWeek = dto.week_of_month !== undefined && dto.day_of_month === undefined;
       const timing = this.timing({
         frequency: dto.frequency ?? current.frequency,
         run_time: dto.run_time ?? current.run_time,
         time_zone: dto.time_zone ?? current.time_zone,
         day_of_week: dto.day_of_week ?? current.day_of_week ?? undefined,
-        day_of_month: dto.day_of_month ?? current.day_of_month ?? undefined,
+        // A single day_of_week replaces a stored multi-day weekly selection.
+        days_of_week:
+          dto.days_of_week ??
+          (dto.day_of_week !== undefined ? undefined : (current.days_of_week ?? undefined)),
+        week_of_month: monthlyByDate
+          ? undefined
+          : (dto.week_of_month ?? current.week_of_month ?? undefined),
+        day_of_month: monthlyByWeek
+          ? undefined
+          : (dto.day_of_month ?? current.day_of_month ?? undefined),
       });
       Object.assign(patch, timing, { next_run_at: nextRunAt(timing, new Date()) });
     }
@@ -370,16 +415,36 @@ export class ReportScheduleService {
   /** Validates the frequency-specific fields and returns the stored timing. */
   private timing(input: Partial<ReportScheduleTiming>): Required<ReportScheduleTiming> {
     const frequency = input.frequency as ReportScheduleFrequency;
-    if (frequency === ReportScheduleFrequency.WEEKLY && input.day_of_week == null)
-      throw new BadRequestException('day_of_week is required for a weekly schedule.');
-    if (frequency === ReportScheduleFrequency.MONTHLY && input.day_of_month == null)
-      throw new BadRequestException('day_of_month is required for a monthly schedule.');
+    const weekly = frequency === ReportScheduleFrequency.WEEKLY;
+    const monthly = frequency === ReportScheduleFrequency.MONTHLY;
+    const days = input.days_of_week?.length
+      ? [...new Set(input.days_of_week)].sort((a, b) => a - b)
+      : null;
+    if (weekly && !days && input.day_of_week == null)
+      throw new BadRequestException(
+        'days_of_week (or day_of_week) is required for a weekly schedule.',
+      );
+    const byWeek = monthly && input.week_of_month != null;
+    if (byWeek && input.day_of_week == null)
+      throw new BadRequestException(
+        'day_of_week is required with week_of_month (e.g. the first Monday).',
+      );
+    if (byWeek && input.day_of_month != null)
+      throw new BadRequestException(
+        'Use either week_of_month with day_of_week, or day_of_month, not both.',
+      );
+    if (monthly && !byWeek && input.day_of_month == null)
+      throw new BadRequestException(
+        'day_of_month (Custom Date) or week_of_month with day_of_week is required for a monthly schedule.',
+      );
     return {
       frequency,
       run_time: input.run_time!,
       time_zone: input.time_zone!,
-      day_of_week: frequency === ReportScheduleFrequency.WEEKLY ? input.day_of_week! : null,
-      day_of_month: frequency === ReportScheduleFrequency.MONTHLY ? input.day_of_month! : null,
+      day_of_week: weekly ? (days?.[0] ?? input.day_of_week!) : byWeek ? input.day_of_week! : null,
+      days_of_week: weekly ? (days ?? [input.day_of_week!]) : null,
+      week_of_month: byWeek ? input.week_of_month! : null,
+      day_of_month: monthly && !byWeek ? input.day_of_month! : null,
     } as Required<ReportScheduleTiming>;
   }
 
@@ -460,6 +525,12 @@ export class ReportScheduleService {
       run_time: schedule.run_time,
       time_zone: schedule.time_zone,
       day_of_week: schedule.day_of_week ?? null,
+      days_of_week:
+        schedule.frequency === ReportScheduleFrequency.WEEKLY
+          ? (schedule.days_of_week ??
+            (schedule.day_of_week != null ? [schedule.day_of_week] : null))
+          : null,
+      week_of_month: schedule.week_of_month ?? null,
       day_of_month: schedule.day_of_month ?? null,
       summary: active
         ? scheduleSummary(schedule, schedule.next_run_at)
