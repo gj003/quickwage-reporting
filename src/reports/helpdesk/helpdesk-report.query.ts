@@ -212,7 +212,7 @@ const TICKETS_CTE_SELECT = `SELECT
   ajt.job_title AS assignee_job_title,
   date_trunc('month', t.created_at AT TIME ZONE $2::text) AS created_month
 FROM helpdesk_tickets t
-JOIN "user" u ON u.user_id = t.submitted_by_employee_id AND u.company_id::text = $1
+JOIN "user" u ON u.user_id = t.submitted_by_employee_id AND u.company_id = $1::uuid
 LEFT JOIN user_info ui ON ui.user_id = u.user_id AND ui.deleted_at IS NULL
 LEFT JOIN helpdesk_categories c ON c.helpdesk_category_id = t.helpdesk_category_id
 LEFT JOIN helpdesk_closing_reasons cr ON cr.helpdesk_closing_reason_id = t.closing_reason_id
@@ -243,7 +243,7 @@ export function buildHelpdeskReportQuery(
   binder.bind(reportTimeZone()); // $2
   const where = [
     't.deleted_at IS NULL',
-    '(t.organization_id IS NULL OR t.organization_id::text = $1)',
+    '(t.organization_id IS NULL OR t.organization_id = $1::uuid)',
   ];
 
   if (definition.dateColumn) {
@@ -260,11 +260,9 @@ export function buildHelpdeskReportQuery(
   if (filters.priorities.length)
     where.push(`(${PRIORITY_BUCKET_SQL}) = ANY(${binder.bind(filters.priorities)}::text[])`);
   if (filters.category_ids.length)
-    where.push(`t.helpdesk_category_id::text = ANY(${binder.bind(filters.category_ids)}::text[])`);
+    where.push(`t.helpdesk_category_id = ANY(${binder.bind(filters.category_ids)}::uuid[])`);
   if (filters.closing_reason_ids.length)
-    where.push(
-      `t.closing_reason_id::text = ANY(${binder.bind(filters.closing_reason_ids)}::text[])`,
-    );
+    where.push(`t.closing_reason_id = ANY(${binder.bind(filters.closing_reason_ids)}::uuid[])`);
   if (filters.search) {
     const pattern = binder.bind(`%${escapeLike(filters.search)}%`);
     const columns = [

@@ -70,6 +70,14 @@ export class ReportScheduleEntity extends SharedEntity {
   @Column({ type: 'int', nullable: true })
   day_of_week?: number | null;
 
+  /** WEEKLY on several days (0 = Sunday ... 6 = Saturday); null = day_of_week only. */
+  @Column({ type: 'jsonb', nullable: true })
+  days_of_week?: number[] | null;
+
+  /** MONTHLY on the nth day_of_week: 1-4, or 5 = last; null = day_of_month. */
+  @Column({ type: 'int', nullable: true })
+  week_of_month?: number | null;
+
   /** 1-31; short months use their last day (MONTHLY). */
   @Column({ type: 'int', nullable: true })
   day_of_month?: number | null;

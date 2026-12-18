@@ -170,7 +170,7 @@ export function buildExpenseReportQuery(
   if (filters.location_ids.length)
     where.push(`j.work_location_id = ANY(${binder.bind(filters.location_ids)}::int[])`);
   if (filters.legal_entity_ids.length)
-    where.push(`j.legal_entity_id::text = ANY(${binder.bind(filters.legal_entity_ids)}::text[])`);
+    where.push(`j.legal_entity_id = ANY(${binder.bind(filters.legal_entity_ids)}::uuid[])`);
 
   if (filters.search) {
     const pattern = binder.bind(`%${escapeLike(filters.search)}%`);

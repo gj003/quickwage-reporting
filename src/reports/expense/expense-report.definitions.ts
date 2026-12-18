@@ -58,32 +58,42 @@ const EMPLOYEE_COLUMNS: ExpenseReportColumn[] = [
 
 // --- Claim building blocks ---------------------------------------------------
 
+/*
+ * HRMS has no index on the claim/item/advance/travel id columns of the log,
+ * payment, custom-field, receipt, destination and approval tables. A per-row
+ * LATERAL lookup would scan the whole table once per report row (quadratic),
+ * so each join below reads the company's rows once (GROUP BY / DISTINCT ON)
+ * and is hash-joined. `$1` is the company id in every expense query.
+ */
+
 /** First time the claim left DRAFT; falls back to its creation time. */
-const CLAIM_SUBMITTED_JOIN = `LEFT JOIN LATERAL (
-  SELECT MIN(sl.created_at) AS submitted_at FROM expense_claim_status_logs sl
-  WHERE sl.expense_claim_id = c.expense_claim_id AND sl.company_id = c.company_id
-    AND sl.from_status = 'DRAFT' AND sl.deleted_at IS NULL
-) sub ON TRUE`;
+const CLAIM_SUBMITTED_JOIN = `LEFT JOIN (
+  SELECT sl.expense_claim_id, MIN(sl.created_at) AS submitted_at
+  FROM expense_claim_status_logs sl
+  WHERE sl.company_id = $1 AND sl.from_status = 'DRAFT' AND sl.deleted_at IS NULL
+  GROUP BY sl.expense_claim_id
+) sub ON sub.expense_claim_id = c.expense_claim_id`;
 const CLAIM_SUBMITTED_ON = 'COALESCE(sub.submitted_at, c.created_at)';
 
 /** Latest approver action on the claim. */
-const CLAIM_LAST_ACTION_JOIN = `LEFT JOIN LATERAL (
-  SELECT al.approver_user_id, al.created_at, al.remarks FROM expense_claim_approval_logs al
-  WHERE al.expense_claim_id = c.expense_claim_id AND al.company_id = c.company_id
-    AND al.deleted_at IS NULL
-  ORDER BY al.created_at DESC LIMIT 1
-) act ON TRUE
+const CLAIM_LAST_ACTION_JOIN = `LEFT JOIN (
+  SELECT DISTINCT ON (al.expense_claim_id)
+    al.expense_claim_id, al.approver_user_id, al.created_at, al.remarks
+  FROM expense_claim_approval_logs al
+  WHERE al.company_id = $1 AND al.deleted_at IS NULL
+  ORDER BY al.expense_claim_id, al.created_at DESC
+) act ON act.expense_claim_id = c.expense_claim_id
 LEFT JOIN user_info aui ON aui.user_id = COALESCE(act.approver_user_id, c.action_taken_by)
   AND aui.deleted_at IS NULL`;
 
 /** The claim's payment record (one per claim in HRMS; latest wins if more). */
-const CLAIM_PAYMENT_JOIN = `LEFT JOIN LATERAL (
-  SELECT p.payment_status, p.payment_mode, p.payment_date, p.payment_note
+const CLAIM_PAYMENT_JOIN = `LEFT JOIN (
+  SELECT DISTINCT ON (p.expense_claim_id)
+    p.expense_claim_id, p.payment_status, p.payment_mode, p.payment_date, p.payment_note
   FROM expense_claim_payments p
-  WHERE p.expense_claim_id = c.expense_claim_id AND p.company_id = c.company_id
-    AND p.deleted_at IS NULL
-  ORDER BY p.updated_at DESC LIMIT 1
-) pay ON TRUE`;
+  WHERE p.company_id = $1 AND p.deleted_at IS NULL
+  ORDER BY p.expense_claim_id, p.updated_at DESC
+) pay ON pay.expense_claim_id = c.expense_claim_id`;
 
 const CLAIM_STATUS_CODES: Partial<Record<ExpenseReportStatus, readonly string[]>> = {
   [ExpenseReportStatus.WAITING_FOR_APPROVAL]: ['SUBMITTED'],
@@ -121,15 +131,16 @@ ${employeeJoins('c.employee_id', 'c.company_id')}
 LEFT JOIN expense_categories cat ON cat.expense_category_id = i.expense_category_id`;
 
 /** Item custom fields as a JSON object keyed by normalised field name. */
-const ITEM_CUSTOM_FIELDS_JOIN = `LEFT JOIN LATERAL (
-  SELECT jsonb_object_agg(
+const ITEM_CUSTOM_FIELDS_JOIN = `LEFT JOIN (
+  SELECT cf.expense_claim_item_id, jsonb_object_agg(
     lower(trim(BOTH '_' FROM regexp_replace(cf.field_name, '[^A-Za-z0-9]+', '_', 'g'))),
     cf.field_value
   ) AS fields
   FROM expense_claim_custom_field_values cf
-  WHERE cf.expense_claim_item_id = i.expense_claim_item_id AND cf.company_id = i.company_id
-    AND cf.deleted_at IS NULL AND NULLIF(TRIM(cf.field_value), '') IS NOT NULL
-) cfv ON TRUE`;
+  WHERE cf.company_id = $1 AND cf.deleted_at IS NULL
+    AND NULLIF(TRIM(cf.field_value), '') IS NOT NULL
+  GROUP BY cf.expense_claim_item_id
+) cfv ON cfv.expense_claim_item_id = i.expense_claim_item_id`;
 
 const ITEM_WHERE = ['i.company_id = $1', 'i.deleted_at IS NULL', "c.status <> 'DRAFT'"];
 const ITEM_SEARCH = [...CLAIM_SEARCH, 'i.expense_title'];
@@ -264,12 +275,22 @@ const notAvailable = (key: string, label: string): ExpenseReportColumn => ({
   fallback: NOT_AVAILABLE,
 });
 
-const advanceLastActionJoin = (extraCondition = '') => `LEFT JOIN LATERAL (
-  SELECT sl.action_by, sl.created_at, sl.note FROM expense_advance_status_logs sl
-  WHERE sl.expense_advance_request_id = a.expense_advance_request_id
-    AND sl.company_id = a.company_id AND sl.deleted_at IS NULL${extraCondition}
-  ORDER BY sl.created_at DESC LIMIT 1
-) act ON TRUE
+/** Travel requests have no company column: they belong to the raiser's company. */
+const COMPANY_TRAVEL_REQUEST_IDS = `SELECT tr.employee_travel_request_id FROM employee_travel_requests tr
+    JOIN "user" tu ON tu.user_id = tr.user_id WHERE tu.company_id = $1`;
+
+/**
+ * Latest status log of the advance. `extraCondition` (on `act`) can only drop
+ * it: "latest log at or after X" is the latest log when that one is at or
+ * after X, and none otherwise.
+ */
+const advanceLastActionJoin = (extraCondition = '') => `LEFT JOIN (
+  SELECT DISTINCT ON (sl.expense_advance_request_id)
+    sl.expense_advance_request_id, sl.action_by, sl.created_at, sl.note
+  FROM expense_advance_status_logs sl
+  WHERE sl.company_id = $1 AND sl.deleted_at IS NULL
+  ORDER BY sl.expense_advance_request_id, sl.created_at DESC
+) act ON act.expense_advance_request_id = a.expense_advance_request_id${extraCondition}
 LEFT JOIN user_info aui ON aui.user_id = act.action_by AND aui.deleted_at IS NULL`;
 
 // --- Definitions --------------------------------------------------------------
@@ -295,7 +316,7 @@ const definitions: ExpenseReportDefinition[] = [
         key: 'confirmed_bookings',
         label: 'Confirmed Bookings',
         kind: 'text',
-        sql: "CONCAT(CASE WHEN t.status = 'APPROVED' THEN dest.total ELSE 0 END, '/', dest.total)",
+        sql: "CONCAT(CASE WHEN t.status = 'APPROVED' THEN COALESCE(dest.total, 0) ELSE 0 END, '/', COALESCE(dest.total, 0))",
       },
       { key: 'status', label: 'Status', kind: 'status', sql: 't.status' },
       {
@@ -315,16 +336,20 @@ const definitions: ExpenseReportDefinition[] = [
     source: {
       from: `FROM employee_travel_requests t
 ${employeeJoins('t.user_id', '$1')}
-LEFT JOIN LATERAL (
-  SELECT COUNT(*)::int AS total FROM employee_travel_destinations dst
-  WHERE dst.employee_travel_request_id = t.employee_travel_request_id AND dst.deleted_at IS NULL
-) dest ON TRUE
-LEFT JOIN LATERAL (
-  SELECT ap.approver_user_id, ap.actioned_at FROM employee_travel_approvals ap
-  WHERE ap.employee_travel_request_id = t.employee_travel_request_id
-    AND ap.deleted_at IS NULL AND ap.actioned_at IS NOT NULL
-  ORDER BY ap.actioned_at DESC LIMIT 1
-) act ON TRUE
+LEFT JOIN (
+  SELECT dst.employee_travel_request_id, COUNT(*)::int AS total
+  FROM employee_travel_destinations dst
+  WHERE dst.deleted_at IS NULL AND dst.employee_travel_request_id IN (${COMPANY_TRAVEL_REQUEST_IDS})
+  GROUP BY dst.employee_travel_request_id
+) dest ON dest.employee_travel_request_id = t.employee_travel_request_id
+LEFT JOIN (
+  SELECT DISTINCT ON (ap.employee_travel_request_id)
+    ap.employee_travel_request_id, ap.approver_user_id, ap.actioned_at
+  FROM employee_travel_approvals ap
+  WHERE ap.deleted_at IS NULL AND ap.actioned_at IS NOT NULL
+    AND ap.employee_travel_request_id IN (${COMPANY_TRAVEL_REQUEST_IDS})
+  ORDER BY ap.employee_travel_request_id, ap.actioned_at DESC
+) act ON act.employee_travel_request_id = t.employee_travel_request_id
 LEFT JOIN user_info aui ON aui.user_id = act.approver_user_id AND aui.deleted_at IS NULL`,
       where: ['t.deleted_at IS NULL', "t.status IN ('APPROVED', 'REJECTED', 'CANCELLED')"],
       dateColumn: 't.created_at',
@@ -470,7 +495,7 @@ ${advanceLastActionJoin()}`,
 JOIN expense_advance_requests a ON a.expense_advance_request_id = s.expense_advance_request_id
   AND a.company_id = s.company_id AND a.deleted_at IS NULL
 ${employeeJoins('a.employee_id', 'a.company_id')}
-${advanceLastActionJoin(' AND sl.created_at >= s.created_at')}`,
+${advanceLastActionJoin(' AND act.created_at >= s.created_at')}`,
       where: ['s.company_id = $1', 's.deleted_at IS NULL'],
       dateColumn: 's.created_at',
       dateColumnIsTimestamp: true,
@@ -626,7 +651,7 @@ ${CLAIM_PAYMENT_JOIN}`,
         key: 'number_of_receipts',
         label: 'Number of Receipts',
         kind: 'number',
-        sql: 'rc.receipts',
+        sql: 'COALESCE(rc.receipts, 0)',
       },
     ],
     source: {
@@ -634,11 +659,12 @@ ${CLAIM_PAYMENT_JOIN}`,
 ${CLAIM_SUBMITTED_JOIN}
 ${CLAIM_LAST_ACTION_JOIN}
 ${ITEM_CUSTOM_FIELDS_JOIN}
-LEFT JOIN LATERAL (
-  SELECT COUNT(*)::int AS receipts FROM expense_claim_receipts r
-  WHERE r.expense_claim_item_id = i.expense_claim_item_id AND r.company_id = i.company_id
-    AND r.deleted_at IS NULL
-) rc ON TRUE`,
+LEFT JOIN (
+  SELECT r.expense_claim_item_id, COUNT(*)::int AS receipts
+  FROM expense_claim_receipts r
+  WHERE r.company_id = $1 AND r.deleted_at IS NULL
+  GROUP BY r.expense_claim_item_id
+) rc ON rc.expense_claim_item_id = i.expense_claim_item_id`,
       where: ITEM_WHERE,
       dateColumn: CLAIM_SUBMITTED_ON,
       dateColumnIsTimestamp: true,
