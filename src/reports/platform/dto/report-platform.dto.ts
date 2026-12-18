@@ -25,6 +25,8 @@ export interface ReportTypeInfo {
   type: string;
   title: string;
   description: string;
+  /** False for export-only reports that cannot be scheduled (default true). */
+  schedulable?: boolean;
 }
 
 /** A column a report can show; `key` is used by views, exports and schedules. */
