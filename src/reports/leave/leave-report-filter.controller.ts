@@ -22,7 +22,7 @@ import { DepartmentFilterService } from './services/filters/department-filter.se
 import { LeavePlanFilterService } from './services/filters/leave-plan-filter.service';
 import { LocationFilterService } from './services/filters/location-filter.service';
 
-@ApiTags('reports >> leaves')
+@ApiTags('reports >> leaves >> filters')
 @ApiBearerAuth(JWT_AUTH_NAME)
 @Controller('reports/leaves/filters')
 @UseGuards(JwtAuthGuard)
