@@ -1,7 +1,12 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from 'src/auth/auth.module';
 import { LeaveReportController } from './leave-report.controller';
+import { LeaveReportFilterController } from './leave-report-filter.controller';
 import { DatabaseModule } from 'src/database/database.module';
+import { BusinessUnitFilterService } from './services/filters/business-unit-filter.service';
+import { DepartmentFilterService } from './services/filters/department-filter.service';
+import { LeavePlanFilterService } from './services/filters/leave-plan-filter.service';
+import { LocationFilterService } from './services/filters/location-filter.service';
 import { RejectedLeaveListService } from './services/rejected-leave-list.service';
 import { LeaveCarryoverListService } from './services/leave-carryover-list.service';
 import { LeaveBalanceListService } from './services/leave-balance-list.service';
@@ -19,8 +24,12 @@ import { LeaveUnplannedRequestListService } from './services/leave-unplanned-req
 
 @Module({
   imports: [AuthModule, DatabaseModule],
-  controllers: [LeaveReportController],
+  controllers: [LeaveReportController, LeaveReportFilterController],
   providers: [
+    BusinessUnitFilterService,
+    DepartmentFilterService,
+    LeavePlanFilterService,
+    LocationFilterService,
     RejectedLeaveListService,
     LeaveCarryoverListService,
     LeaveBalanceListService,
