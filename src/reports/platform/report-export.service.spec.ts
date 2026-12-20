@@ -164,7 +164,9 @@ describe('ReportExportService', () => {
       download_path: null,
       message: EXPORT_MESSAGES.PROCESSING,
     });
-    await expect(service.download('EXPENSE', OWNER, job.report_export_job_id)).rejects.toMatchObject({
+    await expect(
+      service.download('EXPENSE', OWNER, job.report_export_job_id),
+    ).rejects.toMatchObject({
       status: 409,
     });
 
@@ -205,7 +207,9 @@ describe('ReportExportService', () => {
     expect(notifications.sendPushNotification.mock.calls[0][1].title).toContain(
       'could not be generated',
     );
-    await expect(service.download('EXPENSE', OWNER, job.report_export_job_id)).rejects.toMatchObject({
+    await expect(
+      service.download('EXPENSE', OWNER, job.report_export_job_id),
+    ).rejects.toMatchObject({
       status: 409,
       message: EXPORT_MESSAGES.FAILED,
     });
@@ -239,13 +243,19 @@ describe('ReportExportService', () => {
       { ...OWNER, company_id: '44444444-4444-4444-8444-444444444444' },
     ];
     for (const stranger of strangers) {
-      await expect(service.get('EXPENSE', stranger, job.report_export_job_id)).rejects.toMatchObject({
+      await expect(
+        service.get('EXPENSE', stranger, job.report_export_job_id),
+      ).rejects.toMatchObject({
         status: 404,
       });
-      await expect(service.download('EXPENSE', stranger, job.report_export_job_id)).rejects.toMatchObject({
+      await expect(
+        service.download('EXPENSE', stranger, job.report_export_job_id),
+      ).rejects.toMatchObject({
         status: 404,
       });
-      await expect(service.remove('EXPENSE', stranger, job.report_export_job_id)).rejects.toMatchObject({
+      await expect(
+        service.remove('EXPENSE', stranger, job.report_export_job_id),
+      ).rejects.toMatchObject({
         status: 404,
       });
     }
@@ -268,7 +278,9 @@ describe('ReportExportService', () => {
     db.rows[0].expires_at = new Date(Date.now() - 1000);
     const dto = await service.get('EXPENSE', OWNER, job.report_export_job_id);
     expect(dto).toMatchObject({ download_ready: false, message: EXPORT_MESSAGES.EXPIRED });
-    await expect(service.download('EXPENSE', OWNER, job.report_export_job_id)).rejects.toMatchObject({
+    await expect(
+      service.download('EXPENSE', OWNER, job.report_export_job_id),
+    ).rejects.toMatchObject({
       status: 410,
     });
   });

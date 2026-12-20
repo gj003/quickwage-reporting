@@ -115,7 +115,9 @@ describe('ReportSavedViewService', () => {
     await expect(service.get(reports, stranger, view.report_saved_view_id)).rejects.toMatchObject({
       status: 404,
     });
-    await expect(service.remove(reports, stranger, view.report_saved_view_id)).rejects.toMatchObject({
+    await expect(
+      service.remove(reports, stranger, view.report_saved_view_id),
+    ).rejects.toMatchObject({
       status: 404,
     });
     await service.remove(reports, OWNER, view.report_saved_view_id);

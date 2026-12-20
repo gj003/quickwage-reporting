@@ -5,7 +5,11 @@ import { REQUIRED_PERMISSIONS_KEY } from '../../auth/auth.decorators';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { PermissionGuard } from '../../auth/permission.guard';
 import { MODULE_NAME, RolePermissionType } from '../../common/enum';
-import { ExpenseReportRequestDTO, ExpenseReportType, REPORT_MODULE_EXPENSE } from './dto/expense-report.dto';
+import {
+  ExpenseReportRequestDTO,
+  ExpenseReportType,
+  REPORT_MODULE_EXPENSE,
+} from './dto/expense-report.dto';
 import { CreateReportExportDTO, ReportExportFormat } from '../platform/dto/report-export-job.dto';
 import { ExpenseReportsController } from './expense-reports.controller';
 import { ExpenseReportPlatformController } from './expense-reports.module';
@@ -51,7 +55,12 @@ function controller() {
     reports,
     exports,
     controller: new ExpenseReportsController(reports as never),
-    platform: new ExpenseReportPlatformController({ get: () => reports } as never, exports as never, {} as never, {} as never) as any,
+    platform: new ExpenseReportPlatformController(
+      { get: () => reports } as never,
+      exports as never,
+      {} as never,
+      {} as never,
+    ) as any,
   };
 }
 
@@ -119,7 +128,9 @@ describe('ExpenseReportsController', () => {
     await expect(pipe.transform({ company_id: 'x' }, query)).rejects.toMatchObject({ status: 400 });
     const body: ArgumentMetadata = { type: 'body', metatype: CreateReportExportDTO };
     await expect(pipe.transform({ format: 'csv' }, body)).rejects.toMatchObject({ status: 400 });
-    await expect(pipe.transform({ format: 'pdf', filters: { status: 'PAID' } }, body)).resolves.toMatchObject({
+    await expect(
+      pipe.transform({ format: 'pdf', filters: { status: 'PAID' } }, body),
+    ).resolves.toMatchObject({
       format: 'pdf',
     });
   });
@@ -161,7 +172,10 @@ describe('ExpenseReportsController', () => {
       { status: 'PAID' },
       undefined,
     );
-    expect(exports.start).toHaveBeenCalledWith({ ...user, user }, { report_type: 'expense-claims' });
+    expect(exports.start).toHaveBeenCalledWith(
+      { ...user, user },
+      { report_type: 'expense-claims' },
+    );
     expect(job.status).toBe('PROCESSING');
     expect(r.locals.message).toBe('Your report is being generated.');
   });
@@ -172,7 +186,11 @@ describe('ExpenseReportsController', () => {
     await c.listExports({ page: 1, limit: 10 } as never, req, res() as never);
     await c.getExport(id, req, res() as never);
     await c.removeExport(id, req, res() as never);
-    expect(exports.list).toHaveBeenCalledWith(REPORT_MODULE_EXPENSE, { ...user, user }, { page: 1, limit: 10 });
+    expect(exports.list).toHaveBeenCalledWith(
+      REPORT_MODULE_EXPENSE,
+      { ...user, user },
+      { page: 1, limit: 10 },
+    );
     expect(exports.get).toHaveBeenCalledWith(REPORT_MODULE_EXPENSE, { ...user, user }, id);
     expect(exports.remove).toHaveBeenCalledWith(REPORT_MODULE_EXPENSE, { ...user, user }, id);
   });
