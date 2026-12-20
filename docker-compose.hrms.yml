@@ -1,0 +1,42 @@
+# Local development against the HRMS stack (database + login tokens).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.hrms.yml up -d report_and_analysis
+#   (or: ./scripts/dev-hrms.sh)
+#
+# - Joins the HRMS compose network and uses its `postgres` container, so
+#   reports read real HRMS data.
+# - Loads HRMS's .env.local as an env file (DB credentials, JWT_SECRET), so tokens
+#   issued by the local HRMS API are accepted here. Nothing is copied.
+# - Forces DB_SYNCHRONIZE=false: the HRMS schema is migration-managed and must
+#   never be altered by this service.
+# - Keeps node_modules in a named volume so the Linux container and a Windows
+#   host install don't overwrite each other's native binaries.
+services:
+  report_and_analysis:
+    depends_on: !reset {}
+    networks:
+      - hrms
+    # Drop the base file's DB_* defaults so the HRMS env file takes effect.
+    environment: !reset {}
+    env_file:
+      - .env
+      - ${HRMS_ENV_FILE:-../HRMS-nestjs/hrms-nestjs/.env.local}
+    volumes:
+      - reporting_node_modules:/home/code/node_modules
+    command:
+      - sh
+      - -c
+      - |
+        export DB_USER="$${DB_USERNAME:-$$DB_USER}" DB_SYNCHRONIZE=false NODE_ENV=development PORT=3000
+        # Windows bind mounts send no file events; poll so watch mode sees edits.
+        export TSC_WATCHFILE=DynamicPriorityPolling TSC_WATCHDIRECTORY=DynamicPriorityPolling
+        [ -d node_modules/.bin ] || npm ci
+        npm run start:dev
+
+networks:
+  hrms:
+    name: hrms-nestjs_default
+    external: true
+
+volumes:
+  reporting_node_modules:

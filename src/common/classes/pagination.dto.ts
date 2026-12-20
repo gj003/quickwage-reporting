@@ -178,7 +178,7 @@ export class PaginatedResponseDTO extends SuccessResponseDTO {
 }
 
 @ValidatorConstraint({ name: 'ToDateNotBeforeFromDate', async: false })
-class ToDateNotBeforeFromDateConstraint implements ValidatorConstraintInterface {
+export class ToDateNotBeforeFromDateConstraint implements ValidatorConstraintInterface {
   validate(toDate: unknown, args: ValidationArguments): boolean {
     const obj = args.object as { from_date?: string };
     if (!obj.from_date || !toDate || typeof toDate !== 'string') return true;
