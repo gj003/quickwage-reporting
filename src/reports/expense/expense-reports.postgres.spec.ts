@@ -613,9 +613,14 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
       const requester = { company_id: COMPANY, user_id: EMPLOYEE };
       const xlsxJob = await exports.start(
         requester,
-        await reports.exportRequest(ExpenseReportType.EXPENSE_CLAIMS, requester, ReportExportFormat.XLSX, {
-          status: 'PAID,APPROVED',
-        }),
+        await reports.exportRequest(
+          ExpenseReportType.EXPENSE_CLAIMS,
+          requester,
+          ReportExportFormat.XLSX,
+          {
+            status: 'PAID,APPROVED',
+          },
+        ),
       );
       expect(xlsxJob).toMatchObject({
         status: ReportExportJobStatus.COMPLETED,
@@ -667,7 +672,9 @@ describe.skipIf(process.env.REPORTING_POSTGRES_TESTS !== '1')(
       expect(listed.list).toHaveLength(1);
 
       await exports.remove(reports.module, requester, pdfJob.report_export_job_id);
-      await expect(exports.get(reports.module, requester, pdfJob.report_export_job_id)).rejects.toMatchObject({
+      await expect(
+        exports.get(reports.module, requester, pdfJob.report_export_job_id),
+      ).rejects.toMatchObject({
         status: 404,
       });
       const [deleted] = await db.query(

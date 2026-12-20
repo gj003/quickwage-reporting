@@ -46,7 +46,8 @@ export class CreateReportSavedViewDTO {
   name: string;
 
   @ApiPropertyOptional({
-    description: "Report filters, as accepted by the report's run endpoint; unknown filters are rejected.",
+    description:
+      "Report filters, as accepted by the report's run endpoint; unknown filters are rejected.",
     example: VIEW_FILTERS_EXAMPLE,
   })
   @IsOptional()

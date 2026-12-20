@@ -53,7 +53,8 @@ export class CreateReportExportDTO {
   columns?: string[];
 
   @ApiPropertyOptional({
-    description: "Report filters, as accepted by the report's run endpoint; unknown filters are rejected.",
+    description:
+      "Report filters, as accepted by the report's run endpoint; unknown filters are rejected.",
     example: { from_date: '2026-12-01', to_date: '2026-12-31', status: 'PAID' },
   })
   @IsOptional()

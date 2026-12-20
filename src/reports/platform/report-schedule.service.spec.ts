@@ -158,7 +158,8 @@ describe('ReportScheduleService', () => {
       columns: ['claim_number', 'total_amount'],
     } as never);
     const schedule = await service.create(
-      reports, OWNER,
+      reports,
+      OWNER,
       createDto({ filters: undefined, report_saved_view_id: view.report_saved_view_id }),
     );
     expect(schedule).toMatchObject({
@@ -168,7 +169,8 @@ describe('ReportScheduleService', () => {
     });
     await expect(
       service.create(
-        reports, OWNER,
+        reports,
+        OWNER,
         createDto({
           report_type: ExpenseReportType.ADVANCE_REQUESTS,
           filters: undefined,
@@ -190,9 +192,13 @@ describe('ReportScheduleService', () => {
       day_of_week: 1,
       next_run_at: new Date('2026-12-21T04:00:00Z'),
     });
-    const paused = await service.update(reports, OWNER, id, { status: ReportScheduleStatus.PAUSED });
+    const paused = await service.update(reports, OWNER, id, {
+      status: ReportScheduleStatus.PAUSED,
+    });
     expect(paused).toMatchObject({ next_run_at: null, summary: 'This schedule is paused.' });
-    const resumed = await service.update(reports, OWNER, id, { status: ReportScheduleStatus.ACTIVE });
+    const resumed = await service.update(reports, OWNER, id, {
+      status: ReportScheduleStatus.ACTIVE,
+    });
     expect(resumed.next_run_at).toEqual(new Date('2026-12-21T04:00:00Z'));
     expect(db.tables.ReportScheduleEntity[0].updated_by).toBe(OWNER.user_id);
   });
@@ -200,7 +206,8 @@ describe('ReportScheduleService', () => {
   it('scopes list, logs and delete to the creator in their company', async () => {
     const mine = await service.create(reports, OWNER, createDto());
     await service.create(
-      reports, OWNER,
+      reports,
+      OWNER,
       createDto({
         name: 'Advance weekly',
         report_type: ExpenseReportType.ADVANCE_REQUESTS,
@@ -211,12 +218,19 @@ describe('ReportScheduleService', () => {
     );
     const someoneElse = { company_id: COMPANY, user_id: TARUN };
 
-    const page = await service.list(reports, OWNER, { search: 'daily', page: 1, limit: 10 } as never);
+    const page = await service.list(reports, OWNER, {
+      search: 'daily',
+      page: 1,
+      limit: 10,
+    } as never);
     expect(page.list.map((s) => s.name)).toEqual(['Expense Claim Report - Daily']);
     expect(
-      (await service.list(reports, OWNER, { frequency: 'WEEKLY', page: 1, limit: 10 } as never)).total,
+      (await service.list(reports, OWNER, { frequency: 'WEEKLY', page: 1, limit: 10 } as never))
+        .total,
     ).toBe(1);
-    expect((await service.list(reports, someoneElse, { page: 1, limit: 10 } as never)).total).toBe(0);
+    expect((await service.list(reports, someoneElse, { page: 1, limit: 10 } as never)).total).toBe(
+      0,
+    );
     await expect(service.get(reports, someoneElse, mine.report_schedule_id)).rejects.toMatchObject({
       status: 404,
     });
@@ -233,7 +247,9 @@ describe('ReportScheduleService', () => {
       total: 0,
     });
 
-    await expect(service.remove(reports, someoneElse, mine.report_schedule_id)).rejects.toMatchObject({
+    await expect(
+      service.remove(reports, someoneElse, mine.report_schedule_id),
+    ).rejects.toMatchObject({
       status: 404,
     });
     await service.remove(reports, OWNER, mine.report_schedule_id);
@@ -251,10 +267,7 @@ describe('ReportScheduleRunnerService.execute', () => {
   beforeAll(() => Logger.overrideLogger(false));
   beforeEach(() => {
     db = seed();
-    service = new ReportScheduleService(
-      db as never,
-      new ReportSavedViewService(db as never),
-    );
+    service = new ReportScheduleService(db as never, new ReportSavedViewService(db as never));
     mail = { sendMail: vi.fn().mockResolvedValue({ messageId: 'm-1' }) };
     exportsService = {
       buildFile: vi.fn().mockResolvedValue({
@@ -277,7 +290,8 @@ describe('ReportScheduleRunnerService.execute', () => {
 
   async function scheduleAndRun(overrides: Record<string, unknown> = {}) {
     const dto = await service.create(
-      reports, OWNER,
+      reports,
+      OWNER,
       createDto({ cc_user_ids: [NENE], email_note: 'FYI', ...overrides }),
     );
     const schedule = db.tables.ReportScheduleEntity.find(

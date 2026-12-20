@@ -24,7 +24,11 @@ export class ReportSavedViewService {
 
   constructor(private readonly db: DatabaseService) {}
 
-  async list(provider: ReportProvider, requester: ReportRequester, dto: ReportSavedViewListRequestDTO) {
+  async list(
+    provider: ReportProvider,
+    requester: ReportRequester,
+    dto: ReportSavedViewListRequestDTO,
+  ) {
     const base: FindOptionsWhere<ReportSavedViewEntity> = {
       ...this.ownerWhere(provider, requester),
       ...(dto.report_type ? { report_type: dto.report_type } : {}),
@@ -50,7 +54,11 @@ export class ReportSavedViewService {
     };
   }
 
-  async get(provider: ReportProvider, requester: ReportRequester, id: string): Promise<ReportSavedViewDTO> {
+  async get(
+    provider: ReportProvider,
+    requester: ReportRequester,
+    id: string,
+  ): Promise<ReportSavedViewDTO> {
     return toDTO(await this.findOwned(provider, requester, id));
   }
 
@@ -73,7 +81,11 @@ export class ReportSavedViewService {
     dto: CreateReportSavedViewDTO,
   ): Promise<ReportSavedViewDTO> {
     reportInfo(provider, dto.report_type);
-    const selection = await provider.validateSelection(dto.report_type, dto.filters ?? {}, dto.columns);
+    const selection = await provider.validateSelection(
+      dto.report_type,
+      dto.filters ?? {},
+      dto.columns,
+    );
     const name = dto.name.trim();
     await this.assertNameFree(provider, requester, dto.report_type, name);
 
@@ -165,7 +177,8 @@ export class ReportSavedViewService {
         ...(exceptId ? { report_saved_view_id: Not(exceptId) } : {}),
       },
     });
-    if (clash) throw new ConflictException(`A view named "${name}" already exists for this report.`);
+    if (clash)
+      throw new ConflictException(`A view named "${name}" already exists for this report.`);
   }
 
   private async clearDefault(

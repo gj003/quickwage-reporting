@@ -22,6 +22,11 @@ import { ReportScheduleService } from './report-schedule.service';
     ReportScheduleService,
     ReportScheduleRunnerService,
   ],
-  exports: [ReportProviderRegistry, ReportExportService, ReportSavedViewService, ReportScheduleService],
+  exports: [
+    ReportProviderRegistry,
+    ReportExportService,
+    ReportSavedViewService,
+    ReportScheduleService,
+  ],
 })
 export class ReportPlatformModule {}

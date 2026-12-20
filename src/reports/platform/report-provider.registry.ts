@@ -98,5 +98,7 @@ export async function validateFilterObject<T extends object>(
 /** Only the filters that were provided, for storing on views/schedules/exports. */
 export const definedFilters = (filters: Record<string, unknown>) =>
   Object.fromEntries(
-    Object.entries(filters).filter(([, value]) => value !== undefined && value !== null && value !== ''),
+    Object.entries(filters).filter(
+      ([, value]) => value !== undefined && value !== null && value !== '',
+    ),
   );

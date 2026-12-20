@@ -171,7 +171,11 @@ export class ReportExportService implements OnModuleInit {
     };
   }
 
-  async get(module: string, requester: ReportExportRequester, id: string): Promise<ReportExportJobDTO> {
+  async get(
+    module: string,
+    requester: ReportExportRequester,
+    id: string,
+  ): Promise<ReportExportJobDTO> {
     return this.toDTO(await this.findOwned(module, requester, id));
   }
 

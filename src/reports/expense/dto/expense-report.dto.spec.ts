@@ -21,8 +21,14 @@ import {
   CreateReportExportDTO,
   ReportExportJobListRequestDTO,
 } from '../../platform/dto/report-export-job.dto';
-import { CreateReportSavedViewDTO, UpdateReportSavedViewDTO } from '../../platform/dto/report-saved-view.dto';
-import { CreateReportScheduleDTO, UpdateReportScheduleDTO } from '../../platform/dto/report-schedule.dto';
+import {
+  CreateReportSavedViewDTO,
+  UpdateReportSavedViewDTO,
+} from '../../platform/dto/report-saved-view.dto';
+import {
+  CreateReportScheduleDTO,
+  UpdateReportScheduleDTO,
+} from '../../platform/dto/report-schedule.dto';
 
 const ROW_DTOS: Record<ExpenseReportType, new () => object> = {
   [ExpenseReportType.TRAVEL_DESK_BOOKING_HISTORY]: TravelDeskBookingHistoryRowDTO,
