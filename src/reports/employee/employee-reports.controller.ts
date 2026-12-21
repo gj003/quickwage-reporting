@@ -1,14 +1,4 @@
-import {
-  Controller,
-  ForbiddenException,
-  Get,
-  Logger,
-  Param,
-  Query,
-  Req,
-  Res,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Logger, Param, Query, Req, Res, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiForbiddenResponse,
@@ -22,7 +12,6 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { Response } from 'express';
 import type { DataSource } from 'typeorm';
-import { MODULE_NAME } from '../../common/enum/index.js';
 import { RequirePermissions } from '../../auth/auth.decorators.js';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard.js';
 import { PermissionGuard, type AuthenticatedRequest } from '../../auth/permission.guard.js';
@@ -54,16 +43,9 @@ import {
   toInfoRow,
 } from './employee-info.reports.js';
 import { FILTER_OPTIONS_SQL, toFilterOptions } from './employee-filter-options.query.js';
-import { hasAnyScope, resolveEmployeeReportScope } from './employee-report-scope.js';
+import { EMPLOYEE_REPORT_PERMISSION, viewerScope } from './employee-report-scope.js';
 
-/**
- * Until dedicated report permissions exist, employee reports reuse the
- * existing Core HR export permission (held by HR Manager and Admin roles).
- */
-export const EMPLOYEE_REPORT_PERMISSION = {
-  module: MODULE_NAME.CORE_HR,
-  action: 'EXPORT',
-} as const;
+export { EMPLOYEE_REPORT_PERMISSION };
 
 const MULTI_SELECT = 'Comma-separated ids from GET /reports/employees/filters, and/or unassigned.';
 
@@ -504,16 +486,4 @@ export class EmployeeReportsController {
       res.destroy(error as Error);
     }
   }
-}
-
-/** Which employees the viewer may see, from the role that grants the report permission. */
-function viewerScope(user: NonNullable<AuthenticatedRequest['user']>) {
-  const scope = resolveEmployeeReportScope(
-    user,
-    MODULE_NAME.CORE_HR,
-    EMPLOYEE_REPORT_PERMISSION.action,
-  );
-  if (!hasAnyScope(scope))
-    throw new ForbiddenException('You do not have permission to access this report.');
-  return scope;
 }

@@ -36,6 +36,9 @@ const COUNTS = [
 const NOT_ASSIGNED = 'Not Assigned';
 const TOTAL = 'Total';
 
+/** Count column headers, in output order. */
+export const HEADCOUNT_COUNT_LABELS = COUNTS.map((c) => c.label);
+
 export function parseGroupBy(value: string | undefined): HeadcountGroup {
   const key = (value || 'department').toLowerCase();
   if (!(key in HEADCOUNT_GROUPS)) {
