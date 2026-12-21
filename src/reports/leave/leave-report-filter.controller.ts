@@ -20,6 +20,7 @@ import {
 import { BusinessUnitFilterService } from './services/filters/business-unit-filter.service';
 import { DepartmentFilterService } from './services/filters/department-filter.service';
 import { LeavePlanFilterService } from './services/filters/leave-plan-filter.service';
+import { LeaveTypeFilterService } from './services/filters/leave-type-filter.service';
 import { LocationFilterService } from './services/filters/location-filter.service';
 
 @ApiTags('reports >> leaves >> filters')
@@ -33,6 +34,7 @@ export class LeaveReportFilterController {
     private readonly _businessUnits: BusinessUnitFilterService,
     private readonly _locations: LocationFilterService,
     private readonly _leavePlans: LeavePlanFilterService,
+    private readonly _leaveTypes: LeaveTypeFilterService,
   ) {}
 
   @Get('departments')
@@ -83,5 +85,19 @@ export class LeaveReportFilterController {
   ): Promise<LeaveReportFilterOptionDTO[]> {
     res.locals.message = 'Record successfully found.';
     return this._leavePlans.search(req.user.company_id, dto);
+  }
+
+  @Get('leave-types')
+  @ApiOperation({
+    summary: 'Search company leave types by id/name for the logged-in user company.',
+  })
+  @ApiOkResponse({ type: LeaveReportFilterOptionDTO, isArray: true })
+  async leaveTypes(
+    @Query() dto: LeaveReportFilterSearchDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveReportFilterOptionDTO[]> {
+    res.locals.message = 'Record successfully found.';
+    return this._leaveTypes.search(req.user.company_id, dto);
   }
 }
