@@ -132,25 +132,9 @@ import { ReportEmailService, type EmailReportResult } from '../services/report-e
 import type { ReportFormat } from '../report.types';
 import { LeaveScheduleService } from './services/leave-schedule.service';
 import { LeaveScheduleResponseDTO, UpsertLeaveScheduleDTO } from './dto/leave-schedule.dto';
+import { LeaveReportType } from 'src/common/enum';
 
 const ALLOWED_FORMATS: ReportFormat[] = ['pdf', 'xlsx'];
-
-export enum LeaveReportType {
-  REJECTED = 'rejected',
-  CARRYOVERS = 'carryovers',
-  BALANCE = 'balance',
-  REQUESTS = 'requests',
-  HOURLY_REQUESTS = 'hourly-requests',
-  EXPIRY = 'expiry',
-  COMPOFF_REQUESTS = 'compoff-requests',
-  ACCRUED = 'accrued',
-  CONSUMED = 'consumed',
-  OPENING_CLOSING = 'opening-closing',
-  BALANCE_YTD = 'balance-ytd',
-  NEGATIVE_BALANCE = 'negative-balance',
-  TEAM_BALANCES = 'team-balances',
-  UNPLANNED_REQUESTS = 'unplanned-requests',
-}
 
 interface ReportConfig<F extends object> {
   title: string;

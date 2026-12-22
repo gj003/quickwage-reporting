@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
 import { LeaveReportScheduleEntity } from 'src/database/entities/leave-report-schedule.entity';
-import type { LeaveReportType } from '../leave-report.controller';
 import type { UpsertLeaveScheduleDTO } from '../dto/leave-schedule.dto';
+import { LeaveReportType } from 'src/common/enum';
 
 const COLLECTION = 'LeaveReportScheduleEntity';
 

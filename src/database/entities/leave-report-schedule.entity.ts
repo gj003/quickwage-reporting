@@ -2,6 +2,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } 
 import { SharedEntity } from './shared.entity';
 import { CompanyEntity } from './company.entity';
 import { UserEntity } from './user.entity';
+import { LeaveReportType } from 'src/common/enum';
 
 /** A leave report emailed to recipients on a daily, weekly or monthly schedule. */
 @Entity('leave_report_schedules')
@@ -17,7 +18,7 @@ export class LeaveReportScheduleEntity extends SharedEntity {
   company_id: string;
 
   @Column({ type: 'varchar', length: 40 })
-  leave_report_type: string;
+  leave_report_type: LeaveReportType;
 
   @Column({ type: 'varchar', length: 150 })
   schedule_name: string;
