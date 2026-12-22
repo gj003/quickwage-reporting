@@ -1,9 +1,11 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Get,
   Param,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -13,6 +15,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -127,6 +130,8 @@ import { LeaveUnplannedRequestListService } from './services/leave-unplanned-req
 import { ReportDownloadService } from '../services/report-download.service';
 import { ReportEmailService, type EmailReportResult } from '../services/report-email.service';
 import type { ReportFormat } from '../report.types';
+import { LeaveScheduleService } from './services/leave-schedule.service';
+import { LeaveScheduleResponseDTO, UpsertLeaveScheduleDTO } from './dto/leave-schedule.dto';
 
 const ALLOWED_FORMATS: ReportFormat[] = ['pdf', 'xlsx'];
 
@@ -177,6 +182,7 @@ export class LeaveReportController {
     private readonly _unplannedRequestService: LeaveUnplannedRequestListService,
     private readonly _download: ReportDownloadService,
     private readonly _email: ReportEmailService,
+    private readonly _schedules: LeaveScheduleService,
   ) {
     this._reports = {
       [LeaveReportType.REJECTED]: {
@@ -619,6 +625,51 @@ export class LeaveReportController {
       filename: `${cfg.filenameBase}-${new Date().toISOString().slice(0, 10)}`,
       subject: `${cfg.title} report`,
     });
+  }
+
+  @Put(':type/schedules')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+  @ApiOperation({
+    summary: 'Create or update the email schedule for a leave report',
+    description:
+      'Upserts a single schedule per (company, leave report type). Emails the report on the chosen frequency.',
+  })
+  @ApiParam({ name: 'type', enum: LeaveReportType, enumName: 'LeaveReportType' })
+  @ApiBody({ type: UpsertLeaveScheduleDTO })
+  @ApiOkResponse({ type: LeaveScheduleResponseDTO })
+  async upsertSchedule(
+    @Param('type') type: LeaveReportType,
+    @Body() dto: UpsertLeaveScheduleDTO,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveScheduleResponseDTO> {
+    this.getConfig(type);
+    res.locals.message = 'Leave report schedule saved successfully.';
+    return (await this._schedules.upsert(
+      req.user.company_id,
+      req.user.user_id,
+      type,
+      dto,
+    )) as unknown as LeaveScheduleResponseDTO;
+  }
+
+  @Get(':type/schedules')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Get the email schedule for a leave report (if any)' })
+  @ApiParam({ name: 'type', enum: LeaveReportType, enumName: 'LeaveReportType' })
+  @ApiOkResponse({ type: LeaveScheduleResponseDTO })
+  async getSchedule(
+    @Param('type') type: LeaveReportType,
+    @Req() req: Request & { user: UserEntity },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LeaveScheduleResponseDTO | null> {
+    this.getConfig(type);
+    res.locals.message = 'Record successfully found.';
+    return (await this._schedules.get(
+      req.user.company_id,
+      type,
+    )) as unknown as LeaveScheduleResponseDTO | null;
   }
 
   private getConfig(type: LeaveReportType): ReportConfig<any> {

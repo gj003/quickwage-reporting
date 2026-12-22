@@ -22,6 +22,7 @@ import { LeaveBalanceYtdListService } from './services/leave-balance-ytd-list.se
 import { LeaveNegativeBalanceListService } from './services/leave-negative-balance-list.service';
 import { TeamLeaveBalancesListService } from './services/team-leave-balances-list.service';
 import { LeaveUnplannedRequestListService } from './services/leave-unplanned-request-list.service';
+import { LeaveScheduleService } from './services/leave-schedule.service';
 
 @Module({
   imports: [AuthModule, DatabaseModule],
@@ -46,6 +47,7 @@ import { LeaveUnplannedRequestListService } from './services/leave-unplanned-req
     LeaveNegativeBalanceListService,
     TeamLeaveBalancesListService,
     LeaveUnplannedRequestListService,
+    LeaveScheduleService,
   ],
   exports: [],
 })
