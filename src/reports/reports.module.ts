@@ -18,6 +18,7 @@ import { ProfessionalTaxReportsModule } from './professional-tax/professional-ta
 import { GccStatutoryReportsModule } from './gcc-statutory/gcc-statutory-reports.module';
 import { LoanReportsModule } from './loan/loan-reports.module';
 import { FullFinalSettlementReportsModule } from './full-final-settlement/full-final-settlement-reports.module';
+import { HiringReportsModule } from './hiring/hiring-reports.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { FullFinalSettlementReportsModule } from './full-final-settlement/full-f
     GccStatutoryReportsModule,
     LoanReportsModule,
     FullFinalSettlementReportsModule,
+    HiringReportsModule,
     ReportingNotificationsModule,
   ],
   controllers: [ReportsController],
