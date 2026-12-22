@@ -36,6 +36,8 @@ export interface ReportColumnInfo {
   key: string;
   label: string;
   kind: string;
+  /** False for columns shown only once picked in Customise Columns (default true). */
+  default_visible?: boolean;
 }
 
 /** Validated filters (as stored on views/schedules/exports) and chosen column keys. */
@@ -56,6 +58,11 @@ export interface ReportProvider {
   reports(): ReportTypeInfo[];
   /** Columns in default order. Throws NotFound for an unknown type. */
   columns(type: string): ReportColumnInfo[];
+  /**
+   * Optional: every column for the requester's company, when a module adds
+   * company-specific columns (e.g. salary components). Used by GET …/{type}/columns.
+   */
+  companyColumns?(type: string, requester: ReportRequester): Promise<ReportColumnInfo[]>;
   /** Validates filters (rejecting unknown ones) and column keys. */
   validateSelection(
     type: string,

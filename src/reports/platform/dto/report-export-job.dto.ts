@@ -21,6 +21,8 @@ import type { ReportFormat } from '../../report.types';
 export enum ReportExportFormat {
   PDF = 'pdf',
   XLSX = 'xlsx',
+  /** Delimited text upload file (PF Monthly Electronic Return). */
+  TXT = 'txt',
 }
 
 export enum ReportExportJobStatus {
@@ -37,7 +39,7 @@ export enum ReportExportJobStatus {
 /** Body of POST …/{type}/exports: file format, report filters and columns. */
 export class CreateReportExportDTO {
   @ApiProperty({ enum: ReportExportFormat, example: ReportExportFormat.XLSX })
-  @IsEnum(ReportExportFormat, { message: 'format must be one of: pdf, xlsx' })
+  @IsEnum(ReportExportFormat, { message: 'format must be one of: pdf, xlsx, txt' })
   format: ReportExportFormat;
 
   @ApiPropertyOptional({

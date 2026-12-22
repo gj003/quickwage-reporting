@@ -232,7 +232,7 @@ LEFT JOIN hrms_address loc ON loc.id::text = TRIM(a.location_id) AND loc.company
  * Relieved: deactivated, INACTIVE, or exited (an EXITED exit request, or an
  * APPROVED one whose last working day has passed). `$2` = report time zone.
  */
-const RELIEVED_SQL = `(u."isActive" IS FALSE OR u.active_status = 'INACTIVE' OR EXISTS (
+export const RELIEVED_SQL = `(u."isActive" IS FALSE OR u.active_status = 'INACTIVE' OR EXISTS (
     SELECT 1 FROM employee_exit_request x
     WHERE x.employee_id = u.user_id AND x.deleted_at IS NULL
       AND (x.status = 'EXITED'

@@ -37,6 +37,7 @@ import { PermissionGuard, type AuthenticatedRequest } from 'src/auth/permission.
 import { JWT_AUTH_NAME } from 'src/config/swagger.config';
 import {
   CreateReportExportDTO,
+  ReportExportFormat,
   ReportExportJobCreatedResponseDTO,
   ReportExportJobDeletedResponseDTO,
   ReportExportJobListRequestDTO,
@@ -413,17 +414,26 @@ export function createReportPlatformController(
     @ApiParam({ name: 'type', description: 'Report type of this module.' })
     @ApiOkResponse({ type: ReportColumnsResponseDTO })
     @ApiNotFoundResponse({ description: 'Unknown report type.' })
-    columns(@Param('type') type: string, @Res({ passthrough: true }) res: Response) {
+    async columns(
+      @Param('type') type: string,
+      @Req() req: AuthenticatedRequest,
+      @Res({ passthrough: true }) res: Response,
+    ) {
       const report = reportInfo(this.provider, type);
+      const columns = this.provider.companyColumns
+        ? await this.provider.companyColumns(type, requester(req))
+        : this.provider.columns(type);
       res.locals.message = FOUND;
       return {
         module: options.module,
         type,
         title: report.title,
-        columns: this.provider.columns(type).map((column, index) => ({
-          ...column,
+        columns: columns.map((column, index) => ({
+          key: column.key,
+          label: column.label,
+          kind: column.kind,
           position: index + 1,
-          default_visible: true,
+          default_visible: column.default_visible ?? true,
         })),
       };
     }
@@ -448,9 +458,11 @@ export function createReportPlatformController(
       @Res({ passthrough: true }) res: Response,
     ) {
       const report = reportInfo(this.provider, type);
-      if (report.formats && !report.formats.includes(dto.format))
+      // Text upload files only for reports that list them.
+      const offered = report.formats ?? [ReportExportFormat.XLSX, ReportExportFormat.PDF];
+      if (!offered.includes(dto.format))
         throw new BadRequestException(
-          `${report.title} can be downloaded as: ${report.formats.join(', ')}.`,
+          `${report.title} can be downloaded as: ${offered.join(', ')}.`,
         );
       const who = requester(req);
       const request = await this.provider.exportRequest(

@@ -110,9 +110,11 @@ describe('ExpenseReportsController', () => {
     expect(schedules.logs).toHaveBeenCalledWith(provider, requester, id, { page: 1, limit: 10 });
   });
 
-  it('returns the column list for a report', () => {
+  it('returns the column list for a report', async () => {
     const { platform, reports } = controller();
-    expect(platform.columns(ExpenseReportType.EXPENSE_CLAIMS, res() as never)).toMatchObject({
+    expect(
+      await platform.columns(ExpenseReportType.EXPENSE_CLAIMS, req, res() as never),
+    ).toMatchObject({
       columns: [],
       type: ExpenseReportType.EXPENSE_CLAIMS,
     });
