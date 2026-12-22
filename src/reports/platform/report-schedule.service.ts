@@ -46,13 +46,17 @@ const FREQUENCY_LABELS: Record<ReportScheduleFrequency, string> = {
   MONTHLY: 'Monthly',
 };
 
+/** What a report without its own list offers. */
 const ALL_FORMATS = [ReportExportFormat.XLSX, ReportExportFormat.PDF] as string[];
-const FORMAT_LABELS: Record<string, string> = { xlsx: 'Excel (XLSX)', pdf: 'PDF' };
+/** Every format, in dropdown order (text only for reports that list it). */
+const KNOWN_FORMATS = [...ALL_FORMATS, ReportExportFormat.TXT] as string[];
+const FORMAT_LABELS: Record<string, string> = { xlsx: 'Excel (XLSX)', pdf: 'PDF', txt: 'Text' };
 
 /** 400 unless the report offers the format (reports without a list offer all). */
 function assertFormat(report: ReportTypeInfo, format: string) {
-  if (report.formats && !(report.formats as string[]).includes(format))
-    throw new BadRequestException(`${report.title} can be sent as: ${report.formats.join(', ')}.`);
+  const offered = (report.formats ?? ALL_FORMATS) as string[];
+  if (!offered.includes(format))
+    throw new BadRequestException(`${report.title} can be sent as: ${offered.join(', ')}.`);
 }
 
 const fullName = (user?: { user_info?: { first_name?: string; last_name?: string } | null }) =>
@@ -92,7 +96,7 @@ export class ReportScheduleService {
       days_of_month: dayOfMonthOptions(),
       weeks_of_month: weekOfMonthOptions(),
       // Every format a schedulable report offers; each report lists its own.
-      formats: ALL_FORMATS.filter((format) =>
+      formats: KNOWN_FORMATS.filter((format) =>
         provider
           .reports()
           .some(
