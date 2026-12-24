@@ -43,21 +43,7 @@ export class AttendanceSummaryService {
     const q = buildAttendanceSummaryQuery({
       companyId,
       loginUserId,
-      dto: {
-        ...dto,
-        page: dto.page,
-        limit: dto.limit,
-        skip: dto.skip,
-        getDepartmentIds: dto.getDepartmentIds.bind(dto),
-        getLocationIds: dto.getLocationIds.bind(dto),
-        getBusinessUnitIds: dto.getBusinessUnitIds.bind(dto),
-      } as unknown as AttendanceSummaryFiltersDTO & {
-        from_date?: string;
-        to_date?: string;
-        page: number;
-        limit: number;
-        skip: number;
-      },
+      dto,
       paginate: true,
     });
 
@@ -83,13 +69,7 @@ export class AttendanceSummaryService {
     const q = buildAttendanceSummaryQuery({
       companyId,
       loginUserId,
-      dto: { ...dto, page: 1, limit: 0, skip: 0 } as unknown as AttendanceSummaryFiltersDTO & {
-        from_date?: string;
-        to_date?: string;
-        page: number;
-        limit: number;
-        skip: number;
-      },
+      dto,
       paginate: false,
     });
     const rows = (await this.dataSource.query(q.rows.sql, q.rows.params)) as RawRow[];

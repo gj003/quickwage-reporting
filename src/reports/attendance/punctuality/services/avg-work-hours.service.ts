@@ -24,14 +24,6 @@ interface RawRow {
   no_of_working_days: string | number | null;
 }
 
-type Filters = AvgWorkHoursFiltersDTO & {
-  from_date?: string;
-  to_date?: string;
-  page: number;
-  limit: number;
-  skip: number;
-};
-
 @Injectable()
 export class AvgWorkHoursService {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
@@ -44,7 +36,7 @@ export class AvgWorkHoursService {
     const q = buildAvgWorkHoursQuery({
       companyId,
       loginUserId,
-      dto: dto as unknown as Filters,
+      dto,
       paginate: true,
     });
     const [rowsRaw, countRaw] = await Promise.all([
@@ -69,7 +61,7 @@ export class AvgWorkHoursService {
     const q = buildAvgWorkHoursQuery({
       companyId,
       loginUserId,
-      dto: { ...dto, page: 1, limit: 0, skip: 0 } as unknown as Filters,
+      dto,
       paginate: false,
     });
     const rows = (await this.dataSource.query(q.rows.sql, q.rows.params)) as RawRow[];

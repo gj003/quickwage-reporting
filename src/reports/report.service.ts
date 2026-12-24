@@ -8,6 +8,21 @@ import { REPORT_MIME, type ReportOptions, type ReportResult } from './report.typ
 
 type Row = Record<string, unknown>;
 
+/** Field separator of the EPFO ECR text file (the only text upload format so far). */
+export const TEXT_FIELD_SEPARATOR = '#~#';
+
+/** One line of a text upload file: the row's values in column order, no header. */
+export const textLine = (row: Row) =>
+  Object.values(row)
+    .map((value) =>
+      value === null || value === undefined
+        ? ''
+        : typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+          ? String(value).replace(/[\r\n]+/g, ' ')
+          : JSON.stringify(value),
+    )
+    .join(TEXT_FIELD_SEPARATOR);
+
 @Injectable()
 export class ReportService {
   constructor(
@@ -28,6 +43,9 @@ export class ReportService {
         break;
       case 'pdf':
         buffer = await this.pdf.buildTable(title, rows);
+        break;
+      case 'txt':
+        buffer = Buffer.from(rows.map((row) => `${textLine(row)}\n`).join(''), 'utf8');
         break;
       default:
         throw new BadRequestException(`Unsupported format: ${String(options.format)}`);
@@ -53,6 +71,16 @@ export class ReportService {
         break;
       case 'pdf':
         await this.pdf.streamTable(title, rows, out);
+        break;
+      case 'txt':
+        for await (const row of rows) {
+          if (options.signal?.aborted) break;
+          if (!out.write(`${textLine(row)}\n`))
+            await new Promise<void>((resolve) => out.once('drain', () => resolve()));
+        }
+        await new Promise<void>((resolve, reject) =>
+          out.end((error?: Error | null) => (error ? reject(error) : resolve())),
+        );
         break;
       default:
         throw new BadRequestException(`Unsupported format: ${String(options.format)}`);

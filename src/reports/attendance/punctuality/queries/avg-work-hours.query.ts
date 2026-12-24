@@ -12,9 +12,8 @@ export interface BuildArgs {
   dto: AvgWorkHoursFiltersDTO & {
     from_date?: string;
     to_date?: string;
-    page: number;
-    limit: number;
-    skip: number;
+    limit?: number;
+    skip?: number;
   };
   paginate: boolean;
 }

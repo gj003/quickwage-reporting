@@ -1,3 +1,15 @@
+import { ForbiddenException } from '@nestjs/common';
+import { MODULE_NAME } from '../../common/enum/index.js';
+
+/**
+ * Until dedicated report permissions exist, employee reports reuse the
+ * existing Core HR export permission (held by HR Manager and Admin roles).
+ */
+export const EMPLOYEE_REPORT_PERMISSION = {
+  module: MODULE_NAME.CORE_HR,
+  action: 'EXPORT',
+} as const;
+
 /**
  * Which employees a user may see in Core HR employee reports.
  *
@@ -79,3 +91,15 @@ export function resolveEmployeeReportScope(
 
 export const hasAnyScope = (scope: EmployeeReportScope): boolean =>
   scope.companyWide || scope.reportingTree || scope.headedDepartments || scope.headedBusinessUnits;
+
+/** Which employees the viewer may see, from the role that grants the report permission; 403 if none. */
+export function viewerScope(user: ScopeUser): EmployeeReportScope {
+  const scope = resolveEmployeeReportScope(
+    user,
+    EMPLOYEE_REPORT_PERMISSION.module,
+    EMPLOYEE_REPORT_PERMISSION.action,
+  );
+  if (!hasAnyScope(scope))
+    throw new ForbiddenException('You do not have permission to access this report.');
+  return scope;
+}
