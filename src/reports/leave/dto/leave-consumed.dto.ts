@@ -17,13 +17,13 @@ export class LeaveConsumedFiltersDTO {
 
   @ApiPropertyOptional({
     description:
-      'Optional LeavePlanLeaveTypeEntity id to restrict the report to a single leave type within the plan.',
-    example: 12,
+      'Comma-separated CompanyLeaveTypeEntity ids (company_leave_types.leave_type_id) to restrict the report to one or more leave types within the plan.',
+    example: '12,15',
   })
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  leave_plan_leave_type_id?: number;
+  @IsString()
+  @Matches(CSV_IDS, { message: 'leave_type_ids must be a comma-separated list of integers' })
+  leave_type_ids?: string;
 
   @ApiPropertyOptional({
     description: 'Comma-separated BusinessUnitEntity ids to filter by (e.g. "1,2,5").',
@@ -86,6 +86,10 @@ export class LeaveConsumedFiltersDTO {
 
   getBusinessUnitIds(): number[] {
     return this.business_unit_ids ? this.business_unit_ids.split(',').map((v) => Number(v)) : [];
+  }
+
+  getLeaveTypeIds(): number[] {
+    return this.leave_type_ids ? this.leave_type_ids.split(',').map((v) => Number(v)) : [];
   }
 
   getDepartmentIds(): number[] {

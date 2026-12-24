@@ -7,6 +7,7 @@ import { ReportsSharedModule } from './services/reports-shared.module';
 import { ExpenseReportsModule } from './expense/expense-reports.module';
 import { HelpdeskReportsModule } from './helpdesk/helpdesk-reports.module';
 import { AssetReportsModule } from './assets/asset-reports.module';
+import { AttendanceReportsModule } from './attendance/attendance-reports.module';
 import { PayrollReportsModule } from './payroll/payroll-reports.module';
 import { PayrollRunReportsModule } from './payroll-run/payroll-run-reports.module';
 import { ComponentClaimReportsModule } from './component-claim/component-claim-reports.module';
@@ -28,6 +29,7 @@ import { HiringReportsModule } from './hiring/hiring-reports.module';
     ExpenseReportsModule,
     HelpdeskReportsModule,
     AssetReportsModule,
+    AttendanceReportsModule,
     PayrollReportsModule,
     PayrollRunReportsModule,
     ComponentClaimReportsModule,

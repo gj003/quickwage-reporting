@@ -144,10 +144,9 @@ export class LeaveConsumedListService {
         planId: dto.company_leave_plan_id,
       });
 
-    if (dto.leave_plan_leave_type_id) {
-      qb.andWhere('ll.leave_plan_leave_type_id = :lpltId', {
-        lpltId: dto.leave_plan_leave_type_id,
-      });
+    const leaveTypeIds = dto.getLeaveTypeIds();
+    if (leaveTypeIds.length) {
+      qb.andWhere('lpt.leave_type_id IN (:...leaveTypeIds)', { leaveTypeIds });
     }
 
     const businessUnitIds = dto.getBusinessUnitIds();

@@ -1875,3 +1875,29 @@ export enum OvertimeRequestStatus {
   REJECTED = 'rejected',
   CANCELLED = 'cancelled',
 }
+
+export enum LeaveReportType {
+  REJECTED = 'rejected',
+  CARRYOVERS = 'carryovers',
+  BALANCE = 'balance',
+  REQUESTS = 'requests',
+  HOURLY_REQUESTS = 'hourly-requests',
+  EXPIRY = 'expiry',
+  COMPOFF_REQUESTS = 'compoff-requests',
+  ACCRUED = 'accrued',
+  CONSUMED = 'consumed',
+  OPENING_CLOSING = 'opening-closing',
+  BALANCE_YTD = 'balance-ytd',
+  NEGATIVE_BALANCE = 'negative-balance',
+  TEAM_BALANCES = 'team-balances',
+  UNPLANNED_REQUESTS = 'unplanned-requests',
+}
+
+export enum AttendanceReportType {
+  EXCEPTION_LOGS = 'exception-logs',
+  SUMMARY = 'summary',
+}
+
+export enum PunctualityReportType {
+  AVG_WORK_HOURS = 'avg-work-hours',
+}
