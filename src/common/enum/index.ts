@@ -1892,3 +1892,12 @@ export enum LeaveReportType {
   TEAM_BALANCES = 'team-balances',
   UNPLANNED_REQUESTS = 'unplanned-requests',
 }
+
+export enum AttendanceReportType {
+  EXCEPTION_LOGS = 'exception-logs',
+  SUMMARY = 'summary',
+}
+
+export enum PunctualityReportType {
+  AVG_WORK_HOURS = 'avg-work-hours',
+}

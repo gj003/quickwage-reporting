@@ -7,6 +7,7 @@ import { ReportsSharedModule } from './services/reports-shared.module';
 import { ExpenseReportsModule } from './expense/expense-reports.module';
 import { HelpdeskReportsModule } from './helpdesk/helpdesk-reports.module';
 import { AssetReportsModule } from './assets/asset-reports.module';
+import { AttendanceReportsModule } from './attendance/attendance-reports.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AssetReportsModule } from './assets/asset-reports.module';
     ExpenseReportsModule,
     HelpdeskReportsModule,
     AssetReportsModule,
+    AttendanceReportsModule,
     ReportingNotificationsModule,
   ],
   controllers: [ReportsController],
