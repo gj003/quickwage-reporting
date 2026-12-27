@@ -15,6 +15,7 @@ WORKDIR /app
 COPY --from=build --chmod=644 /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY .env.production ./.env.production
 USER node
 EXPOSE 3000
 CMD ["node", "--env-file-if-exists=.env.production", "dist/main.js"]
