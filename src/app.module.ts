@@ -14,6 +14,8 @@ import { ReportsModule } from './reports/reports.module';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 
+console.info('process.env', process.env);
+
 @Module({
   imports: [
     LoggerModule.forRoot({

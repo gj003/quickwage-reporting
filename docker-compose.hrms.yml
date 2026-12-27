@@ -19,7 +19,7 @@ services:
     # Drop the base file's DB_* defaults so the HRMS env file takes effect.
     environment: !reset {}
     env_file:
-      - .env
+      - .env.local
       - ${HRMS_ENV_FILE:-../HRMS-nestjs/hrms-nestjs/.env.local}
     volumes:
       - reporting_node_modules:/home/code/node_modules
