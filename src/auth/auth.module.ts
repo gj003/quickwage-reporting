@@ -10,7 +10,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
     DatabaseModule,
     JwtModule.register({
       global: true,
-      secret: process.env.JWT_SECRET,
+      secret: process.env.JWT_SECRET ?? '',
       signOptions: {
         expiresIn: (process.env.JWT_EXPIRES_IN ?? '1d') as `${number}${'s' | 'm' | 'h' | 'd'}`,
       },
