@@ -54,3 +54,6 @@ jobs:
           tags: |
             ruchikaquickwage/quickwage-reporting:${{ steps.get_version.outputs.version }}
             ruchikaquickwage/quickwage-reporting:latest
+          build-args: |
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            NOTIFICATIONS_JWT_SECRET=${{ secrets.NOTIFICATIONS_JWT_SECRET }}

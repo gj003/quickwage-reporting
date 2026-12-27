@@ -10,12 +10,16 @@ COPY src ./src
 RUN npm run build && npm prune --omit=dev --ignore-scripts --offline
 
 FROM node:26-bookworm-slim AS runtime
-ENV NODE_ENV=production PORT=3000
+ARG JWT_SECRET=QUICKWAGE
+ARG NOTIFICATIONS_JWT_SECRET=QUICKWAGE
+ENV NODE_ENV=production \
+    PORT=3000 \
+    JWT_SECRET=${JWT_SECRET} \
+    NOTIFICATIONS_JWT_SECRET=${NOTIFICATIONS_JWT_SECRET}
 WORKDIR /app
 COPY --from=build --chmod=644 /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY --chmod=644 .env.production ./.env.production
 USER node
 EXPOSE 3000
 CMD ["node", "--env-file-if-exists=.env.production", "dist/main.js"]
