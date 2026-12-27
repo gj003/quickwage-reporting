@@ -6,3 +6,4 @@
 !tsconfig.build.json
 !src/
 !src/**
+!.env.production
