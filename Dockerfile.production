@@ -10,12 +10,7 @@ COPY src ./src
 RUN npm run build && npm prune --omit=dev --ignore-scripts --offline
 
 FROM node:26-bookworm-slim AS runtime
-ARG JWT_SECRET=QUICKWAGE
-ARG NOTIFICATIONS_JWT_SECRET=QUICKWAGE
-ENV NODE_ENV=production \
-    PORT=3000 \
-    JWT_SECRET=${JWT_SECRET} \
-    NOTIFICATIONS_JWT_SECRET=${NOTIFICATIONS_JWT_SECRET}
+ENV NODE_ENV=production PORT=3000
 WORKDIR /app
 COPY --from=build --chmod=644 /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
