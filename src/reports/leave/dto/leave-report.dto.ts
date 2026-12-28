@@ -52,7 +52,20 @@ export class LeaveReportFiltersDTO {
 export class LeaveReportRequestDTO extends IntersectionType(
   PaginationRequestDTO,
   LeaveReportFiltersDTO,
-) {}
+) {
+  // IntersectionType copies field metadata but does not inherit prototype methods.
+  getDepartmentIds(): number[] {
+    return LeaveReportFiltersDTO.prototype.getDepartmentIds.call(this);
+  }
+
+  getLocationIds(): number[] {
+    return LeaveReportFiltersDTO.prototype.getLocationIds.call(this);
+  }
+
+  get skip(): number {
+    return (this.page - 1) * this.limit;
+  }
+}
 
 export class LeaveReportRowDTO {
   @ApiProperty() employee_name: string;
