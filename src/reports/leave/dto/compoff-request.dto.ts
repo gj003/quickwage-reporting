@@ -91,18 +91,6 @@ export class CompOffRequestFiltersDTO {
   @IsOptional()
   @IsEnum(HierarchyFilter)
   hierarchy?: HierarchyFilter;
-
-  getLeaveTypeIds(): number[] {
-    return this.leave_type_ids ? this.leave_type_ids.split(',').map((v) => Number(v)) : [];
-  }
-
-  getStatuses(): LeaveStatus[] {
-    if (!this.status) return [];
-    return this.status
-      .split(',')
-      .map((v) => v.trim())
-      .filter((v): v is LeaveStatus => (Object.values(LeaveStatus) as string[]).includes(v));
-  }
 }
 
 export class CompOffRequestRequestDTO extends IntersectionType(

@@ -83,11 +83,6 @@ export class LeaveAccruedFiltersDTO {
   @IsOptional()
   @IsEnum(HierarchyFilter)
   hierarchy?: HierarchyFilter;
-
-
-  getLeaveTypeIds(): number[] {
-    return this.leave_type_ids ? this.leave_type_ids.split(',').map((v) => Number(v)) : [];
-  }
 }
 
 export class LeaveAccruedRequestDTO extends IntersectionType(

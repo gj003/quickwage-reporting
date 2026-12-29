@@ -12,7 +12,7 @@ import {
   HourlyLeaveRequestRowDTO,
 } from '../dto/hourly-leave-request.dto';
 import { applyHierarchyFilter } from '../filters/hierarchy.filter';
-import { getBusinessUnitIds, getDepartmentIds, getLocationIds, getSkip } from '../dto/filter-helpers';
+import { getBusinessUnitIds, getCostCenters, getDepartmentIds, getLeaveStatuses, getLeaveTypeIds, getLocationIds, getSkip } from '../dto/filter-helpers';
 
 @Injectable()
 export class HourlyLeaveRequestListService {
@@ -79,12 +79,12 @@ export class HourlyLeaveRequestListService {
         calculatedIn: LeaveTypeCalculatedIn.HOURS,
       });
 
-    const leaveTypeIds = dto.getLeaveTypeIds();
+    const leaveTypeIds = getLeaveTypeIds(dto);
     if (leaveTypeIds.length) {
-      qb.andWhere('clt.company_leave_type_id IN (:...leaveTypeIds)', { leaveTypeIds });
+      qb.andWhere('clt.leave_type_id IN (:...leaveTypeIds)', { leaveTypeIds });
     }
 
-    const statuses = dto.getLeaveStatuses();
+    const statuses = getLeaveStatuses(dto);
     if (statuses.length) {
       qb.andWhere('la.status IN (:...statuses)', { statuses });
     }
@@ -104,7 +104,7 @@ export class HourlyLeaveRequestListService {
       qb.andWhere('jd.work_location_id IN (:...locationIds)', { locationIds });
     }
 
-    const costCenters = dto.getCostCenters();
+    const costCenters = getCostCenters(dto);
     if (costCenters.length) {
       qb.andWhere('jd.cost_center IN (:...costCenters)', { costCenters });
     }
