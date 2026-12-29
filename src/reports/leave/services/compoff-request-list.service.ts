@@ -12,7 +12,7 @@ import {
   CompOffRequestRowDTO,
 } from '../dto/compoff-request.dto';
 import { applyHierarchyFilter } from '../filters/hierarchy.filter';
-import { getBusinessUnitIds, getDepartmentIds, getLocationIds, getSkip } from '../dto/filter-helpers';
+import { getBusinessUnitIds, getDepartmentIds, getLeaveTypeIds, getLocationIds, getSkip, getStatuses } from '../dto/filter-helpers';
 
 @Injectable()
 export class CompOffRequestListService {
@@ -76,12 +76,12 @@ export class CompOffRequestListService {
       })
       .andWhere('clt.category = :category', { category: LeaveTypeCategory.COMPOFF });
 
-    const leaveTypeIds = dto.getLeaveTypeIds();
+    const leaveTypeIds = getLeaveTypeIds(dto);
     if (leaveTypeIds.length) {
       qb.andWhere('clt.leave_type_id IN (:...leaveTypeIds)', { leaveTypeIds });
     }
 
-    const statuses = dto.getStatuses();
+    const statuses = getStatuses(dto);
     if (statuses.length) {
       qb.andWhere('la.status IN (:...statuses)', { statuses });
     }

@@ -12,7 +12,7 @@ import {
   LeaveAccruedRowDTO,
 } from '../dto/leave-accrued.dto';
 import { applyHierarchyFilter } from '../filters/hierarchy.filter';
-import { getBusinessUnitIds, getDepartmentIds, getLocationIds, getSkip } from '../dto/filter-helpers';
+import { getBusinessUnitIds, getDepartmentIds, getLeaveTypeIds, getLocationIds, getSkip } from '../dto/filter-helpers';
 
 @Injectable()
 export class LeaveAccruedListService {
@@ -145,7 +145,7 @@ export class LeaveAccruedListService {
         planId: dto.company_leave_plan_id,
       });
 
-    const leaveTypeIds = dto.getLeaveTypeIds();
+    const leaveTypeIds = getLeaveTypeIds(dto);
     if (leaveTypeIds.length) {
       qb.andWhere('lpt.leave_type_id IN (:...leaveTypeIds)', { leaveTypeIds });
     }

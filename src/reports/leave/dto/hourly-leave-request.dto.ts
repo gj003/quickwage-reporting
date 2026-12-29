@@ -101,25 +101,6 @@ export class HourlyLeaveRequestFiltersDTO {
   @IsOptional()
   @IsEnum(HierarchyFilter)
   hierarchy?: HierarchyFilter;
-
-  getLeaveTypeIds(): number[] {
-    return this.leave_type_ids ? this.leave_type_ids.split(',').map((v) => Number(v)) : [];
-  }
-
-  getLeaveStatuses(): LeaveStatus[] {
-    if (!this.leave_status) return [];
-    return this.leave_status
-      .split(',')
-      .map((v) => v.trim())
-      .filter((v): v is LeaveStatus => (Object.values(LeaveStatus) as string[]).includes(v));
-  }
-
-
-
-
-  getCostCenters(): string[] {
-    return this.cost_centers ? this.cost_centers.split(',').map((v) => v.trim()) : [];
-  }
 }
 
 export class HourlyLeaveRequestRequestDTO extends IntersectionType(
