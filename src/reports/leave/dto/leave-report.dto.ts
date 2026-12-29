@@ -52,7 +52,17 @@ export class LeaveReportFiltersDTO {
 export class LeaveReportRequestDTO extends IntersectionType(
   PaginationRequestDTO,
   LeaveReportFiltersDTO,
-) {}
+) {
+  // IntersectionType copies validation/Swagger metadata, not instance methods.
+  // Keep the filter helpers on the concrete request DTO used by ValidationPipe.
+  getDepartmentIds(): number[] {
+    return this.departmentIds ? this.departmentIds.split(',').map((value) => Number(value)) : [];
+  }
+
+  getLocationIds(): number[] {
+    return this.locationIds ? this.locationIds.split(',').map((value) => Number(value)) : [];
+  }
+}
 
 export class LeaveReportRowDTO {
   @ApiProperty() employee_name: string;
