@@ -10,6 +10,7 @@ import {
 } from '../dto/leave-report.dto';
 import type { SelectQueryBuilder } from 'typeorm';
 import { applyHierarchyFilter } from '../filters/hierarchy.filter';
+import { getSkip, parseIdCsv } from '../dto/filter-helpers';
 
 @Injectable()
 export class RejectedLeaveListService {
@@ -22,7 +23,7 @@ export class RejectedLeaveListService {
   ): Promise<LeaveReportResponse> {
     const qb = this.buildBaseQuery(companyId, loginUserId, dto)
       .orderBy('la.created_at', 'DESC')
-      .skip(dto.skip)
+      .skip(getSkip(dto))
       .take(dto.limit);
 
     const [rows, total] = (await qb.getManyAndCount()) as [LeaveApplicationEntity[], number];
@@ -72,12 +73,12 @@ export class RejectedLeaveListService {
       .where('la.status = :rejected', { rejected: LeaveStatus.REJECTED })
       .andWhere('u.company_id = :companyId', { companyId });
 
-    const departmentIds = dto.getDepartmentIds();
+    const departmentIds = parseIdCsv(dto.departmentIds);
     if (departmentIds.length) {
       qb.andWhere('jd.department_id IN (:...departmentIds)', { departmentIds });
     }
 
-    const locationIds = dto.getLocationIds();
+    const locationIds = parseIdCsv(dto.locationIds);
     if (locationIds.length) {
       qb.andWhere('jd.work_location_id IN (:...locationIds)', { locationIds });
     }

@@ -14,6 +14,7 @@ import {
   LeaveOpeningClosingRowDTO,
 } from '../dto/leave-opening-closing.dto';
 import { applyHierarchyFilter } from '../filters/hierarchy.filter';
+import { getBusinessUnitIds, getDepartmentIds, getLocationIds, getSkip } from '../dto/filter-helpers';
 
 @Injectable()
 export class LeaveOpeningClosingListService {
@@ -36,7 +37,7 @@ export class LeaveOpeningClosingListService {
       };
     }
 
-    const userIds = await this.pageUserIds(companyId, loginUserId, dto, dto.skip, dto.limit);
+    const userIds = await this.pageUserIds(companyId, loginUserId, dto, getSkip(dto), dto.limit);
     const list = userIds.length ? await this.buildRows(companyId, loginUserId, dto, userIds) : [];
 
     return {
@@ -162,17 +163,17 @@ export class LeaveOpeningClosingListService {
         planId: dto.company_leave_plan_id,
       });
 
-    const businessUnitIds = dto.getBusinessUnitIds();
+    const businessUnitIds = getBusinessUnitIds(dto);
     if (businessUnitIds.length) {
       qb.andWhere('jd.business_unit_id IN (:...businessUnitIds)', { businessUnitIds });
     }
 
-    const departmentIds = dto.getDepartmentIds();
+    const departmentIds = getDepartmentIds(dto);
     if (departmentIds.length) {
       qb.andWhere('jd.department_id IN (:...departmentIds)', { departmentIds });
     }
 
-    const locationIds = dto.getLocationIds();
+    const locationIds = getLocationIds(dto);
     if (locationIds.length) {
       qb.andWhere('jd.work_location_id IN (:...locationIds)', { locationIds });
     }

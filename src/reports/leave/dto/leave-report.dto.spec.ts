@@ -1,5 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { describe, expect, it } from 'vitest';
+import { parseIdCsv } from './filter-helpers';
 import { LeaveReportRequestDTO } from './leave-report.dto';
 
 describe('LeaveReportRequestDTO', () => {
@@ -12,8 +13,8 @@ describe('LeaveReportRequestDTO', () => {
       locationIds: '3,4',
     });
 
-    expect(dto.getDepartmentIds()).toEqual([1, 2, 5]);
-    expect(dto.getLocationIds()).toEqual([3, 4]);
+    expect(parseIdCsv(dto.departmentIds)).toEqual([1, 2, 5]);
+    expect(parseIdCsv(dto.locationIds)).toEqual([3, 4]);
     expect(dto.page).toBe(6);
     expect(dto.limit).toBe(20);
   });
@@ -21,7 +22,7 @@ describe('LeaveReportRequestDTO', () => {
   it('returns empty ID lists when filters are omitted', () => {
     const dto = plainToInstance(LeaveReportRequestDTO, {});
 
-    expect(dto.getDepartmentIds()).toEqual([]);
-    expect(dto.getLocationIds()).toEqual([]);
+    expect(parseIdCsv(dto.departmentIds)).toEqual([]);
+    expect(parseIdCsv(dto.locationIds)).toEqual([]);
   });
 });

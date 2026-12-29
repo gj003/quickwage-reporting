@@ -8,6 +8,9 @@ import {
   getBusinessUnitIds,
   getDepartmentIds,
   getLocationIds,
+  getSkip,
+} from '../dto/filter-helpers';
+import {
   LeaveBalanceFiltersDTO,
   LeaveBalanceLeaveTypeDTO,
   LeaveBalanceRequestDTO,
@@ -37,8 +40,7 @@ export class LeaveBalanceListService {
       };
     }
 
-    const skip = (dto.page - 1) * dto.limit;
-    const userIds = await this.pageUserIds(companyId, loginUserId, dto, skip, dto.limit);
+    const userIds = await this.pageUserIds(companyId, loginUserId, dto, getSkip(dto), dto.limit);
     const list = userIds.length ? await this.buildRows(companyId, loginUserId, dto, userIds) : [];
 
     return {

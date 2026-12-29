@@ -76,17 +76,6 @@ export class LeaveBalanceFiltersDTO {
 
 }
 
-const parseCsvIds = (v?: string): number[] => (v ? v.split(',').map(Number) : []);
-
-export const getBusinessUnitIds = (dto: LeaveBalanceFiltersDTO): number[] =>
-  parseCsvIds(dto.business_unit_ids);
-
-export const getDepartmentIds = (dto: LeaveBalanceFiltersDTO): number[] =>
-  parseCsvIds(dto.department_ids);
-
-export const getLocationIds = (dto: LeaveBalanceFiltersDTO): number[] =>
-  parseCsvIds(dto.location_ids);
-
 export class LeaveBalanceRequestDTO extends IntersectionType(
   PaginationRequestDTO,
   LeaveBalanceFiltersDTO,

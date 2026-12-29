@@ -12,6 +12,7 @@ import {
   CompOffRequestRowDTO,
 } from '../dto/compoff-request.dto';
 import { applyHierarchyFilter } from '../filters/hierarchy.filter';
+import { getBusinessUnitIds, getDepartmentIds, getLocationIds, getSkip } from '../dto/filter-helpers';
 
 @Injectable()
 export class CompOffRequestListService {
@@ -24,7 +25,7 @@ export class CompOffRequestListService {
   ): Promise<CompOffRequestResponse> {
     const qb = this.buildBaseQuery(companyId, loginUserId, dto)
       .orderBy('la.created_at', 'DESC')
-      .skip(dto.skip)
+      .skip(getSkip(dto))
       .take(dto.limit);
 
     const [rows, total] = (await qb.getManyAndCount()) as [LeaveApplicationEntity[], number];
@@ -85,17 +86,17 @@ export class CompOffRequestListService {
       qb.andWhere('la.status IN (:...statuses)', { statuses });
     }
 
-    const businessUnitIds = dto.getBusinessUnitIds();
+    const businessUnitIds = getBusinessUnitIds(dto);
     if (businessUnitIds.length) {
       qb.andWhere('jd.business_unit_id IN (:...businessUnitIds)', { businessUnitIds });
     }
 
-    const departmentIds = dto.getDepartmentIds();
+    const departmentIds = getDepartmentIds(dto);
     if (departmentIds.length) {
       qb.andWhere('jd.department_id IN (:...departmentIds)', { departmentIds });
     }
 
-    const locationIds = dto.getLocationIds();
+    const locationIds = getLocationIds(dto);
     if (locationIds.length) {
       qb.andWhere('jd.work_location_id IN (:...locationIds)', { locationIds });
     }
