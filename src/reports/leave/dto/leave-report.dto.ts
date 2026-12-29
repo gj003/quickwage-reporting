@@ -39,20 +39,16 @@ export class LeaveReportFiltersDTO {
   @IsOptional()
   @IsEnum(HierarchyFilter)
   hierarchy?: HierarchyFilter;
-
-  getDepartmentIds(): number[] {
-    return this.departmentIds ? this.departmentIds.split(',').map((v) => Number(v)) : [];
-  }
-
-  getLocationIds(): number[] {
-    return this.locationIds ? this.locationIds.split(',').map((v) => Number(v)) : [];
-  }
 }
 
 export class LeaveReportRequestDTO extends IntersectionType(
   PaginationRequestDTO,
   LeaveReportFiltersDTO,
-) {}
+) {
+  // IntersectionType copies validation/Swagger metadata, not instance methods.
+  // Keep the filter helpers on the concrete request DTO used by ValidationPipe.
+
+}
 
 export class LeaveReportRowDTO {
   @ApiProperty() employee_name: string;

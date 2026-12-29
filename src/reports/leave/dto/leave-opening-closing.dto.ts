@@ -75,18 +75,6 @@ export class LeaveOpeningClosingFiltersDTO {
   @IsOptional()
   @IsEnum(HierarchyFilter)
   hierarchy?: HierarchyFilter;
-
-  getBusinessUnitIds(): number[] {
-    return this.business_unit_ids ? this.business_unit_ids.split(',').map((v) => Number(v)) : [];
-  }
-
-  getDepartmentIds(): number[] {
-    return this.department_ids ? this.department_ids.split(',').map((v) => Number(v)) : [];
-  }
-
-  getLocationIds(): number[] {
-    return this.location_ids ? this.location_ids.split(',').map((v) => Number(v)) : [];
-  }
 }
 
 export class LeaveOpeningClosingRequestDTO extends IntersectionType(
