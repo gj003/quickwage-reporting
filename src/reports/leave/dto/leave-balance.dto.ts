@@ -74,18 +74,18 @@ export class LeaveBalanceFiltersDTO {
   @IsEnum(HierarchyFilter)
   hierarchy?: HierarchyFilter;
 
-  getBusinessUnitIds(): number[] {
-    return this.business_unit_ids ? this.business_unit_ids.split(',').map((v) => Number(v)) : [];
-  }
-
-  getDepartmentIds(): number[] {
-    return this.department_ids ? this.department_ids.split(',').map((v) => Number(v)) : [];
-  }
-
-  getLocationIds(): number[] {
-    return this.location_ids ? this.location_ids.split(',').map((v) => Number(v)) : [];
-  }
 }
+
+const parseCsvIds = (v?: string): number[] => (v ? v.split(',').map(Number) : []);
+
+export const getBusinessUnitIds = (dto: LeaveBalanceFiltersDTO): number[] =>
+  parseCsvIds(dto.business_unit_ids);
+
+export const getDepartmentIds = (dto: LeaveBalanceFiltersDTO): number[] =>
+  parseCsvIds(dto.department_ids);
+
+export const getLocationIds = (dto: LeaveBalanceFiltersDTO): number[] =>
+  parseCsvIds(dto.location_ids);
 
 export class LeaveBalanceRequestDTO extends IntersectionType(
   PaginationRequestDTO,

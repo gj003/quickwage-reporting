@@ -5,6 +5,9 @@ import { DatabaseService } from 'src/database/database.service';
 import { EmployeeLeaveBalanceEntity } from 'src/database/entities/employee-leave-balance.entity';
 
 import {
+  getBusinessUnitIds,
+  getDepartmentIds,
+  getLocationIds,
   LeaveBalanceFiltersDTO,
   LeaveBalanceLeaveTypeDTO,
   LeaveBalanceRequestDTO,
@@ -34,7 +37,8 @@ export class LeaveBalanceListService {
       };
     }
 
-    const userIds = await this.pageUserIds(companyId, loginUserId, dto, dto.skip, dto.limit);
+    const skip = (dto.page - 1) * dto.limit;
+    const userIds = await this.pageUserIds(companyId, loginUserId, dto, skip, dto.limit);
     const list = userIds.length ? await this.buildRows(companyId, loginUserId, dto, userIds) : [];
 
     return {
@@ -143,17 +147,17 @@ export class LeaveBalanceListService {
         planId: dto.company_leave_plan_id,
       });
 
-    const businessUnitIds = dto.getBusinessUnitIds();
+    const businessUnitIds = getBusinessUnitIds(dto);
     if (businessUnitIds.length) {
       qb.andWhere('jd.business_unit_id IN (:...businessUnitIds)', { businessUnitIds });
     }
 
-    const departmentIds = dto.getDepartmentIds();
+    const departmentIds = getDepartmentIds(dto);
     if (departmentIds.length) {
       qb.andWhere('jd.department_id IN (:...departmentIds)', { departmentIds });
     }
 
-    const locationIds = dto.getLocationIds();
+    const locationIds = getLocationIds(dto);
     if (locationIds.length) {
       qb.andWhere('jd.work_location_id IN (:...locationIds)', { locationIds });
     }
