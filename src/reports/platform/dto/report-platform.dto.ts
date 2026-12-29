@@ -18,6 +18,8 @@ export interface ReportRequester {
   company_id: string;
   user_id: string;
   user?: UserEntity;
+  /** The file goes out by email, to people who may have less access than the requester. */
+  is_emailed?: boolean;
 }
 
 /** A report a module offers. */
@@ -56,6 +58,11 @@ export interface ReportProvider {
   readonly permission?: RequiredPermission;
 
   reports(): ReportTypeInfo[];
+  /**
+   * Optional: looks a report up for the requester, when a module also has reports that
+   * reports() can't list (e.g. ones users build). Throws NotFound when they may not open it.
+   */
+  reportFor?(type: string, requester: ReportRequester): Promise<ReportTypeInfo>;
   /** Columns in default order. Throws NotFound for an unknown type. */
   columns(type: string): ReportColumnInfo[];
   /**
@@ -68,6 +75,7 @@ export interface ReportProvider {
     type: string,
     filters: Record<string, unknown>,
     columns?: readonly string[],
+    requester?: ReportRequester,
   ): Promise<ReportSelection>;
   /** Everything the export runner needs; rows are labelled, in column order. */
   exportRequest(

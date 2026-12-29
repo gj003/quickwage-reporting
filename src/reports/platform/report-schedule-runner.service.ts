@@ -8,6 +8,7 @@ import { hasPermission } from 'src/auth/permission.guard';
 import type { ReportExportFormat } from './dto/report-export-job.dto';
 import { ReportScheduleRunStatus, ReportScheduleStatus } from './dto/report-schedule.dto';
 import { ReportExportService } from './report-export.service';
+import { ReportGoneException } from './report-gone.exception';
 import { ReportProviderRegistry } from './report-provider.registry';
 import { ReportScheduleService } from './report-schedule.service';
 import { nextRunAt } from './report-schedule.timing';
@@ -16,6 +17,8 @@ const SCHEDULES = 'ReportScheduleEntity';
 const RUNS = 'ReportScheduleRunEntity';
 const FAILED_MESSAGE = 'The report could not be generated or emailed.';
 const NO_ACCESS_MESSAGE = 'The schedule owner no longer has access to this report.';
+const GONE_MESSAGE =
+  'The report was deleted or is no longer shared with the schedule owner, so the schedule was paused.';
 const NO_RECIPIENTS_MESSAGE = 'None of the recipients is an active employee.';
 
 const intEnv = (name: string, fallback: number, min: number) => {
@@ -108,6 +111,7 @@ export class ReportScheduleRunnerService implements OnModuleInit, OnModuleDestro
   async execute(schedule: ReportScheduleEntity, run: ReportScheduleRunEntity): Promise<void> {
     const startedAt = Date.now();
     let status = ReportScheduleRunStatus.FAILED;
+    let isGone = false;
     let error_message: string | null = FAILED_MESSAGE;
     let row_count: number | null = null;
     let recipient_count: number | null = null;
@@ -131,10 +135,15 @@ export class ReportScheduleRunnerService implements OnModuleInit, OnModuleDestro
           status = ReportScheduleRunStatus.SKIPPED;
           error_message = NO_RECIPIENTS_MESSAGE;
         } else {
-          // Runs exactly as the owner would: their company, user and roles.
+          // Runs as the owner would: their company, user and roles.
           const request = await provider.exportRequest(
             schedule.report_type,
-            { company_id: schedule.company_id, user_id: schedule.created_by, user: owner },
+            {
+              company_id: schedule.company_id,
+              user_id: schedule.created_by,
+              user: owner,
+              is_emailed: true,
+            },
             schedule.format as ReportExportFormat,
             schedule.filters ?? {},
             schedule.columns?.length ? schedule.columns : undefined,
@@ -146,7 +155,7 @@ export class ReportScheduleRunnerService implements OnModuleInit, OnModuleDestro
             subject: schedule.email_subject,
             text: [
               schedule.email_note,
-              `Attached is the ${schedule.report_title} (${file.row_count} record${file.row_count === 1 ? '' : 's'}), sent by the schedule "${schedule.name}".`,
+              `Attached is the ${request.report_title} (${file.row_count} record${file.row_count === 1 ? '' : 's'}), sent by the schedule "${schedule.name}".`,
             ]
               .filter(Boolean)
               .join('\n\n'),
@@ -162,6 +171,8 @@ export class ReportScheduleRunnerService implements OnModuleInit, OnModuleDestro
       }
     } catch (error) {
       // No request to report to: persist the failure on the run instead.
+      isGone = error instanceof ReportGoneException;
+      if (isGone) error_message = GONE_MESSAGE;
       this.logger.error(
         {
           event: 'report_schedule.run_failed',
@@ -181,7 +192,7 @@ export class ReportScheduleRunnerService implements OnModuleInit, OnModuleDestro
     await this.db.updateOne<ReportScheduleEntity>(
       SCHEDULES,
       { where: { report_schedule_id: schedule.report_schedule_id } },
-      { last_run_status: status },
+      { last_run_status: status, ...(isGone ? { status: ReportScheduleStatus.PAUSED } : {}) },
     );
     this.logger.log(
       {

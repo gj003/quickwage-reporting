@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Logger } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { ExpenseReportType } from '../expense/dto/expense-report.dto';
 import {
   ReportScheduleFrequency,
@@ -8,6 +8,7 @@ import {
 } from './dto/report-schedule.dto';
 import { ExpenseReportService } from '../expense/expense-report.service';
 import { fakeDatabase, type FakeDatabase } from './fake-database.testspec';
+import { ReportGoneException } from './report-gone.exception';
 import { ReportProviderRegistry } from './report-provider.registry';
 import { ReportSavedViewService } from './report-saved-view.service';
 import { ReportScheduleRunnerService } from './report-schedule-runner.service';
@@ -310,7 +311,11 @@ describe('ReportScheduleRunnerService.execute', () => {
   }
 
   it('emails the report file to recipients and CC and records the run', async () => {
+    const exportRequest = vi.spyOn(reports, 'exportRequest');
     const run = await scheduleAndRun();
+    // Reports mask ID numbers in files that go out by email.
+    expect(exportRequest.mock.calls[0][1]).toMatchObject({ is_emailed: true });
+    exportRequest.mockRestore();
     expect(mail.sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
         to: ['tarun@example.com'],
@@ -358,6 +363,36 @@ describe('ReportScheduleRunnerService.execute', () => {
     expect(db.tables.ReportScheduleRunEntity[0]).toMatchObject({ status: 'SKIPPED' });
   });
 
+  it('pauses the schedule when the owner can no longer open the report', async () => {
+    const gone = vi
+      .spyOn(reports, 'exportRequest')
+      .mockRejectedValueOnce(new ReportGoneException('Custom report not found.'));
+    const run = await scheduleAndRun();
+    gone.mockRestore();
+    expect(mail.sendMail).not.toHaveBeenCalled();
+    expect(run).toMatchObject({
+      status: 'FAILED',
+      error_message: expect.stringContaining('was paused'),
+    });
+    expect(db.tables.ReportScheduleEntity[0]).toMatchObject({
+      status: 'PAUSED',
+      last_run_status: 'FAILED',
+    });
+  });
+
+  it('keeps the schedule running when something else was not found', async () => {
+    const missing = vi
+      .spyOn(reports, 'exportRequest')
+      .mockRejectedValueOnce(new NotFoundException('Pay component not found.'));
+    const run = await scheduleAndRun();
+    missing.mockRestore();
+    expect(run).toMatchObject({
+      status: 'FAILED',
+      error_message: 'The report could not be generated or emailed.',
+    });
+    expect(db.tables.ReportScheduleEntity[0]).toMatchObject({ status: 'ACTIVE' });
+  });
+
   it('records a generic failure when mail delivery fails', async () => {
     mail.sendMail.mockRejectedValue(new Error('SES throttled for tarun@example.com'));
     const run = await scheduleAndRun();
@@ -365,5 +400,6 @@ describe('ReportScheduleRunnerService.execute', () => {
       status: 'FAILED',
       error_message: 'The report could not be generated or emailed.',
     });
+    expect(db.tables.ReportScheduleEntity[0].status).toBe('ACTIVE');
   });
 });

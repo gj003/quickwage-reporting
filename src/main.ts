@@ -11,7 +11,8 @@ async function bootstrap() {
   app.useLogger(app.get(Logger));
   app.use(helmet());
   app.use(compression());
-  app.enableCors();
+  // Lets the page, served from another origin, read a download's file name.
+  app.enableCors({ exposedHeaders: ['Content-Disposition'] });
 
   setupSwagger(app);
   setupSwagger(app, '/swagger');

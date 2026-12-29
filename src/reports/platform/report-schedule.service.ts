@@ -22,7 +22,7 @@ import {
   type UpdateReportScheduleDTO,
 } from './dto/report-schedule.dto';
 import { DEFAULT_BUSINESS_TIME_ZONE } from 'src/common/utility';
-import { reportInfo } from './report-provider.registry';
+import { findReport } from './report-provider.registry';
 import { ReportSavedViewService } from './report-saved-view.service';
 import {
   WEEKDAYS,
@@ -220,7 +220,7 @@ export class ReportScheduleService {
     requester: ReportRequester,
     dto: CreateReportScheduleDTO,
   ): Promise<ReportScheduleDTO> {
-    const report = reportInfo(provider, dto.report_type);
+    const report = await findReport(provider, dto.report_type, requester);
     if (report.schedulable === false)
       throw new BadRequestException(`${report.title} cannot be scheduled; download it instead.`);
     assertFormat(report, dto.format ?? ReportExportFormat.XLSX);
@@ -233,7 +233,12 @@ export class ReportScheduleService {
       filters ??= view.filters;
       columns ??= view.columns;
     }
-    const selection = await provider.validateSelection(dto.report_type, filters ?? {}, columns);
+    const selection = await provider.validateSelection(
+      dto.report_type,
+      filters ?? {},
+      columns,
+      requester,
+    );
     const timing = this.timing(dto);
     await this.assertRecipients(requester.company_id, dto.recipient_user_ids, dto.cc_user_ids);
 
@@ -277,7 +282,7 @@ export class ReportScheduleService {
     if (dto.email_subject !== undefined) patch.email_subject = dto.email_subject.trim();
     if (dto.email_note !== undefined) patch.email_note = dto.email_note.trim() || null;
     if (dto.format !== undefined) {
-      assertFormat(reportInfo(provider, type), dto.format);
+      assertFormat(await findReport(provider, type, requester), dto.format);
       patch.format = dto.format;
     }
 
@@ -296,6 +301,7 @@ export class ReportScheduleService {
         type,
         filters ?? current.filters,
         columns ?? current.columns,
+        requester,
       );
       if (filters !== undefined) patch.filters = selection.filters;
       if (columns !== undefined) patch.columns = selection.columns;

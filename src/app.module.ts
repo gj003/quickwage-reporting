@@ -7,6 +7,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { databaseConfig } from './config/database.config';
 import { mailConfig } from './config/mail.config';
+import { requestRedaction } from './common/logging/redact-request';
 import { MailModule } from './common/mail/mail.module';
 import { PdfModule } from './common/pdf/pdf.module';
 import { XlsxModule } from './common/xlsx/xlsx.module';
@@ -20,7 +21,7 @@ console.info('process.env', process.env);
   imports: [
     LoggerModule.forRoot({
       pinoHttp: {
-        redact: ['req.headers.authorization'],
+        redact: requestRedaction,
         transport:
           process.env.NODE_ENV !== 'production'
             ? { target: 'pino-pretty', options: { singleLine: true } }

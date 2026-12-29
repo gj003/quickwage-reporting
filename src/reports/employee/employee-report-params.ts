@@ -50,9 +50,10 @@ function parseIdList<T extends number | string>(
   return { ids: [...new Set(ids)], unassigned };
 }
 
+const MAX_INT4 = 2_147_483_647;
 const positiveInt = (raw: string) => {
   const id = Number(raw);
-  return Number.isInteger(id) && id > 0 ? id : undefined;
+  return Number.isInteger(id) && id > 0 && id <= MAX_INT4 ? id : undefined;
 };
 const uuid = (raw: string) => (UUID.test(raw) ? raw.toLowerCase() : undefined);
 

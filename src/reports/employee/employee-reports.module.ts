@@ -6,7 +6,12 @@ import { createReportPlatformController } from '../platform/report-platform.cont
 import { ReportPlatformModule } from '../platform/report-platform.module';
 import { EMPLOYEE_REPORT_PERMISSION } from './employee-report-scope.js';
 import { EmployeeReportService, REPORT_MODULE_EMPLOYEES } from './employee-report.service.js';
+import { EmployeeCustomReportController } from './custom/employee-custom-report.controller.js';
+import { EmployeeCustomReportExportService } from './custom/employee-custom-report-export.service.js';
+import { EmployeeCustomReportService } from './custom/employee-custom-report.service.js';
 import { EmployeeReportsController } from './employee-reports.controller.js';
+import { EmployeeReportShortcutController } from './shortcuts/employee-report-shortcut.controller.js';
+import { EmployeeReportShortcutService } from './shortcuts/employee-report-shortcut.service.js';
 
 /** Columns, background downloads, saved views and schedules for employee reports. */
 export const EmployeeReportPlatformController = createReportPlatformController({
@@ -19,7 +24,18 @@ export const EmployeeReportPlatformController = createReportPlatformController({
 
 @Module({
   imports: [AuthModule, DatabaseModule, ReportPlatformModule],
-  controllers: [EmployeeReportPlatformController, EmployeeReportsController],
-  providers: [PermissionGuard, EmployeeReportService],
+  controllers: [
+    EmployeeCustomReportController,
+    EmployeeReportShortcutController,
+    EmployeeReportPlatformController,
+    EmployeeReportsController,
+  ],
+  providers: [
+    PermissionGuard,
+    EmployeeReportService,
+    EmployeeCustomReportService,
+    EmployeeCustomReportExportService,
+    EmployeeReportShortcutService,
+  ],
 })
 export class EmployeeReportsModule {}

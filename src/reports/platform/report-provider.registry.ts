@@ -1,7 +1,12 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import type { ReportColumnInfo, ReportProvider, ReportTypeInfo } from './dto/report-platform.dto';
+import type {
+  ReportColumnInfo,
+  ReportProvider,
+  ReportRequester,
+  ReportTypeInfo,
+} from './dto/report-platform.dto';
 
 /**
  * Report modules register their provider here (in onModuleInit); the shared
@@ -42,6 +47,13 @@ export function reportInfo(provider: ReportProvider, type: string): ReportTypeIn
   }
   return report;
 }
+
+/** The report as this requester may open it, or 404. */
+export const findReport = async (
+  provider: ReportProvider,
+  type: string,
+  requester: ReportRequester,
+): Promise<ReportTypeInfo> => provider.reportFor?.(type, requester) ?? reportInfo(provider, type);
 
 /** "Employee ID" -> "employee_id" */
 export const columnKey = (label: string) =>

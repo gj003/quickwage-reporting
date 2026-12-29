@@ -9,6 +9,8 @@ import {
   toQuery,
 } from './employee-report.service.js';
 
+vi.mock('../../database/entity-mapping', () => ({ allEntities: [], entityMapping: {} }));
+
 const HR_USER = {
   company_id: 'company-1',
   userRoles: [{ role: { role_code: 'HR_MANAGER', permissions: { CORE_HR: { EXPORT: true } } } }],

@@ -34,6 +34,10 @@ import {
   toHeadcountRows,
   type HeadcountGroup,
 } from './employee-headcount.query.js';
+import {
+  EmployeeCustomReportExportService,
+  customReportId,
+} from './custom/employee-custom-report-export.service.js';
 import { parseFilters } from './employee-report-params.js';
 import type { EmployeeQueryContext } from './employee-query-base.js';
 import {
@@ -161,6 +165,7 @@ export class EmployeeReportService implements ReportProvider, OnModuleInit {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly registry?: ReportProviderRegistry,
+    private readonly custom?: EmployeeCustomReportExportService,
   ) {}
 
   onModuleInit() {
@@ -177,15 +182,30 @@ export class EmployeeReportService implements ReportProvider, OnModuleInit {
     }));
   }
 
+  /** Also finds custom reports the requester may open. */
+  async reportFor(type: string, requester: ReportRequester): Promise<ReportTypeInfo> {
+    const id = customReportId(type);
+    return id && this.custom ? this.custom.info(requester, id) : reportInfo(this, type);
+  }
+
   columns(type: string): ReportColumnInfo[] {
     return this.spec(type).labels.map((label) => ({ key: columnKey(label), label, kind: 'text' }));
+  }
+
+  async companyColumns(type: string, requester: ReportRequester): Promise<ReportColumnInfo[]> {
+    const id = customReportId(type);
+    return id && this.custom ? this.custom.columns(requester, id) : this.columns(type);
   }
 
   async validateSelection(
     type: string,
     filters: Record<string, unknown>,
     columns?: readonly string[],
+    requester?: ReportRequester,
   ): Promise<ReportSelection> {
+    const id = customReportId(type);
+    if (id && this.custom && requester)
+      return this.custom.validateSelection(requester, id, filters, columns);
     const spec = this.spec(type);
     const query = toQuery(filters);
     parseFilters(query);
@@ -207,6 +227,12 @@ export class EmployeeReportService implements ReportProvider, OnModuleInit {
     filters: Record<string, unknown>,
     columnKeys?: readonly string[],
   ): Promise<ReportExportRequest> {
+    const id = customReportId(type);
+    if (id && this.custom)
+      return {
+        ...(await this.custom.exportRequest(requester, id, format, filters, columnKeys)),
+        module: this.module,
+      };
     const spec = this.spec(type);
     if (format !== 'xlsx' && format !== 'pdf')
       throw new BadRequestException(`${spec.title} can be downloaded as: xlsx, pdf.`);

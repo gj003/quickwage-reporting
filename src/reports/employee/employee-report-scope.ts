@@ -47,7 +47,7 @@ const REPORTING_TREE_ROLES = new Set(['REPORTING_MANAGER', 'L2_MANAGER']);
 const DEPARTMENT_HEAD_ROLE = 'DEPARTMENT_HEAD';
 const BUSINESS_UNIT_HEAD_ROLE = 'BUSINESS_UNIT_HEAD';
 
-const normalizeRoleCode = (role: ScopeRole): string =>
+export const normalizeRoleCode = (role: ScopeRole): string =>
   (role.role_code || role.name || '').toUpperCase().replace(/\s+|\//g, '_');
 
 /** Active roles of the user's own company, read the way HRMS's PermissionGuard reads them. */
