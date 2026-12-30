@@ -9,7 +9,7 @@ import type {
   ReportSavedViewListRequestDTO,
   UpdateReportSavedViewDTO,
 } from './dto/report-saved-view.dto';
-import { reportInfo } from './report-provider.registry';
+import { findReport } from './report-provider.registry';
 
 const COLLECTION = 'ReportSavedViewEntity';
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
@@ -80,11 +80,12 @@ export class ReportSavedViewService {
     requester: ReportRequester,
     dto: CreateReportSavedViewDTO,
   ): Promise<ReportSavedViewDTO> {
-    reportInfo(provider, dto.report_type);
+    await findReport(provider, dto.report_type, requester);
     const selection = await provider.validateSelection(
       dto.report_type,
       dto.filters ?? {},
       dto.columns,
+      requester,
     );
     const name = dto.name.trim();
     await this.assertNameFree(provider, requester, dto.report_type, name);
@@ -125,6 +126,7 @@ export class ReportSavedViewService {
         view.report_type,
         dto.filters ?? view.filters,
         dto.columns ?? view.columns,
+        requester,
       );
       if (dto.filters !== undefined) patch.filters = selection.filters;
       if (dto.columns !== undefined) patch.columns = selection.columns;

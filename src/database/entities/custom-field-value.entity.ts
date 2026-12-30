@@ -3,6 +3,7 @@ import {
   Column,
   Entity,
   Generated,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -11,6 +12,7 @@ import { BaseEntityColumns } from './base-entity-columns.entity';
 import { generatePrefixedCode } from 'src/common/utility';
 import { CustomFieldEntity } from './custom-field.entity';
 
+@Index('idx_custom_field_value_field_entity', ['fieldId', 'entityId'])
 @Entity({ name: 'custom_field_value' })
 export class CustomFieldValueEntity extends BaseEntityColumns {
   @PrimaryGeneratedColumn('increment', { name: 'custom_field_value_id' })

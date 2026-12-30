@@ -1,8 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
-import type { Writable } from 'node:stream';
+import { Writable } from 'node:stream';
 
 type Row = Record<string, unknown>;
+
+const A4_LANDSCAPE = { width: 841.89, height: 595.28 };
+const MARGIN = 40;
+/** Many columns widen the page instead of squeezing the text. */
+const MIN_COLUMN_WIDTH = 72;
+const CELL = { x: 4, y: 6 };
+const MIN_ROW_HEIGHT = 20;
+/** Room for about eight lines; longer text ends in "…". */
+const MAX_ROW_HEIGHT = 96;
+const HEADER_FONT = { name: 'Helvetica-Bold', size: 10 };
+const BODY_FONT = { name: 'Helvetica', size: 9 };
 
 function cellText(value: unknown): string {
   if (value === null || value === undefined) return '';
@@ -13,64 +24,15 @@ function cellText(value: unknown): string {
 @Injectable()
 export class PdfService {
   async buildTable(title: string, rows: Row[]): Promise<Buffer> {
-    return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ size: 'A4', margin: 40, layout: 'landscape' });
-      const chunks: Buffer[] = [];
-
-      doc.on('data', (c: Buffer) => chunks.push(c));
-      doc.on('end', () => resolve(Buffer.concat(chunks)));
-      doc.on('error', reject);
-
-      doc.fontSize(18).text(title, { align: 'center' }).moveDown(0.5);
-      doc
-        .fontSize(9)
-        .fillColor('#666')
-        .text(new Date().toISOString(), { align: 'right' })
-        .fillColor('#000')
-        .moveDown();
-
-      if (rows.length === 0) {
-        doc.fontSize(12).text('No data.', { align: 'center' });
-        doc.end();
-        return;
-      }
-
-      const columns = Object.keys(rows[0]);
-      const pageWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
-      const colWidth = pageWidth / columns.length;
-      const rowHeight = 20;
-      let y = doc.y;
-
-      const drawHeader = () => {
-        doc.font('Helvetica-Bold').fontSize(10);
-        columns.forEach((col, i) => {
-          const x = doc.page.margins.left + i * colWidth;
-          doc.rect(x, y, colWidth, rowHeight).fill('#f0f0f0').fillColor('#000');
-          doc.text(col, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
-        });
-        y += rowHeight;
-        doc.font('Helvetica').fontSize(9);
-      };
-
-      drawHeader();
-
-      for (const row of rows) {
-        if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
-          doc.addPage();
-          y = doc.page.margins.top;
-          drawHeader();
-        }
-        columns.forEach((col, i) => {
-          const x = doc.page.margins.left + i * colWidth;
-          doc.rect(x, y, colWidth, rowHeight).stroke('#ddd');
-          const text = cellText(row[col]);
-          doc.fillColor('#000').text(text, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
-        });
-        y += rowHeight;
-      }
-
-      doc.end();
+    const chunks: Buffer[] = [];
+    const sink = new Writable({
+      write(chunk: Buffer, _encoding, callback) {
+        chunks.push(chunk);
+        callback();
+      },
     });
+    await this.streamTable(title, rows, sink, { maxRows: Infinity });
+    return Buffer.concat(chunks);
   }
 
   /**
@@ -87,35 +49,53 @@ export class PdfService {
     opts: { maxRows?: number } = {},
   ): Promise<void> {
     const maxRows = opts.maxRows ?? 50_000;
-    const doc = new PDFDocument({ size: 'A4', margin: 40, layout: 'landscape' });
-    doc.pipe(out);
-
-    doc.fontSize(18).text(title, { align: 'center' }).moveDown(0.5);
-    doc
-      .fontSize(9)
-      .fillColor('#666')
-      .text(new Date().toISOString(), { align: 'right' })
-      .fillColor('#000')
-      .moveDown();
-
-    const rowHeight = 20;
-    let columns: string[] | null = null;
+    let doc: PDFKit.PDFDocument | null = null;
+    let columns: string[] = [];
     let colWidth = 0;
-    let y = doc.y;
+    let y = 0;
 
-    const drawHeader = () => {
-      if (!columns) return;
-      doc.font('Helvetica-Bold').fontSize(10);
-      columns.forEach((col, i) => {
-        const x = doc.page.margins.left + i * colWidth;
-        doc.rect(x, y, colWidth, rowHeight).fill('#f0f0f0').fillColor('#000');
-        doc.text(col, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
-      });
-      y += rowHeight;
-      doc.font('Helvetica').fontSize(9);
+    /** Opens the document once the number of columns, and so the page width, is known. */
+    const open = (width: number) => {
+      const opened = new PDFDocument({ size: [width, A4_LANDSCAPE.height], margin: MARGIN });
+      opened.pipe(out);
+      opened.fontSize(18).text(title, { align: 'center' }).moveDown(0.5);
+      opened
+        .fontSize(9)
+        .fillColor('#666')
+        .text(new Date().toISOString(), { align: 'right' })
+        .fillColor('#000')
+        .moveDown();
+      y = opened.y;
+      return opened;
     };
 
-    let any = false;
+    /** Draws one line of cells, as tall as its longest text. */
+    const drawRow = (pdf: PDFKit.PDFDocument, cells: string[], isHeader = false) => {
+      const font = isHeader ? HEADER_FONT : BODY_FONT;
+      pdf.font(font.name).fontSize(font.size);
+      const width = colWidth - CELL.x * 2;
+      const textHeight = Math.max(...cells.map((text) => pdf.heightOfString(text, { width })));
+      const height = Math.min(Math.max(MIN_ROW_HEIGHT, textHeight + CELL.y * 2), MAX_ROW_HEIGHT);
+      if (!isHeader && y + height > pdf.page.height - MARGIN) {
+        pdf.addPage();
+        y = MARGIN;
+        drawRow(pdf, columns, true);
+        pdf.font(font.name).fontSize(font.size);
+      }
+      cells.forEach((text, i) => {
+        const x = MARGIN + i * colWidth;
+        if (isHeader) pdf.rect(x, y, colWidth, height).fill('#f0f0f0');
+        else pdf.rect(x, y, colWidth, height).stroke('#ddd');
+        pdf.fillColor('#000').text(text, x + CELL.x, y + CELL.y, {
+          width,
+          // A height keeps long text inside its cell; without one it runs onto new pages.
+          height: height - CELL.y,
+          ellipsis: true,
+        });
+      });
+      y += height;
+    };
+
     let count = 0;
     let truncated = false;
     let aborted = false;
@@ -130,39 +110,31 @@ export class PdfService {
         truncated = true;
         break;
       }
-      any = true;
       count += 1;
-      if (!columns) {
+      if (!doc) {
         columns = Object.keys(row);
-        const pageWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
-        colWidth = pageWidth / columns.length;
-        drawHeader();
+        const usable = Math.max(A4_LANDSCAPE.width - MARGIN * 2, columns.length * MIN_COLUMN_WIDTH);
+        colWidth = usable / columns.length;
+        doc = open(usable + MARGIN * 2);
+        drawRow(doc, columns, true);
       }
-      if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
-        doc.addPage();
-        y = doc.page.margins.top;
-        drawHeader();
-      }
-      columns.forEach((col, i) => {
-        const x = doc.page.margins.left + i * colWidth;
-        doc.rect(x, y, colWidth, rowHeight).stroke('#ddd');
-        const text = cellText(row[col]);
-        doc.fillColor('#000').text(text, x + 4, y + 6, { width: colWidth - 8, ellipsis: true });
-      });
-      y += rowHeight;
+      drawRow(
+        doc,
+        columns.map((column) => cellText(row[column])),
+      );
     }
 
-    if (!any) doc.fontSize(12).text('No data.', { align: 'center' });
+    doc ??= open(A4_LANDSCAPE.width);
+    if (!count) doc.fontSize(12).text('No data.', { align: 'center' });
     if (truncated) {
       doc
-        .moveDown()
         .fillColor('#b00')
         .fontSize(10)
         .text(
           `Truncated to first ${maxRows.toLocaleString()} rows — use XLSX for the full dataset.`,
-          {
-            align: 'center',
-          },
+          MARGIN,
+          y + CELL.y,
+          { align: 'center' },
         )
         .fillColor('#000');
     }

@@ -73,7 +73,7 @@ import {
   UpdateReportScheduleDTO,
 } from './dto/report-schedule.dto';
 import { ReportExportService } from './report-export.service';
-import { ReportProviderRegistry, reportInfo } from './report-provider.registry';
+import { ReportProviderRegistry, findReport } from './report-provider.registry';
 import { ReportSavedViewService } from './report-saved-view.service';
 import { ReportScheduleService } from './report-schedule.service';
 
@@ -419,7 +419,7 @@ export function createReportPlatformController(
       @Req() req: AuthenticatedRequest,
       @Res({ passthrough: true }) res: Response,
     ) {
-      const report = reportInfo(this.provider, type);
+      const report = await findReport(this.provider, type, requester(req));
       const columns = this.provider.companyColumns
         ? await this.provider.companyColumns(type, requester(req))
         : this.provider.columns(type);
@@ -457,14 +457,14 @@ export function createReportPlatformController(
       @Req() req: AuthenticatedRequest,
       @Res({ passthrough: true }) res: Response,
     ) {
-      const report = reportInfo(this.provider, type);
+      const who = requester(req);
+      const report = await findReport(this.provider, type, who);
       // Text upload files only for reports that list them.
       const offered = report.formats ?? [ReportExportFormat.XLSX, ReportExportFormat.PDF];
       if (!offered.includes(dto.format))
         throw new BadRequestException(
           `${report.title} can be downloaded as: ${offered.join(', ')}.`,
         );
-      const who = requester(req);
       const request = await this.provider.exportRequest(
         type,
         who,

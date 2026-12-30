@@ -14,6 +14,8 @@ const PRIMARY_KEYS: Record<string, string> = {
   ReportScheduleEntity: 'report_schedule_id',
   ReportScheduleRunEntity: 'report_schedule_run_id',
   ReportExportJobEntity: 'report_export_job_id',
+  EmployeeCustomReportEntity: 'employee_custom_report_id',
+  EmployeeReportShortcutEntity: 'employee_report_shortcut_id',
   UserEntity: 'user_id',
 };
 
@@ -118,6 +120,7 @@ export function fakeDatabase(seed: Record<string, Row[]> = {}) {
       for (const row of rows) row.deleted_at = new Date();
       return { affected: rows.length };
     }),
+    acquireTransactionLock: vi.fn(async (_key: string) => undefined),
     runInTransaction: vi.fn(async (work: (trx: unknown) => Promise<unknown>) => work(db)),
   };
   return db;

@@ -356,3 +356,44 @@ describe('ReportExportService', () => {
     await expect(service.onModuleInit()).resolves.toBeUndefined();
   });
 });
+
+describe('ReportExportService.buildFile', () => {
+  const build = (
+    stream: (rows: AsyncIterable<unknown>, sink: NodeJS.WritableStream) => unknown,
+  ) => {
+    const released = vi.fn();
+    async function* rows() {
+      try {
+        for (let i = 0; i < 5; i++) yield { i };
+      } finally {
+        released();
+      }
+    }
+    const service = new ReportExportService({} as never, { stream } as never, {} as never);
+    const file = service.buildFile({
+      report_title: 'People',
+      filename_base: 'people',
+      format: ReportExportFormat.PDF,
+      rows: async () => rows(),
+    } as never);
+    return { file, released };
+  };
+
+  it('counts only the rows in the file and gives the connection back when the writer stops early', async () => {
+    const { file, released } = build(async (rows, sink) => {
+      let written = 0;
+      for await (const _row of rows) if (++written > 3) break;
+      sink.end();
+    });
+    await expect(file).resolves.toMatchObject({ row_count: 3 });
+    expect(released).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the connection back when writing fails before the first row', async () => {
+    const { file, released } = build(async () => {
+      throw new Error('disk full');
+    });
+    await expect(file).rejects.toThrow('disk full');
+    expect(released).toHaveBeenCalledTimes(1);
+  });
+});

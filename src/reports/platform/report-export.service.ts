@@ -57,12 +57,14 @@ const staleAfterMinutes = () => intEnv('REPORT_EXPORT_STALE_MINUTES', 30, 1);
 /** In-app page the notification opens; never a file URL (see docs/push-notifications.md). */
 const downloadsActionLink = () => process.env.REPORT_DOWNLOADS_ACTION_LINK || '/admin/reports';
 
-/** Excel sheet names: max 31 chars, none of * ? : \ / [ ]. */
-const sheetName = (title: string) =>
-  title
+/** Excel sheet names: max 31 chars, none of * ? : \ / [ ], no quote at either end, not "History". */
+export const sheetName = (title: string) => {
+  const name = title
     .replace(/[*?:\\/[\]]/g, ' ')
     .slice(0, 31)
-    .trim();
+    .replace(/^[\s']+|[\s']+$/g, '');
+  return !name || name.toLowerCase() === 'history' ? 'Report' : name;
+};
 
 /**
  * Runs report exports as tracked jobs. A quick report is finished before the
@@ -315,12 +317,11 @@ export class ReportExportService implements OnModuleInit {
     }
 
     let row_count = 0;
+    // Counted once the writer asks for the next row, so rows a PDF leaves out aren't counted.
     async function* all() {
-      row_count++;
-      yield first.value;
-      for (let next = await rows.next(); !next.done; next = await rows.next()) {
-        row_count++;
+      for (let next = first; !next.done; next = await rows.next()) {
         yield next.value;
+        row_count++;
       }
     }
     const chunks: Buffer[] = [];
@@ -330,8 +331,13 @@ export class ReportExportService implements OnModuleInit {
         callback();
       },
     });
-    await this.reports.stream(all(), sink, options);
-    if (!sink.writableFinished) await finished(sink);
+    try {
+      await this.reports.stream(all(), sink, options);
+      if (!sink.writableFinished) await finished(sink);
+    } finally {
+      // The writer may stop early (row limit, error); this gives the database connection back.
+      await rows.return?.();
+    }
     return {
       buffer: Buffer.concat(chunks),
       row_count,
